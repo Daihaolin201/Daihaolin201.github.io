@@ -102,7 +102,10 @@ const cardUrl = new URL(zh ? '/zh/hi/' : '/hi/', Astro.site).href;
   .actions .save-contact { background: #a4eee1; border: 1px solid #a4eee1; color: #092325; }
   .actions .share-card { background: #0c182691; border: 1px solid #4e6b7a; color: #e8f7fa; }
   .actions button[hidden] { display: none; }
-  .actions a:hover, .actions button:hover { filter: brightness(1.12); }
+  .actions a:hover, .actions button:hover:where(:not(:disabled):not([aria-disabled="true"])) { filter: brightness(1.12); }
+  .actions button:disabled, .actions button[aria-disabled="true"],
+  .actions button:disabled:hover, .actions button[aria-disabled="true"]:hover,
+  .actions button:disabled:active, .actions button[aria-disabled="true"]:active { opacity: .55; cursor: not-allowed; pointer-events: none; filter: none; transform: none; }
   .contact-card :is(a, button):focus-visible { outline: 3px solid #fac18e; outline-offset: 4px; }
   .identity .share-status:not(:empty) { margin-top: 10px; font-size: .9rem; color: #bde8dc; overflow-wrap: anywhere; }
   .scan { justify-self: center; text-align: center; }

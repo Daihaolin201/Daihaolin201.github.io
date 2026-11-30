@@ -7,7 +7,7 @@ const NAMES: Record<g.KindId, [string, string]> = {
   cfd: ['CFD run', '流体仿真'], post: ['Post-processing', '后处理'], ctrl: ['Controller tuning', '控制器调参'],
 };
 const COLORS: Record<g.KindId, string> = { matlab: '#7ce0d2', gpu: '#7aa8ff', mc: '#f59ac4', cfd: '#ffcc8e', post: '#b5e07c', ctrl: '#c9a6ff' };
-const CELL_H = 34;
+const CELL_H = 38;
 
 const CSS = `
 .gm-cluster-hud{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
@@ -50,6 +50,9 @@ const CSS = `
 @media (prefers-reduced-motion:no-preference){
   .gm-cluster-chip.hot{animation:gm-cluster-pulse 1s ease-in-out infinite}
   .gm-cluster-queue.full{animation:gm-cluster-pulse 1s ease-in-out infinite}
+}
+@media (prefers-reduced-motion:reduce){
+  .gm-cluster-chip.hot,.gm-cluster-queue.full{animation:none !important}
 }
 @keyframes gm-cluster-pulse{50%{filter:brightness(1.35)}}
 @media (max-width:420px){.gm-cluster-box b{font-size:.92rem}.gm-cluster-chip{font-size:.68rem}}

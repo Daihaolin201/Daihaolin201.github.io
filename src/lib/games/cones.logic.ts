@@ -32,7 +32,7 @@ export function newRound(i: number): Round {
   const def = ROUNDS[i];
   return {
     def, slots: slotPoints(def.slots), obstacle: def.obstacle ? { ...OBSTACLE } : null, t: 0,
-    cones: Array.from({ length: def.slots }, (_, k) => ({ x: 18 + k * 26, y: k % 2 ? 282 : 262, path: [], slot: -1, stopped: false })),
+    cones: Array.from({ length: def.slots }, (_, k) => ({ x: 18 + k * 26, y: k % 2 ? 274 : 256, path: [], slot: -1, stopped: false })),
     car: { x: CAR.startX, y: ROAD.laneA, v: 0, state: 'wait' }, closedAt: null, result: null, decideAt: decisionTime(def), mergeT: 0,
     ev: [], filled: Array(def.slots).fill(false),
   };

@@ -16,7 +16,7 @@ export function projectContent(lang: Language): Project[] {
     id: 'hackabot-2026', title: t('Robots pushing a trolley together', '多机器人协同推车'),
     context: t('Hack-a-Bot 2026, UoM RoboSoc', 'Hack-a-Bot 2026，曼彻斯特大学 RoboSoc'), date: t('Mar. 2026', '2026.03'),
     award: t('Third prize', '三等奖'), role: t('Team leader', '团队负责人'),
-    blurb: t("Up to three MONA differential-drive robots must push a trolley into a goal zone around obstacles, sensing only through a shared overhead camera and communicating over Wi-Fi. Perception, planning and formation control run centrally on a laptop as one closed loop.", "最多三台 MONA 差速机器人须绕开障碍、把推车推入目标区；感知只有一台共享的头顶相机，通信只有 Wi-Fi。感知、规划与编队控制集中运行在笔记本上，构成一个闭环。"),
+    blurb: t("Up to three MONA differential-drive robots must push a trolley into a goal zone around obstacles, sensing only through a shared overhead camera and communicating over Wi-Fi. Perception, planning and formation control run centrally on a laptop as one closed loop.", "最多三台 MONA 差速机器人须绕开障碍、把推车推入目标区；感知只有一台共享的头顶相机，通信只有 Wi-Fi。感知、规划与编队控制集中运行在笔记本上，形成集中式控制回路。"),
     part: t('led the team and the whole software stack: ArUco localisation, clearance-aware A* planning, Pure Pursuit and PID tracking, and the robot link', '带队，并负责整套软件：ArUco 定位、留足安全距离的 A* 规划、Pure Pursuit 与 PID 跟踪，以及和机器人的通信'),
     steps: [
       [t("Perception", "感知"), t("ArUco pose estimation places every robot, the trolley and the goal in one arena frame, and a short-horizon tracker bridges brief marker dropouts. Obstacles are colour-segmented into an occupancy grid with the markers themselves masked out.", "ArUco 位姿估计把机器人、推车和目标区统一到场地坐标系，短时跟踪器补上标记的短暂丢失；障碍物经颜色分割写入占用栅格，并剔除标记自身所在区域。")],
@@ -24,7 +24,7 @@ export function projectContent(lang: Language): Project[] {
       [t("Formation control", "编队控制"), t("Pure Pursuit with adaptive look-ahead brings each robot to its slot behind the trolley. During the push, a rigid-body controller holds every robot at a fixed offset from the trolley pose, correcting position and heading error with encoder-based yaw damping.", "Pure Pursuit（自适应前视距离）把各机器人送到推车后方的编队位置；合推阶段，刚体编队控制器让每台机器人相对推车位姿保持固定偏置，校正位置与航向误差，并以编码器做偏航阻尼。")],
     ],
     facts: [
-      t("Fail-safe layers for a Wi-Fi control loop: a command watchdog on each robot, a stop on stale vision, and stall detection from the encoders.", "Wi-Fi 闭环的安全层：机器人端指令看门狗、视觉数据过期即停、编码器堵转检测。"),
+      t("Fail-safe layers for a Wi-Fi control loop: a command watchdog on each robot, a stop on stale vision, and stall detection from the encoders.", "Wi-Fi 控制回路的安全保护：机器人端指令看门狗、视觉数据过期即停、编码器堵转检测。"),
       t("A mission state machine sequences binding (robot to marker), planning, approach and push, with an explicit fault state.", "任务状态机依次执行绑定（机器人与标记配对）、规划、接近、合推，并设有显式故障态。"),
     ],
     stack: ['OpenCV', 'ArUco', 'A*', 'Pure Pursuit', 'PID', 'TCP'],

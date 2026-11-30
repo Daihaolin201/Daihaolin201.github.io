@@ -135,10 +135,13 @@ body::after {
   min-width: 0;
 }
 .menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   color: var(--ink);
   text-decoration: none;
   font-size: 0.84rem;
-  padding: 0.4rem 0.58rem;
+  padding: 0.35rem 0.62rem;
   border-radius: 999px;
   background: rgba(255,255,255,0.38);
   border: 1px solid transparent;
@@ -169,7 +172,7 @@ h1 {
   font-size: clamp(1.7rem, 3.1vw, 2.45rem);
   line-height: 1.12;
   letter-spacing: -0.025em;
-  background: linear-gradient(110deg, #082f49 8%, #0369a1 52%, #0891b2 100%);
+  background: linear-gradient(110deg, #082f49 8%, #0369a1 52%, #0b6680 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -198,11 +201,14 @@ a:hover { color: #0c4a6e; }
 }
 .cta-row { margin-top: 1rem; display: flex; gap: 0.62rem; flex-wrap: wrap; }
 .btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   text-decoration: none;
   color: #0f172a;
   font-weight: 560;
   font-size: 0.9rem;
-  padding: 0.54rem 0.92rem;
+  padding: 0.5rem 0.92rem;
   border-radius: 14px;
   border: 1px solid rgba(255,255,255,0.74);
   background: linear-gradient(150deg, rgba(255,255,255,0.9), rgba(255,255,255,0.56));
@@ -266,6 +272,7 @@ a:hover { color: #0c4a6e; }
 .center { text-align: center; }
 .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .quick a {
+  display: flex; align-items: center; justify-content: center; min-height: 38px;
   text-align: center; text-decoration: none; color: var(--ink); font-size: 0.84rem;
   border-radius: 11px; padding: 0.46rem 0.35rem;
   border: 1px solid rgba(255,255,255,0.68); background: rgba(255,255,255,0.5);
@@ -287,6 +294,9 @@ footer p { margin: 0.25rem 0; }
   }
   .profile { position: static; }
 }
+@media (max-width: 768px) {
+  .menu a { min-height: 38px; }
+}
 @media (max-width: 640px) {
   .container { width: min(1180px, calc(100% - 1.1rem)); }
   .section { padding: 1.1rem; }
@@ -294,6 +304,9 @@ footer p { margin: 0.25rem 0; }
   .award-list li { grid-template-columns: 4.4rem minmax(0, 1fr); }
   .skill-list { grid-template-columns: 1fr; gap: 0.15rem; }
   .skill-list dd { margin-bottom: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 `.trim();
 

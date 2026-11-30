@@ -21,7 +21,8 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
     .gm-pipeline-banner[data-kind=viral] { border-color: #7ce0d2; color: #bdf3ea; }
     .gm-pipeline-banner[data-kind=outage], .gm-pipeline-banner[data-kind=stuck] { border-color: #ff7a6e; color: #ffd3ce; }
     .gm-pipeline-banner[data-kind=complaint] { border-color: #ffcc8e; color: #ffe3c0; }
-    .gm-pipeline-banner .gm-btn { min-height: 34px; }
+    .gm-pipeline-banner .gm-btn { min-height: 36px; }
+    @media (max-width: 768px) { .gm-pipeline-banner .gm-btn { min-height: 38px; } }
     .gm-pipeline-ups { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .45rem; }
     .gm-pipeline-ups .gm-stage-head kbd { font: 600 .7rem ui-monospace, Menlo, monospace; color: #9fb8c8; border: 1px solid #3c5b6a; border-radius: 4px; padding: 0 .3rem; margin-left: .3rem; }
     .gm-pipeline-ups .gm-stage { align-content: start; }

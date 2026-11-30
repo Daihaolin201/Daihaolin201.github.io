@@ -104,13 +104,16 @@ const description = zh ? '设定信号源位置，比较三台机器人独立搜
   .readout output { font-family: var(--mono); }
   .lab button, .lab select { font-size: .9rem; line-height: 1.25; }
   .lab button { border: 1px solid var(--edge-strong); border-radius: 10px; cursor: pointer; background: var(--sunk); color: var(--text); padding: .68rem .7rem; min-height: 44px; font-weight: 600; }
-  .lab button:not(:disabled):hover { border-color: var(--accent); }
-  .lab button:disabled, .lab select:disabled { opacity: .55; cursor: default; }
+  .lab button:hover:where(:not(:disabled):not([aria-disabled="true"])) { border-color: var(--accent); }
+  .lab button:disabled, .lab button[aria-disabled="true"],
+  .lab button:disabled:hover, .lab button[aria-disabled="true"]:hover,
+  .lab button:disabled:active, .lab button[aria-disabled="true"]:active,
+  .lab select:disabled { opacity: .55; cursor: not-allowed; pointer-events: none; filter: none; transform: none; }
   .lab select { border: 1px solid var(--edge-strong); border-radius: 8px; background: var(--sunk); color: var(--text); padding: .35rem .6rem; min-height: 40px; }
   .lab :is(button, select, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .actions { display: grid; gap: .5rem; margin-top: 1rem; }
   .actions button:first-child { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
-  .actions button:first-child:not(:disabled):hover { filter: brightness(1.08); }
+  .actions button:first-child:hover:where(:not(:disabled):not([aria-disabled="true"])) { filter: brightness(1.08); }
   .actions button:nth-child(2) { background: var(--selected); border-color: var(--accent); }
   .secondary-actions { justify-content: flex-start; gap: .8rem; flex-wrap: wrap; margin: .35rem 0 .65rem; }
   .lab .secondary-actions button { padding: 0 .12rem; min-height: 40px; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; color: var(--link); font-weight: 500; }

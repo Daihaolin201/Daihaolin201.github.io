@@ -16,6 +16,7 @@ export async function openGame(panel: HTMLElement) {
   const body = panel.querySelector<HTMLElement>('.play-body')!, load = loaders[panel.dataset.game!];
   if (!load || live.has(panel)) return;
   const { default: mount } = await load();
+  if (!(panel as HTMLDetailsElement).open || live.has(panel)) return;
   live.set(panel, mount(body, lang));
 }
 export function closeGame(panel: HTMLElement) {

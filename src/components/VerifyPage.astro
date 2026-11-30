@@ -55,7 +55,7 @@ const verifiedLinks = [
         )}</dd>
       </dl>
       <div class="v-cta">
-        <a class="v-btn primary" href={zh ? '/zh/' : '/'}>{tx('Back to Main Site (donglinli.com)', '返回个人主页 (donglinli.com)')}</a>
+        <a class="v-btn primary" href={zh ? '/zh/' : '/'}>{tx('Back to Main Site (donglinli.com)', '返回个人主页（donglinli.com）')}</a>
         <a class="v-btn" href={zh ? '/zh/cv/' : '/cv/'}>{tx('Academic CV', '学术简历')}</a>
       </div>
     </section>
@@ -77,7 +77,7 @@ const verifiedLinks = [
     </section>
 
     <section class="form-panel v-wide" aria-labelledby="v-homonyms">
-      <h2 id="v-homonyms">{tx('Homonym Disambiguation (同名区分声明)', '同名区分声明 (Homonym Disambiguation)')}</h2>
+      <h2 id="v-homonyms">{tx('Homonym Disambiguation', '同名区分声明（Homonym Disambiguation）')}</h2>
       <p class="v-note">{tx(
         '“Donglin Li” and “李栋林” are shared by several unrelated researchers and public figures. Donglin (Dennis) Li at The University of Manchester is NOT affiliated with any of the following:',
         '中英文姓名“李栋林 / Donglin Li”存在多位与本人无关的同名学者与公众人物。曼彻斯特大学电气与电子工程系的李栋林（Donglin / Dennis Li）与以下人员或机构均无关联：'
@@ -121,8 +121,9 @@ const verifiedLinks = [
   .v-dl dd { margin: 0; color: var(--text); line-height: 1.55; }
   .v-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
   .v-btn { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--edge-strong); background: var(--sunk); color: var(--text); font-weight: 600; font-size: .9rem; text-decoration: none; }
-  .v-btn:hover { border-color: var(--accent); }
+  .v-btn:hover:where(:not(:disabled):not([aria-disabled="true"])) { border-color: var(--accent); }
   .v-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .v-btn.primary:hover:where(:not(:disabled):not([aria-disabled="true"])) { filter: brightness(1.08); }
   .v-note { margin: 0 0 12px; color: var(--muted); font-size: .94rem; line-height: 1.6; }
   .v-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .v-links li { display: grid; gap: 2px; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--edge); background: var(--sunk); }

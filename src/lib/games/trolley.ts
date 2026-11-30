@@ -25,7 +25,7 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
   const calm = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
   const { cv, ctx } = makeCanvas(W, H, T('Two robots pushing a trolley into the goal zone. Hold A for the top robot and L for the bottom robot.', '两台机器人把推车推进终点区。按住 A 控制上方机器人，按住 L 控制下方机器人。'));
 
-  let li = 0, lv = g.LEVELS[0], s = g.newTrolley(lv), mode: Mode = 'idle', auto = false;
+  let li = 0, lv = g.LEVELS[0], s = g.newTrolley(lv), mode: Mode = 'idle', auto = false, autoUsed = false;
   let push = { a: 0, b: 0 }, trail: g.Pt[] = [], sparks: Spark[] = [], flash = 0, flashCol = C.teal, banner = '', stars = 0;
   const held = { ka: false, kl: false, pa: false, pl: false };
 
@@ -39,7 +39,7 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
 
   /* ---- controls ---- */
   const startBtn = el('button', { class: 'gm-btn primary big', type: 'button', 'data-gm-start': '', text: T('Start', '开始') }) as HTMLButtonElement;
-  const autoBox = el('input', { type: 'checkbox', onchange: () => { auto = autoBox.checked; } }) as HTMLInputElement;
+  const autoBox = el('input', { type: 'checkbox', onchange: () => { auto = autoBox.checked; if (auto && mode === 'run') autoUsed = true; } }) as HTMLInputElement;
   const lvBtns = g.LEVELS.map((l, i) => el('button', { class: 'gm-btn ghost gm-trolley-lv', type: 'button', onclick: () => pick(i) }) as HTMLButtonElement);
   const refreshLevels = () => lvBtns.forEach((b, i) => {
     const id = g.LEVELS[i].id, st = Number(store.get(`trolley-L${id}-stars`)) || 0, bt = Number(store.get(`trolley-L${id}`)) || 0;
@@ -65,12 +65,12 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
     el('div', { class: 'gm-controls' }, startBtn, el('label', { class: 'gm-check' }, autoBox, T('Autopilot: computes both pushes from heading and target', '自动驾驶：根据朝向和目标算出两边推力'))));
 
   /* ---- rules glue ---- */
-  const reset = () => { s = g.newTrolley(lv); trail = []; sparks = []; flash = 0; banner = ''; mode = 'idle'; push = { a: 0, b: 0 }; };
+  const reset = () => { releaseAll(); s = g.newTrolley(lv); trail = []; sparks = []; flash = 0; banner = ''; mode = 'idle'; push = { a: 0, b: 0 }; autoUsed = false; };
   const setLabel = () => { startBtn.textContent = mode === 'won' ? (li < g.LEVELS.length - 1 ? T('Next level', '下一关') : T('Play again', '再玩一次')) : mode === 'lost' ? T('Retry', '重试') : T('Start', '开始'); };
   function pick(i: number) { li = i; lv = g.LEVELS[i]; reset(); setLabel(); refreshLevels(); status.textContent = intro(); }
   const begin = () => {
     if (mode === 'won' && li < g.LEVELS.length - 1) { li++; lv = g.LEVELS[li]; }
-    reset(); mode = 'run'; refreshLevels(); setLabel();
+    reset(); mode = 'run'; autoUsed = auto; refreshLevels(); setLabel();
     status.textContent = T(`Level ${lv.id}: go. Hold A and L, release one to turn.`, `第 ${lv.id} 关开始。按住 A 和 L 直行，松开一侧即转向。`);
     try { cv.focus({ preventScroll: true }); } catch { cv.focus(); }
   };
@@ -87,7 +87,7 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
     const t = s.t, ts = t.toFixed(1);
     if (s.state === 'won') {
       mode = 'won'; flash = 1; flashCol = C.teal; stars = g.starsFor(lv, t);
-      if (auto) {
+      if (autoUsed) {
         const mine = Number(store.get(`trolley-L${lv.id}`)) || 0;
         banner = T('Autopilot arrived', '自动驾驶到达');
         status.textContent = T(`Autopilot reached the goal in ${ts} s.${mine ? ` Your best is ${mine.toFixed(1)} s.` : ' Switch it off and beat that.'}`, `自动驾驶用 ${ts} 秒到达终点。${mine ? `你的最佳是 ${mine.toFixed(1)} 秒。` : '关掉它，试试自己超过这个成绩。'}`);
@@ -145,7 +145,7 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
     ctx.textAlign = 'left'; ctx.font = '600 14px ui-monospace, Menlo, monospace';
     const late = lv.limit !== undefined && lv.limit - s.t < 3 && mode === 'run';
     ctx.fillStyle = late ? C.red : C.ink;
-    ctx.fillText(`${T('Level', 'L')}${lv.id}  ${s.t.toFixed(1)}${lv.limit ? ` / ${lv.limit}` : ''} s`, 8, 16);
+    ctx.fillText(`${T('Level ', 'L')}${lv.id}  ${s.t.toFixed(1)}${lv.limit ? ` / ${lv.limit}` : ''} s`, 8, 16);
     if (flash > 0 && !calm) { ctx.globalAlpha = flash * 0.3; ctx.fillStyle = flashCol; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     if (mode === 'won' || mode === 'lost') {
       const by = 70;
@@ -162,7 +162,7 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
 
   const L = loop(dt => {
     let ta = held.ka || held.pa ? 100 : 0, tb = held.kl || held.pl ? 100 : 0;
-    if (auto && mode === 'run') { const t = g.autoPush(s, lv); ta = t.a; tb = t.b; }
+    if (auto && mode === 'run') { autoUsed = true; const t = g.autoPush(s, lv); ta = t.a; tb = t.b; }
     push = { a: g.slew(push.a, ta, dt), b: g.slew(push.b, tb, dt) };
     if (mode === 'run') {
       s = g.stepTrolley(s, push.a, push.b, dt, lv); trail.push({ x: s.x, y: s.y }); if (trail.length > 320) trail.shift();

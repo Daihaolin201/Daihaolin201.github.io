@@ -40,6 +40,7 @@ const structured = jsonLd({ '@type': 'ProfilePage', url: cvUrl.href, inLanguage:
     </button>
     <a href="/publications.bib" download="donglin-li-publications.bib">{tx('Publications as BibTeX', '论文 BibTeX')}</a>
     <a href={zh ? '/zh/#projects' : '/#projects'}>{tx('Projects with demos', '项目与试玩')}</a>
+    <a href={zh ? '/zh/' : '/'}>{tx('Home', '返回主页')}</a>
     <span class="cv-updated">{page.updated}</span>
   </div>
 
@@ -146,7 +147,8 @@ const structured = jsonLd({ '@type': 'ProfilePage', url: cvUrl.href, inLanguage:
   .cv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; margin: 0 auto 1.1rem; max-width: 52rem; font-size: .92rem; }
   .cv-print { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 650; cursor: pointer; }
   .cv-print[hidden] { display: none; }
-  .cv-print:hover { filter: brightness(1.08); }
+  .cv-print:hover:where(:not(:disabled):not([aria-disabled="true"])) { filter: brightness(1.08); }
+  .cv-print:disabled, .cv-print[aria-disabled="true"], .cv-print:disabled:hover, .cv-print[aria-disabled="true"]:hover, .cv-print:disabled:active, .cv-print[aria-disabled="true"]:active { opacity: .55; cursor: not-allowed; pointer-events: none; filter: none; transform: none; }
   .cv-updated { margin-left: auto; color: var(--faint); font-size: .85rem; }
 
   .cv { max-width: 52rem; margin: 0 auto; padding: clamp(1.4rem, 4vw, 3rem); border: 1px solid var(--edge); border-radius: 16px; background: var(--panel); box-shadow: var(--panel-shadow); color: var(--text); }

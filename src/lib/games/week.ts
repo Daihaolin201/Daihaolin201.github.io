@@ -9,17 +9,17 @@ const NAMES: Record<string, [string, string, string, string]> = {   // long en, 
   ck: ['Student check-in', '学生沟通', 'Check-in', '学生沟通'], mtg: ['Fixed meeting', '固定会议', 'Meeting', '会议'],
 };
 const COLORS: Record<g.Kind, string> = { teach: '#7ce0d2', prep: '#7aa8ff', note: '#ffcc8e', fixed: '#3a5160' };
-const ROW_H = 36;
+const ROW_H = 38;
 
 const CSS = `
 .gm-week-levels{display:flex;gap:.35rem;flex-wrap:wrap}
 .gm-week-tab[aria-pressed=true]{background:#7ce0d2;border-color:#7ce0d2;color:#062b30}
 .gm-week-scroll{overflow-x:auto;border-radius:8px}
-.gm-week-inner{min-width:320px;display:grid;grid-template-columns:2.4rem 1fr;gap:3px 4px}
-.gm-week-days{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:.72rem;font-weight:650;color:#9fb8c8}
+.gm-week-inner{min-width:0;width:100%;display:grid;grid-template-columns:2.1rem minmax(0,1fr);gap:3px 4px}
+.gm-week-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;font-size:.72rem;font-weight:650;color:#9fb8c8}
 .gm-week-hours{display:grid;grid-auto-rows:${ROW_H}px;font:500 .66rem ui-monospace,Menlo,monospace;color:#7f95a6}
 .gm-week-hours span{display:flex;align-items:center}
-.gm-week-area{position:relative;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:${ROW_H}px;border-radius:7px;overflow:hidden;background:#0d202b}
+.gm-week-area{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:${ROW_H}px;border-radius:7px;overflow:hidden;background:#0d202b}
 .gm-week-cell{min-width:0;padding:0;border:0;border-radius:0;background:#15293a;box-shadow:inset 0 0 0 1px #0b1823;cursor:pointer;touch-action:manipulation}
 .gm-week-cell.off{background:#0f1d29}
 .gm-week-cell:hover{background:#1c3547}
@@ -45,6 +45,7 @@ const CSS = `
 .gm-week-party{position:absolute;left:50%;top:35%;pointer-events:none;z-index:5}
 .gm-week-party span{position:absolute;width:7px;height:10px;border-radius:2px;background:var(--c);opacity:0}
 @media (prefers-reduced-motion:no-preference){.gm-week-party span{animation:gm-week-pop 1.3s ease-out forwards}}
+@media (prefers-reduced-motion:reduce){.gm-week-party span{animation:none !important;transform:none !important}}
 @keyframes gm-week-pop{from{opacity:1;transform:translate(0,0) rotate(0)}to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
 `;
 

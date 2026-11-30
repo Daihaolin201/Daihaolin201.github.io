@@ -114,25 +114,29 @@ const shareImage = new URL('/images/dl-share-v1.jpg', Astro.site).href;
   :root[data-theme="light"] {
     color-scheme: light;
     --bg: #eef3fb; --bg2: #e4ecf8; --glow: #d6e9f5;
-    --text: #0f1c33; --muted: #46597a; --faint: #5d6f90;
-    --accent: #0e7490; --link: #0e7490; --on-accent: #ffffff;
-    --panel: rgba(255, 255, 255, .84); --panel-shadow: 0 14px 40px rgba(30, 60, 110, .09);
-    --sunk: #ffffff; --edge: rgba(30, 64, 120, .14); --edge-strong: rgba(30, 64, 120, .3); --hover: rgba(14, 116, 144, .06); --selected: rgba(14, 116, 144, .1);
-    --ok: #17714a; --ok-bg: #e5f5ec; --bad: #b3361d; --bad-bg: #fcebe6; --warm: #8a5300;
-    --mast: rgba(255, 255, 255, .84);
+    --text: #0f1c33; --muted: #46597a; --faint: #4f6080;
+    --accent: #0b6680; --link: #0b6680; --on-accent: #ffffff;
+    --panel: rgba(255, 255, 255, .86); --panel-shadow: 0 14px 40px rgba(30, 60, 110, .09);
+    --sunk: #ffffff; --edge: rgba(30, 64, 120, .14); --edge-strong: rgba(30, 64, 120, .3); --hover: rgba(11, 102, 128, .06); --selected: rgba(11, 102, 128, .1);
+    --ok: #136642; --ok-bg: #e5f5ec; --bad: #b3361d; --bad-bg: #fcebe6; --warm: #8a5300;
+    --mast: rgba(255, 255, 255, .88);
   }
   @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
     color-scheme: light;
     --bg: #eef3fb; --bg2: #e4ecf8; --glow: #d6e9f5;
-    --text: #0f1c33; --muted: #46597a; --faint: #5d6f90;
-    --accent: #0e7490; --link: #0e7490; --on-accent: #ffffff;
-    --panel: rgba(255, 255, 255, .84); --panel-shadow: 0 14px 40px rgba(30, 60, 110, .09);
-    --sunk: #ffffff; --edge: rgba(30, 64, 120, .14); --edge-strong: rgba(30, 64, 120, .3); --hover: rgba(14, 116, 144, .06); --selected: rgba(14, 116, 144, .1);
-    --ok: #17714a; --ok-bg: #e5f5ec; --bad: #b3361d; --bad-bg: #fcebe6; --warm: #8a5300;
-    --mast: rgba(255, 255, 255, .84);
+    --text: #0f1c33; --muted: #46597a; --faint: #4f6080;
+    --accent: #0b6680; --link: #0b6680; --on-accent: #ffffff;
+    --panel: rgba(255, 255, 255, .86); --panel-shadow: 0 14px 40px rgba(30, 60, 110, .09);
+    --sunk: #ffffff; --edge: rgba(30, 64, 120, .14); --edge-strong: rgba(30, 64, 120, .3); --hover: rgba(11, 102, 128, .06); --selected: rgba(11, 102, 128, .1);
+    --ok: #136642; --ok-bg: #e5f5ec; --bad: #b3361d; --bad-bg: #fcebe6; --warm: #8a5300;
+    --mast: rgba(255, 255, 255, .88);
   } }
   :lang(zh-CN) { --serif: "Songti SC", "Noto Serif SC", STSong, "Source Han Serif SC", serif; }
   *, *::before, *::after { box-sizing: border-box; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
   body { margin: 0; min-height: 100vh; line-height: 1.6; -webkit-font-smoothing: antialiased; background: radial-gradient(ellipse at 13% -15%, var(--glow) 0, transparent 48rem), linear-gradient(180deg, var(--bg), var(--bg2)) fixed; }
   button, input, select, textarea { font: inherit; }
   a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness: 1px; }
@@ -151,7 +155,7 @@ const shareImage = new URL('/images/dl-share-v1.jpg', Astro.site).href;
   .theme-btn, .mast .language { display: inline-grid; place-items: center; min-width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--edge-strong); background: transparent; color: var(--text); }
   .theme-btn { cursor: pointer; }
   .mast .language { padding: 0 .8rem; font-size: .85rem; font-weight: 500; }
-  .theme-btn:hover, .mast .language:hover { border-color: var(--accent); }
+  .theme-btn:hover:where(:not(:disabled):not([aria-disabled="true"])), .mast .language:hover { border-color: var(--accent); }
   .theme-btn .i-sun { display: none; }
   :root[data-theme="light"] .theme-btn .i-sun { display: block; }
   :root[data-theme="light"] .theme-btn .i-moon { display: none; }
@@ -186,8 +190,11 @@ const shareImage = new URL('/images/dl-share-v1.jpg', Astro.site).href;
   .form-board .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
   .form-board .actions { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 18px; }
   .form-board button[type=submit] { min-height: 46px; padding: 0 24px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 700; cursor: pointer; }
-  .form-board button[type=submit]:hover { filter: brightness(1.08); }
-  .form-board button[type=submit][disabled] { opacity: .6; cursor: progress; }
+  .form-board button[type=submit]:hover:where(:not(:disabled):not([aria-disabled="true"])) { filter: brightness(1.08); }
+  .form-board button[type=submit]:disabled, .form-board button[type=submit][aria-disabled="true"],
+  .form-board button[type=submit]:disabled:hover, .form-board button[type=submit][aria-disabled="true"]:hover,
+  .form-board button[type=submit]:disabled:active, .form-board button[type=submit][aria-disabled="true"]:active { opacity: .6; cursor: not-allowed; pointer-events: none; filter: none; transform: none; }
+  button:disabled, button[aria-disabled="true"], button:disabled:hover, button[aria-disabled="true"]:hover, button:disabled:active, button[aria-disabled="true"]:active { opacity: .55; cursor: not-allowed; pointer-events: none; filter: none; transform: none; }
   .form-board .status { margin: 0; font-size: .92rem; line-height: 1.5; color: var(--muted); }
   .form-board .status:empty { display: none; }
   .form-board .status[data-kind] { padding: 8px 12px; border-radius: 9px; font-weight: 600; }
@@ -204,13 +211,15 @@ const shareImage = new URL('/images/dl-share-v1.jpg', Astro.site).href;
   }
   .skip { position: absolute; transform: translateY(-160%); background: var(--text); color: var(--bg); padding: .5rem .75rem; z-index: 5; }
   .skip:focus { transform: none; }
-  @media (max-width: 640px) {
+  @media (max-width: 780px) {
     .frame { width: min(100% - 1.5rem, 1140px); }
     .mast-inner { flex-wrap: wrap; gap: 0 .5rem; padding-top: .6rem; min-height: 0; }
     .mast nav { order: 3; width: 100%; gap: 1.1rem; margin: .25rem 0 0; overflow-x: auto; scrollbar-width: none; }
     .mast nav a { min-height: 44px; font-size: .88rem; }
+    .intro { margin-bottom: 1.15rem; }
+  }
+  @media (max-width: 640px) {
     .mast nav .has-short .full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .mast nav .has-short .short { display: inline; }
-    .intro { margin-bottom: 1.15rem; }
   }
 </style>

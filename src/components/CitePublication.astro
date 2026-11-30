@@ -69,8 +69,12 @@ const fieldId = 'cite-' + id;
   button, summary { font: inherit; font-size: .84rem; cursor: pointer; }
   button { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .2rem 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); }
   button[hidden], details[hidden] { display: none; }
-  button:hover, summary:hover { color: var(--accent); }
+  button:hover:where(:not(:disabled):not([aria-disabled="true"])), summary:hover { color: var(--accent); }
+  button:disabled, button[aria-disabled="true"], button:disabled:hover, button[aria-disabled="true"]:hover, button:disabled:active, button[aria-disabled="true"]:active { opacity: .5; cursor: not-allowed; pointer-events: none; filter: none; transform: none; }
   .doi { font-size: .84rem; font-variant-numeric: tabular-nums; min-height: 36px; display: inline-flex; align-items: center; }
+  @media (max-width: 768px) {
+    button, .doi { min-height: 38px; }
+  }
   summary { color: var(--muted); }
   [role="status"] { color: var(--ink-teal); font-size: .84rem; font-weight: 600; }
   [role="status"]:empty { display: none; }
