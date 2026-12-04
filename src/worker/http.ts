@@ -51,3 +51,31 @@ export async function readJson(request: Request, max = 16 * 1024): Promise<Recor
 export function sameOrigin(request: Request, origin: string): boolean {
   return request.headers.get('origin') === origin;
 }
+
+const DESK_MODERATION_GET = new Set([
+  '/api/desk/overview',
+  '/api/desk/messages',
+  '/api/desk/export',
+  '/api/desk/feedback',
+  '/api/desk/feedback/export',
+]);
+const DESK_MODERATION_ITEM = /^\/api\/desk\/(?:messages|feedback)\/\d{1,12}$/;
+
+/** Only these read/moderation routes may authenticate via server-to-server Bearer token. */
+export function isDeskModerationRoute(pathname: string, method: string): boolean {
+  const path = pathname.replace(/\/+$/, '');
+  if (method === 'GET') return DESK_MODERATION_GET.has(path);
+  if (method === 'PATCH' || method === 'DELETE') return DESK_MODERATION_ITEM.test(path);
+  return false;
+}
+
+/** Extracts a non-empty Bearer token up to 512 characters from the Authorization header. */
+export function extractBearerToken(request: Request): string | null {
+  const auth = request.headers.get('authorization');
+  if (!auth) return null;
+  const match = /^Bearer\s+(.+)$/i.exec(auth);
+  if (!match) return null;
+  const token = match[1].trim();
+  if (!token || token.length > 512) return null;
+  return token;
+}

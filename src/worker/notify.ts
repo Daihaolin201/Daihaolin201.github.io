@@ -23,7 +23,7 @@ export function buildNotice(n: Notice, from: string, to: string, now: Date, id: 
     '',
     n.body.length > 1200 ? n.body.slice(0, 1200) + '…' : n.body,
     '',
-    'Read and reply in the workbench: https://desk.donglinli.com/',
+    'Read and reply in the workbench: https://desk.donglinli.com/admin?tab=feedback',
   ].join('\n');
   return mime(subject, text, from, to, now, id);
 }
@@ -37,7 +37,7 @@ export function buildFeedbackNotice(n: FeedbackNotice, from: string, to: string,
     `New PGR feedback. Topic: ${topic}.`,
     `Reply email given: ${n.hasEmail ? 'yes' : 'no'}. May be quoted anonymously: ${n.mayQuote ? 'yes' : 'no'}.`,
     '',
-    'Read it in the workbench: https://desk.donglinli.com/#feedback',
+    'Read it in the workbench: https://desk.donglinli.com/admin?tab=feedback#pgr-feedback',
   ].join('\n');
   return mime(`[PGR feedback] ${topic}`, text, from, to, now, id);
 }

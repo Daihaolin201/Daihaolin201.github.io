@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { b64url, fromB64url, hashPassword, hmac, randomToken, safeEqual, sha256Hex, verifyPassword } from './crypto.ts';
-import { clearedCookie, COOKIE, json, readCookie, readJson, sameOrigin, SESSION_SECONDS, sessionCookie } from './http.ts';
+import { clearedCookie, COOKIE, extractBearerToken, isDeskModerationRoute, json, readCookie, readJson, sameOrigin, SESSION_SECONDS, sessionCookie } from './http.ts';
 import { addrBucket } from './net.ts';
 import { checkSolution, issueChallenge, POW_BITS } from './pow.ts';
 import { clean, isEmail, LIMITS, MESSAGE_STATUSES, parseFeedback, parseMessage } from './validate.ts';
@@ -8,7 +8,7 @@ import { verifyAssertion, verifyRegistration } from './webauthn.ts';
 import { buildFeedbackNotice, buildNotice } from './notify.ts';
 import { FEEDBACK_CATEGORIES, FEEDBACK_CATEGORY_IDS, FEEDBACK_STATUSES, feedbackCsv, feedbackMarkdown, type FeedbackItem, categoryLabel } from './feedback.ts';
 
-interface Env { SESSION_SECRET: string; DESK_KEY_SHA256: string; RP_ID: string; ORIGIN: string; MSG_PER_HOUR?: string; FEEDBACK_PER_HOUR?: string;
+interface Env { SESSION_SECRET: string; DESK_KEY_SHA256?: string; HUB_ADMIN_TOKEN_SHA256?: string; RP_ID: string; ORIGIN: string; MSG_PER_HOUR?: string; FEEDBACK_PER_HOUR?: string;
   // optional email alert: a `send_email` binding plus the sender (a routing-domain address) and the verified destination
   NOTIFY?: { send(message: unknown): Promise<void> }; NOTIFY_FROM?: string; NOTIFY_TO?: string;
   // optional phone push: the owner's notify service (Bark behind it) and a publisher token kept as a secret
@@ -164,28 +164,34 @@ export class Hub extends DurableObject<Env> {
     const method = request.method;
     if (typeof this.env.SESSION_SECRET !== 'string' || this.env.SESSION_SECRET.length < 32) return json({ error: 'config' }, 503); // fail closed rather than sign with a weak key
     this.purge();
-    const feedbackRoute = path === '/api/feedback' || path === '/api/feedback/challenge';
-    const originOk = sameOrigin(request, this.env.ORIGIN) || (feedbackRoute && !!this.env.PGR_ORIGIN && sameOrigin(request, this.env.PGR_ORIGIN));
-    if (method !== 'GET' && method !== 'HEAD' && !originOk) return json({ error: 'origin' }, 403);
+    const bearerModeration = isDeskModerationRoute(path, method) && extractBearerToken(request) !== null;
+    if (bearerModeration) {
+      const denied = await this.verifyAdminBearer(request);
+      if (denied) return denied;
+    } else {
+      const feedbackRoute = path === '/api/feedback' || path === '/api/feedback/challenge';
+      const originOk = sameOrigin(request, this.env.ORIGIN) || (feedbackRoute && !!this.env.PGR_ORIGIN && sameOrigin(request, this.env.PGR_ORIGIN));
+      if (method !== 'GET' && method !== 'HEAD' && !originOk) return json({ error: 'origin' }, 403);
 
-    if (path === '/api/message/challenge' && method === 'GET') return this.messageChallenge(request);
-    if (path === '/api/message' && method === 'POST') return this.postMessage(request);
-    if (path === '/api/feedback/challenge' && method === 'GET') return this.feedbackChallenge(request);
-    if (path === '/api/feedback' && method === 'POST') return this.postFeedback(request);
-    if (path === '/api/wall' && method === 'GET') return this.wall();
-    if (path === '/api/desk' || path.startsWith('/api/desk/')) {
-      const accessEmail = request.headers.get('cf-access-authenticated-user-email')?.trim();
-      const accessJwt = request.headers.get('cf-access-jwt-assertion')?.trim();
-      if (!accessEmail || !accessJwt) return json({ error: 'access' }, 403);
+      if (path === '/api/message/challenge' && method === 'GET') return this.messageChallenge(request);
+      if (path === '/api/message' && method === 'POST') return this.postMessage(request);
+      if (path === '/api/feedback/challenge' && method === 'GET') return this.feedbackChallenge(request);
+      if (path === '/api/feedback' && method === 'POST') return this.postFeedback(request);
+      if (path === '/api/wall' && method === 'GET') return this.wall();
+      if (path === '/api/desk' || path.startsWith('/api/desk/')) {
+        const accessEmail = request.headers.get('cf-access-authenticated-user-email')?.trim();
+        const accessJwt = request.headers.get('cf-access-jwt-assertion')?.trim();
+        if (!accessEmail || !accessJwt) return json({ error: 'access' }, 403);
+      }
+      if (path === '/api/desk/state' && method === 'GET') return json({ authenticated: await this.authed(request), passkeys: (this.one('SELECT COUNT(*) AS c FROM passkeys')!.c as number), password: !!this.passwordHash() });
+      if (path === '/api/desk/login/key' && method === 'POST') return this.loginWithKey(request);
+      if (path === '/api/desk/login/password' && method === 'POST') return this.loginWithPassword(request);
+      if (path === '/api/desk/login/passkey-options' && method === 'GET') return this.passkeyLoginOptions(request);
+      if (path === '/api/desk/login/passkey' && method === 'POST') return this.passkeyLogin(request);
+
+      if (!path.startsWith('/api/desk/')) return json({ error: 'not-found' }, 404);
+      if (!(await this.authed(request))) return json({ error: 'auth' }, 401);
     }
-    if (path === '/api/desk/state' && method === 'GET') return json({ authenticated: await this.authed(request), passkeys: (this.one('SELECT COUNT(*) AS c FROM passkeys')!.c as number), password: !!this.passwordHash() });
-    if (path === '/api/desk/login/key' && method === 'POST') return this.loginWithKey(request);
-    if (path === '/api/desk/login/password' && method === 'POST') return this.loginWithPassword(request);
-    if (path === '/api/desk/login/passkey-options' && method === 'GET') return this.passkeyLoginOptions(request);
-    if (path === '/api/desk/login/passkey' && method === 'POST') return this.passkeyLogin(request);
-
-    if (!path.startsWith('/api/desk/')) return json({ error: 'not-found' }, 404);
-    if (!(await this.authed(request))) return json({ error: 'auth' }, 401);
 
     if (path === '/api/desk/logout' && method === 'POST') {
       const token = readCookie(request, COOKIE);
@@ -348,6 +354,34 @@ export class Hub extends DurableObject<Env> {
   }
 
   // ---------- desk: login ----------
+  private async verifyAdminBearer(request: Request): Promise<Response | null> {
+    const raw = extractBearerToken(request);
+    if (!raw) return json({ error: 'auth' }, 401);
+
+    const deskHash = typeof this.env.DESK_KEY_SHA256 === 'string' ? this.env.DESK_KEY_SHA256.trim().toLowerCase() : '';
+    const hubTokenHash = typeof this.env.HUB_ADMIN_TOKEN_SHA256 === 'string' ? this.env.HUB_ADMIN_TOKEN_SHA256.trim().toLowerCase() : '';
+    const hex64 = /^[0-9a-f]{64}$/;
+    const hasDeskHash = hex64.test(deskHash);
+    const hasHubTokenHash = hex64.test(hubTokenHash);
+
+    if (hasDeskHash || hasHubTokenHash) {
+      const trimmed = raw.trim();
+      const norm = trimmed.toUpperCase().replace(/[^A-Z2-7]/g, '');
+      const [normDigest, rawDigest] = await Promise.all([
+        hasDeskHash && norm.length >= 20 ? sha256Hex(norm) : Promise.resolve(''),
+        hasHubTokenHash && trimmed.length >= 32 ? sha256Hex(trimmed) : Promise.resolve(''),
+      ]);
+      const deskOk = !!normDigest && await safeEqual(normDigest, deskHash);
+      const hubOk = !!rawDigest && await safeEqual(rawDigest, hubTokenHash);
+      if (deskOk || hubOk) return null;
+    }
+
+    const ip = await this.ipKey(request);
+    if (!this.allow(`keyfail:${ip}`, 5, 15 * MINUTE, false)) return json({ error: 'rate' }, 429);
+    this.record(`keyfail:${ip}`);
+    return json({ error: 'auth' }, 401);
+  }
+
   private async loginWithKey(request: Request) {
     const body = await readJson(request, 1024);
     const key = typeof body?.key === 'string' ? body.key.toUpperCase().replace(/[^A-Z2-7]/g, '') : '';

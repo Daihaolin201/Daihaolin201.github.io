@@ -1,4 +1,5 @@
 /** Request routing for the site Worker; kept free of Workers-only imports so tests can load it in Node. */
+import { extractBearerToken, isDeskModerationRoute } from './http.ts';
 
 export interface Env {
   ORIGIN: string;
@@ -245,9 +246,10 @@ async function routeRequest(request: Request, url: URL, env: Env): Promise<Respo
   // Turn away traffic that can never succeed here, so it does not spend Durable Object requests.
   if (url.hostname !== new URL(env.ORIGIN).hostname) return reject(404); // e.g. the workers.dev address: the API lives on the real domain only
   if (!ROUTES.test(url.pathname)) return reject(404);
-  if (DESK_API.test(url.pathname) && !hasCloudflareAccess(request)) return reject(403);
+  const bearerModeration = isDeskModerationRoute(url.pathname, request.method) && extractBearerToken(request) !== null;
+  if (!bearerModeration && DESK_API.test(url.pathname) && !hasCloudflareAccess(request)) return reject(403);
   if (!METHODS.has(request.method)) return reject(405);
-  if (request.method !== 'GET' && request.method !== 'HEAD' && request.headers.get('origin') !== env.ORIGIN) return reject(403);
+  if (!bearerModeration && request.method !== 'GET' && request.method !== 'HEAD' && request.headers.get('origin') !== env.ORIGIN) return reject(403);
   const headers = new Headers(request.headers);
   headers.set('x-client-ip', request.headers.get('cf-connecting-ip') ?? '0.0.0.0');
   return env.HUB.get(env.HUB.idFromName('owner')).fetch(new Request(request, { headers }));
