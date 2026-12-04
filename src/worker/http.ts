@@ -61,9 +61,15 @@ const DESK_MODERATION_GET = new Set([
 ]);
 const DESK_MODERATION_ITEM = /^\/api\/desk\/(?:messages|feedback)\/\d{1,12}$/;
 
+export function normalizeHubInboxPath(pathname: string): string {
+  if (pathname === '/api/hub-inbox') return '/api/desk';
+  if (pathname.startsWith('/api/hub-inbox/')) return '/api/desk/' + pathname.slice('/api/hub-inbox/'.length);
+  return pathname;
+}
+
 /** Only these read/moderation routes may authenticate via server-to-server Bearer token. */
 export function isDeskModerationRoute(pathname: string, method: string): boolean {
-  const path = pathname.replace(/\/+$/, '');
+  const path = normalizeHubInboxPath(pathname).replace(/\/+$/, '');
   if (method === 'GET') return DESK_MODERATION_GET.has(path);
   if (method === 'PATCH' || method === 'DELETE') return DESK_MODERATION_ITEM.test(path);
   return false;

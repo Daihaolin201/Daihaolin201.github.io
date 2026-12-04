@@ -374,3 +374,38 @@ test('browser session flow (cf-access-* + __Host-dl_desk + Origin) continues wor
     db.close();
   }
 });
+
+test('edge-reachable /api/hub-inbox/* moderation routes require Bearer token and rewrite cleanly without Access headers', async () => {
+  const { db, call } = await makeHarness();
+  try {
+    // Missing Bearer returns 401 at router before touching Hub DO (even if cf-access-* is passed)
+    assert.equal((await call('/api/hub-inbox/overview')).status, 401);
+    assert.equal((await call('/api/hub-inbox/overview', {
+      headers: {
+        'cf-access-authenticated-user-email': 'owner@example.org',
+        'cf-access-jwt-assertion': 'jwt-assertion-value',
+      },
+    })).status, 401);
+
+    // Non-moderation subpaths return 404 even with valid Bearer
+    const auth = { authorization: `Bearer ${DESK_KEY}` };
+    assert.equal((await call('/api/hub-inbox/password', { method: 'PUT', headers: auth })).status, 404);
+    assert.equal((await call('/api/hub-inbox/state', { headers: auth })).status, 404);
+
+    // Valid Bearer succeeds across overview, list, patch, and export
+    const overview = await call('/api/hub-inbox/overview', { headers: auth });
+    assert.equal(overview.status, 200);
+    const msgs = await call('/api/hub-inbox/messages?filter=all', { headers: auth });
+    assert.equal(msgs.status, 200);
+    const patched = await call('/api/hub-inbox/messages/1', {
+      method: 'PATCH',
+      headers: { ...auth, 'content-type': 'application/json' },
+      body: JSON.stringify({ approved: true, reply: 'Replied via hub-inbox' }),
+    });
+    assert.equal(patched.status, 200);
+    const exp = await call('/api/hub-inbox/feedback/export?format=csv', { headers: auth });
+    assert.equal(exp.status, 200);
+  } finally {
+    db.close();
+  }
+});
