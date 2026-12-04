@@ -571,7 +571,8 @@ export class Hub extends DurableObject<Env> {
     }
     const category: Record<string, number> = Object.fromEntries(FEEDBACK_CATEGORIES.map(c => [c.id, 0]));
     for (const r of this.rows(`SELECT category, COUNT(*) AS c FROM feedback WHERE ${statusClause} GROUP BY category`)) category[r.category] = r.c;
-    return { status, category, unhandled: this.unhandledFeedback() };
+    const quotable = this.one("SELECT COUNT(*) AS c FROM feedback WHERE may_quote = 1 AND status != 'spam'")!.c as number;
+    return { status, category, unhandled: this.unhandledFeedback(), quotable };
   }
 
   private listFeedback(url: URL) {
