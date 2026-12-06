@@ -10,7 +10,7 @@ const other = chinese ? 'en' : 'zh';
 const site = tool === 'pgr' ? 'https://donglinli.com' : '';
 const onSite = (href: string) => href.startsWith('/') ? site + href : href;
 const href = tool && toolUrl(tool, lang);
-const pageTitle = title + ' · Donglin Li';
+const pageTitle = chinese ? `${title} · 李栋林` : `${title} · Donglin Li`;
 const showNav = tool && tool !== 'pgr';
 const shareImage = new URL('/images/dl-share-v1.jpg', Astro.site).href;
 ---

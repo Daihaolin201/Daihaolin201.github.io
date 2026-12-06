@@ -64,7 +64,7 @@ const verifiedLinks = [
       <h2 id="v-channels">{tx('Verified Official Channels', '官方认证渠道白名单')}</h2>
       <p class="v-note">{tx(
         'Only the domains, email address, and profiles listed below are officially operated by Donglin (Dennis) Li:',
-        '以下域名、邮箱及学术/技术档案为本人唯一官方核验渠道（均标有 rel="me" 互认链接）：'
+        '以下域名、邮箱及学术/技术档案为本人唯一官方核验渠道（均包含双向身份核验链接）：'
       )}</p>
       <ul class="v-links">
         {verifiedLinks.map(item => (
@@ -77,7 +77,7 @@ const verifiedLinks = [
     </section>
 
     <section class="form-panel v-wide" aria-labelledby="v-homonyms">
-      <h2 id="v-homonyms">{tx('Homonym Disambiguation', '同名区分声明（Homonym Disambiguation）')}</h2>
+      <h2 id="v-homonyms">{tx('Homonym Disambiguation', '同名区分声明')}</h2>
       <p class="v-note">{tx(
         '“Donglin Li” and “李栋林” are shared by several unrelated researchers and public figures. Donglin (Dennis) Li at The University of Manchester is NOT affiliated with any of the following:',
         '中英文姓名“李栋林 / Donglin Li”存在多位与本人无关的同名学者与公众人物。曼彻斯特大学电气与电子工程系的李栋林（Donglin / Dennis Li）与以下人员或机构均无关联：'
