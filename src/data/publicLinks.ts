@@ -2,6 +2,11 @@ export const publicEmail = 'hello@donglinli.com';
 
 type TitleLink = { href: string; en?: string; zh?: string };
 
+const huaweiArena = {
+  href: 'https://huawei.agorize.com/en/challenges/2026-finland-tech-arena',
+  en: 'Huawei Finland Tech Arena 2026 official challenge page',
+  zh: 'Huawei Finland Tech Arena 2026 官方赛事页面',
+};
 const swarm = {
   href: 'https://hackabot-2026.com/live/project-4/',
   en: 'Official 2026 swarm challenge brief',
@@ -18,7 +23,14 @@ const doctoralFund = {
   zh: '曼彻斯特大学基金说明',
 };
 
+export const inlineLinks: readonly { label: string; href: string }[] = [
+  { label: 'Yizhen Bi', href: 'https://biyizhen.com' },
+];
+
 export const entryLinks: Record<string, TitleLink | undefined> = {
+  'huawei-arena-2026': huaweiArena,
+  'latest-huawei-arena-2026': huaweiArena,
+  'huawei-arena-first': huaweiArena,
   'hackabot-2026': swarm,
   'ccc-2026': ccc,
   'latest-ccc-2026': ccc,

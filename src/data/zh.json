@@ -101,9 +101,9 @@
       "entries": [
         {
           "id": "latest-huawei-arena-2026",
-          "title": "Huawei Finland Tech Arena 2026 一等奖",
+          "title": "Huawei Finland Tech Arena 2026 一等奖（205 支队伍第 1 名）",
           "bullets": [
-            "作为 Team New Bee（与 Yizhen Bi 组队）在赫尔辛基现场决赛获一等奖：基于手环光学脉搏波实现无加速度计的压力与运动分类，并将完整管线部署于 STM32F407 微控制器。"
+            "作为 Team New Bee（与 Yizhen Bi 组队）在赫尔辛基现场决赛获一等奖（205 支队伍第 1 名，奖金 €6,000）：基于手环光学脉搏波实现无加速度计的压力与运动分类，并将完整管线部署于 STM32F407 微控制器。"
           ],
           "date": "2026.12"
         },
@@ -262,9 +262,9 @@
       "entries": [
         {
           "id": "huawei-arena-first",
-          "title": "Huawei Finland Tech Arena 2026 一等奖",
+          "title": "Huawei Finland Tech Arena 2026 一等奖（205 支队伍第 1 名）",
           "date": "2026",
-          "organisation": "Huawei Finland（Team New Bee，赫尔辛基）"
+          "organisation": "Huawei Finland（Team New Bee，赫尔辛基；€6,000 奖金）"
         },
         {
           "id": "iai-finalist",

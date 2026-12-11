@@ -1,9 +1,14 @@
 // Project write-ups for the home page (ProjectShowcase.astro) and the CV page. Classification lives in projects.ts.
 import { toolUrl, type Language } from './siteTools.ts';
 
+export type ProjectPhoto = {
+  src: string; width: number; height: number; alt: string; caption: string; focus?: 'award' | 'team';
+};
+
 export type Project = {
   id: string; title: string; context: string; date: string; award?: string; role?: string; blurb: string; part?: string;
   steps: [string, string][]; facts: string[]; stack: string[]; links: { href: string; label: string }[];
+  photos?: ProjectPhoto[];
   game: { title: string; goal: string }; caption: string; labels: string[];
 };
 
@@ -15,19 +20,39 @@ export function projectContent(lang: Language): Project[] {
   {
     id: 'huawei-arena-2026', title: t('Stress or Sweat? Wrist PPG classification', '是压力，还是运动？腕部 PPG 状态分类'),
     context: t('Huawei Finland Tech Arena 2026, Helsinki (Team New Bee)', 'Huawei Finland Tech Arena 2026，赫尔辛基（Team New Bee）'), date: t('Dec. 2026', '2026.12'),
-    award: t('First prize', '一等奖'),
-    blurb: t("Classifies rest, mental stress and exercise from wristband optical pulse (PPG), skin conductance and skin temperature without an accelerometer. Built with Yizhen Bi as Team New Bee and deployed end to end on an STM32F407 microcontroller within 30 s look-ahead and 1 MiB flash limits (1.33% CPU load, 83/100 leaderboard score).", "在无加速度计条件下，基于手环光学脉搏波（PPG）、皮肤电导与皮肤温度区分静息、心理压力与运动。与 Yizhen Bi 组成 Team New Bee 完成全流程开发，完整管线部署于 STM32F407 微控制器，满足 ≤30 s 前瞻与 ≤1 MiB 闪存约束（片上 CPU 负载 1.33%，公开榜得分 83/100）。"),
+    award: t('First Prize (1st of 205 teams)', '一等奖（205 支队伍第 1 名）'),
+    blurb: t("Classifies rest, mental stress and exercise from wristband optical pulse (PPG), skin conductance and skin temperature without an accelerometer. Built with Yizhen Bi as Team New Bee and deployed end to end on an STM32F407 microcontroller within 30 s look-ahead and 1 MiB flash limits (1.33% CPU load, 83/100 leaderboard score), winning First Prize (1st of 205 teams, €6,000) in Helsinki.", "在无加速度计条件下，基于手环光学脉搏波（PPG）、皮肤电导与皮肤温度区分静息、心理压力与运动。与 Yizhen Bi 组成 Team New Bee 完成全流程开发，完整管线部署于 STM32F407 微控制器，满足 ≤30 s 前瞻与 ≤1 MiB 闪存约束（片上 CPU 负载 1.33%，公开榜得分 83/100），获赫尔辛基现场决赛一等奖（205 支队伍第 1 名，奖金 €6,000）。"),
     steps: [
       [t("Sensing & baseline", "传感与基线"), t("Extracts causal physiological features from 64 Hz optical pulse morphology, skin conductance responses, skin temperature and optical motion rhythm, normalised online against a wearer-specific baseline without pre-calibration.", "从 64 Hz 光学脉搏波形、皮肤电反应、皮肤温度及光学运动节律提取因果生理特征，并在佩戴过程中在线学习个人基线，无需预先校准。")],
       [t("Two-view inference", "双视图推理"), t("Fuses a context view (decision trees and a small MLP) with 4-bit temporal convolutional networks trained on spliced mixed-protocol streams, using at most 30 s of future signal per decision.", "融合上下文视图（决策树与轻量 MLP）和在拼接混合范式数据流上训练的 4 位时间卷积网络，每次判定最多使用 30 s 未来信号。")],
       [t("STM32 deployment", "STM32 端侧部署"), t("Runs the complete streaming pipeline bare-metal on an STM32F407 within 1 MiB flash at 1.33% CPU load, producing labels identical to the Python reference implementation.", "完整流式管线以裸机方式运行在 STM32F407 上，闪存占用低于 1 MiB、片上 CPU 负载 1.33%，输出标签与 Python 参考实现逐点一致。")],
     ],
     facts: [
-      t("Scored 83/100 on the public leaderboard under the ≤30 s look-ahead and ≤1 MiB flash constraints, winning First Prize at the Helsinki on-site final.", "在 ≤30 s 前瞻与 ≤1 MiB 闪存约束下取得公开榜 83/100 得分，并在赫尔辛基现场决赛获得一等奖。"),
+      t("Scored 83/100 on the public leaderboard under the ≤30 s look-ahead and ≤1 MiB flash constraints, winning First Prize (1st of 205 teams, €6,000) at the Helsinki on-site final.", "在 ≤30 s 前瞻与 ≤1 MiB 闪存约束下取得公开榜 83/100 得分，并在赫尔辛基现场决赛获一等奖（205 支队伍第 1 名，奖金 €6,000）。"),
       t("A tunable decision offset trades sensitivity against false stress alarms during rest without retraining.", "无需重新训练，调整决策偏置即可在灵敏度与静息时段压力误报率之间权衡。"),
     ],
     stack: ['STM32F407', 'C', 'Python', 'PPG', '4-bit TCN', 'TinyML'],
-    links: [],
+    links: [
+      { href: 'https://huawei.agorize.com/en/challenges/2026-finland-tech-arena', label: t('Official challenge page', '官方赛事页面') },
+    ],
+    photos: [
+      {
+        src: '/images/huawei-arena-2026-award.webp',
+        width: 1440,
+        height: 811,
+        alt: t('Team New Bee receiving the First Prize (€6,000) cheque from the Huawei Finland Tech Arena 2026 jury in Helsinki', 'Team New Bee 在赫尔辛基 Huawei Finland Tech Arena 2026 现场领取一等奖（€6,000）支票板'),
+        caption: t('Award ceremony in Helsinki: First Prize (1st of 205 teams, €6,000) with the Huawei Finland jury.', '赫尔辛基颁奖现场：Team New Bee 与 Huawei Finland 评审团合影（一等奖，205 支队伍第 1 名，€6,000）。'),
+        focus: 'award',
+      },
+      {
+        src: '/images/huawei-arena-2026-team.webp',
+        width: 1440,
+        height: 1080,
+        alt: t('Yizhen Bi and Donglin Li standing in front of the "Telling Stress from Sweat" final pitch slide in Helsinki', 'Yizhen Bi 与李栋林在赫尔辛基决赛现场 “Telling Stress from Sweat” 路演大屏前合影'),
+        caption: t('Team New Bee (Yizhen Bi and Donglin Li) before the final pitch in Helsinki.', 'Team New Bee（Yizhen Bi 与李栋林）在赫尔辛基决赛路演大屏前合影。'),
+        focus: 'team',
+      },
+    ],
     game: { title: t('Stress or sweat?', '压力还是运动？'), goal: t('Read pulse width, skin conductance and motion rhythm to label each segment as Rest, Stress or Activity.', '结合脉搏宽度、皮肤电导与运动节律，判别每段信号属于静息、压力还是运动。') },
     caption: t('Wrist sensors, ≤30 s causal pipeline and STM32F407 bare-metal runtime', '腕部传感、≤30 秒因果管线与 STM32F407 裸机运行'),
     labels: [t('PPG · EDA · Temp', 'PPG · EDA · 皮温'), t('≤30 s pipeline', '≤30 s 管线'), 'STM32F407 · 1.33%'],

@@ -2,9 +2,11 @@
 // The CV as a web page and as print / PDF. Everything comes from the same data as the home page
 // (en.json / zh.json, projects.ts, projectContent.ts), so the two cannot drift apart.
 import ToolPage from './ToolPage.astro';
+import LinkedText from './LinkedText.astro';
 import english from '../data/en.json';
 import chinese from '../data/zh.json';
 import { publicEmail, entryLinks } from '../data/publicLinks';
+import { isExternalHref } from '../lib/linkedText';
 import { PROJECTS } from '../data/projects';
 import { projectContent } from '../data/projectContent';
 import { role, personSchema, jsonLd } from '../data/profile';
@@ -20,6 +22,7 @@ const sec = (id: string) => page.sections.find(s => s.id === id)!;
 const entries = (id: string) => sec(id).entries as Entry[];
 const self = (name: string) => name === 'D. Li' || name === 'Donglin Li';
 const linkOf = (id: string) => entryLinks[id]?.href;
+const extAttrs = (href?: string) => (isExternalHref(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 const home = new URL(zh ? '/zh/' : '/', Astro.site);
 const cvUrl = new URL(zh ? '/zh/cv/' : '/cv/', Astro.site);
 const short = (href: string) => href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
@@ -101,9 +104,9 @@ const structured = jsonLd({ '@type': 'ProfilePage', url: cvUrl.href, inLanguage:
       <ol class="cv-rows cv-projects">
         {projects.map(p => (
           <li>
-            <div class="cv-line"><h3>{p.title}</h3><time>{p.date}</time></div>
+            <div class="cv-line"><h3>{linkOf(p.id) ? <a href={linkOf(p.id)} {...extAttrs(linkOf(p.id))}>{p.title}</a> : p.title}</h3><time>{p.date}</time></div>
             <p class="cv-org">{p.context}{(p.award || p.role) && <span class="cv-marks">{[p.award, p.role].filter(Boolean).join(' · ')}</span>}</p>
-            {p.part && <p><b>{tx('My part: ', '负责：')}</b>{p.part}</p>}
+            {p.part && <p><b>{tx('My part: ', '负责：')}</b><LinkedText text={p.part} /></p>}
             <p class="cv-stack"><b>{tx('Built with: ', '技术栈：')}</b>{p.stack.join(' · ')}</p>
           </li>
         ))}
@@ -113,7 +116,7 @@ const structured = jsonLd({ '@type': 'ProfilePage', url: cvUrl.href, inLanguage:
     <section class="cv-sec">
       <h2>{sec('awards').heading}</h2>
       <ol class="cv-rows cv-tight">
-        {entries('awards').map(e => <li><div class="cv-line"><h3>{e.title}</h3><time>{e.date}</time></div>{e.organisation && <p class="cv-org">{e.organisation}</p>}</li>)}
+        {entries('awards').map(e => <li><div class="cv-line"><h3>{linkOf(e.id) ? <a href={linkOf(e.id)} {...extAttrs(linkOf(e.id))}>{e.title}</a> : e.title}</h3><time>{e.date}</time></div>{e.organisation && <p class="cv-org">{e.organisation}</p>}</li>)}
       </ol>
     </section>
 

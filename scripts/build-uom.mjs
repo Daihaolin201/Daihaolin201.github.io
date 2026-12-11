@@ -11,11 +11,12 @@ import { publicationCitations } from '../src/data/publicationCitations.ts';
 import { PROJECTS } from '../src/data/projects.ts';
 import { projectContent } from '../src/data/projectContent.ts';
 import { doiOf } from '../src/lib/citation.ts';
+import { splitLinkedText } from '../src/lib/linkedText.ts';
 
 const ROOT_URL = new URL('../', import.meta.url);
 const SITE_ORIGIN = 'https://donglinli.com';
 const UOM_URL = 'https://www.manchester.ac.uk/';
-const ALLOWED_PROJECT_LINK = /^https:\/\/(github\.com\/Daihaolin201\/|hackabot-2026\.com\/|uom-robosoc\.github\.io\/)/;
+const ALLOWED_PROJECT_LINK = /^https:\/\/(github\.com\/Daihaolin201\/|hackabot-2026\.com\/|uom-robosoc\.github\.io\/|huawei\.agorize\.com\/)/;
 
 const UOM_CSS = `
 :root {
@@ -326,7 +327,18 @@ function safeHttps(url) {
 
 function titleHtml(label, url) {
   const href = safeHttps(url);
-  return href ? `<a href="${esc(href)}">${esc(label)}</a>` : esc(label);
+  return href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : esc(label);
+}
+
+function escWithLinks(value) {
+  return splitLinkedText(String(value ?? ''))
+    .map(part => {
+      const href = safeHttps(part.href);
+      return href
+        ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(part.text)}</a>`
+        : esc(part.text);
+    })
+    .join('');
 }
 
 function isSelfAuthor(name) {
@@ -352,7 +364,7 @@ function projectHref(project) {
 function renderEntryCard(entry) {
   const meta = [entry.organisation, entry.date].filter(Boolean).map(esc).join(' · ');
   const bullets = entry.bullets?.length
-    ? `<ul>${entry.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`
+    ? `<ul>${entry.bullets.map(b => `<li>${escWithLinks(b)}</li>`).join('')}</ul>`
     : '';
   return `<article class="pub" id="${esc(entry.id)}">` +
     `<h3 class="pub-title">${titleHtml(entry.title, entryLinks[entry.id]?.href)}</h3>` +
@@ -385,7 +397,7 @@ function renderProject(project, zh) {
   return `<article class="pub" id="${esc(project.id)}">` +
     `<h3 class="pub-title">${titleHtml(project.title, projectHref(project))}</h3>` +
     (meta ? `<p class="citation">${meta}</p>` : '') +
-    `<p>${esc(project.blurb)}</p>` +
+    `<p>${escWithLinks(project.blurb)}</p>` +
     `<p class="stack"><strong>${stackLabel}</strong>${esc(project.stack.join(' · '))}</p>` +
     `</article>`;
 }
@@ -433,7 +445,7 @@ export function renderUomPage(lang) {
     : ['Bayesian estimation', 'Dual control', 'Multi-robot systems', 'Active source seeking'];
 
   const newsHtml = sec('updates').entries.map(entry => {
-    const bullets = entry.bullets?.map(b => `<p>${esc(b)}</p>`).join('') ?? '';
+    const bullets = entry.bullets?.map(b => `<p>${escWithLinks(b)}</p>`).join('') ?? '';
     return `<li id="${esc(entry.id)}"><span class="year">${esc(entry.date ?? '')}</span>` +
       `<div><strong>${titleHtml(entry.title, entryLinks[entry.id]?.href)}</strong>${bullets}</div></li>`;
   }).join('\n');

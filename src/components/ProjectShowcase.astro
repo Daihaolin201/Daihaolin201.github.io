@@ -1,11 +1,14 @@
 ---
 import { CATEGORIES, TAGS, PROJECTS, type CategoryId, type TagId } from '../data/projects';
 import { projectContent } from '../data/projectContent';
+import LinkedText from './LinkedText.astro';
+import { isExternalHref } from '../lib/linkedText';
 
 interface Props { lang: 'en' | 'zh' }
 const { lang } = Astro.props;
 const zh = lang === 'zh';
 const t = (en: string, cn: string) => (zh ? cn : en);
+const extAttrs = (href?: string) => (isExternalHref(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 const content = projectContent(lang);
 const cats = Object.fromEntries(Object.entries(CATEGORIES).map(([k, v]) => [k, t(v.en, v.zh)])) as Record<CategoryId, string>;
 const tagName = (id: TagId) => t(TAGS[id].en, TAGS[id].zh);
@@ -48,8 +51,8 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
             <ul class="pb-tags" aria-label={t('Topics', '主题')}>{p.tags.map(id => <li>{tagName(id)}</li>)}</ul>
             {p.why && <p class="pb-why"><b>{t('Featured: ', '精选：')}</b>{p.why}</p>}
             <p class="pb-context">{p.context}<time>{p.date}</time></p>
-            <p class="pb-blurb">{p.blurb}</p>
-            {p.part && <p class="pb-part"><b>{t('My part', '负责')}</b>{p.part}</p>}
+            <p class="pb-blurb"><LinkedText text={p.blurb} /></p>
+            {p.part && <p class="pb-part"><b>{t('My part', '负责')}</b><LinkedText text={p.part} /></p>}
             <p class="pb-jump"><a href={'#' + p.id + '-game'} data-open-game={p.id}><span aria-hidden="true">▶</span>{t('Jump to the game', '直接试玩')}<small>{p.game.title}</small></a></p>
           </header>
           <div class="pb-explain">
@@ -580,10 +583,31 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
             </figure>
             <ol class="pb-notes">{p.steps.map(([label, note], i) => <li data-note={i + 1}><b>{label}</b> {note}</li>)}</ol>
           </div>
-          {p.facts.length > 0 && <ul class="pb-facts">{p.facts.map(f => <li>{f}</li>)}</ul>}
+          {p.photos && p.photos.length > 0 && (
+            <div class="pb-gallery" role="group" aria-label={t('On-site photos', '现场照片')}>
+              {p.photos.map(photo => (
+                <figure class="pb-photo">
+                  <a class="pb-photo-link" href={photo.src} target="_blank" rel="noopener noreferrer">
+                    <img
+                      class="pb-photo-img"
+                      data-focus={photo.focus}
+                      src={photo.src}
+                      width={photo.width}
+                      height={photo.height}
+                      alt={photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </a>
+                  <figcaption><LinkedText text={photo.caption} /></figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+          {p.facts.length > 0 && <ul class="pb-facts">{p.facts.map(f => <li><LinkedText text={f} /></li>)}</ul>}
           <div class="pb-foot">
             <p class="pb-stack"><b>{t('Built with', '技术栈')}</b>{p.stack.join(' · ')}</p>
-            {p.links.length > 0 && <div class="pb-links">{p.links.map(l => <a href={l.href}>{l.label}</a>)}</div>}
+            {p.links.length > 0 && <div class="pb-links">{p.links.map(l => <a href={l.href} {...extAttrs(l.href)}>{l.label}</a>)}</div>}
           </div>
           <details class="play" data-game={p.id} id={p.id + '-game'}>
             <summary><span class="play-icon" aria-hidden="true">▶</span><span><b>{t('Play: ', '试玩：')}{p.game.title}</b><small>{p.game.goal}</small></span></summary>
@@ -745,6 +769,15 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
   .pb-panel[data-stage="3"] .robot-b { transform: translate(449px, 150px); }
   .pb-panel[data-stage="3"] .cart { transform: translate(509px, 128px); }
 
+  .pb-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+  .pb-photo { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--edge); background: var(--chip-bg); display: flex; flex-direction: column; }
+  .pb-photo-link { display: block; overflow: hidden; background: var(--bg2); aspect-ratio: 3 / 2; }
+  .pb-photo-img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .28s ease; }
+  .pb-photo-img[data-focus="award"] { object-position: 45% center; }
+  .pb-photo-img[data-focus="team"] { object-position: center 22%; }
+  .pb-photo-link:hover .pb-photo-img { transform: scale(1.02); }
+  .pb-photo figcaption { padding: .55rem .8rem; font-size: .8rem; line-height: 1.45; color: var(--muted); border-top: 1px solid var(--edge); }
+
   .pb-facts { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: .94rem; }
   .pb-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1.2rem; }
   .pb-tags { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; margin: .55rem 0 0; padding: 0; }
@@ -772,7 +805,10 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
   @media (max-width: 768px) {
     .pb-tagfilters .pb-filter { min-height: 34px; }
   }
+  @media (max-width: 640px) {
+    .pb-gallery { grid-template-columns: minmax(0, 1fr); }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .art :is(.s1, .s2, .s3), .moving { transition: none !important; animation: none !important; }
+    .art :is(.s1, .s2, .s3), .moving, .pb-photo-img { transition: none !important; animation: none !important; }
   }
 </style>

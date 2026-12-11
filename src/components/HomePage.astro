@@ -1,8 +1,10 @@
 ---
 import type english from '../data/en.json';
 import CitePublication from './CitePublication.astro';
+import LinkedText from './LinkedText.astro';
 import ProjectShowcase from './ProjectShowcase.astro';
 import { entryLinks, publicEmail } from '../data/publicLinks';
+import { isExternalHref } from '../lib/linkedText';
 import { siteTools, toolUrl } from '../data/siteTools';
 import { role, siteName, personSchema, jsonLd } from '../data/profile';
 
@@ -20,6 +22,7 @@ type Entry = { id: string; title: string; date?: string; organisation?: string; 
 const entries = (id: string) => sec(id).entries as Entry[];
 const self = (name: string) => name === 'D. Li' || name === 'Donglin Li';
 const linkOf = (id: string) => entryLinks[id]?.href;
+const extAttrs = (href?: string) => (isExternalHref(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 const scholar = page.quickLinks.find(l => /scholar|谷歌学术/i.test(l.label));
 const shareImageAlt = page.lang === 'en'
   ? 'DL monogram beside Donglin Li’s name and research area, Control, Robotics & AI.'
@@ -122,7 +125,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
         <h2>{sec('updates').heading}</h2>
         <ol class="rows news">
           {entries('updates').map(e => (
-            <li id={e.id}><time>{e.date}</time><div><h3>{linkOf(e.id) ? <a href={linkOf(e.id)}>{e.title}</a> : e.title}</h3>{e.bullets?.map(b => <p>{b}</p>)}</div></li>
+            <li id={e.id}><time>{e.date}</time><div><h3>{linkOf(e.id) ? <a href={linkOf(e.id)} {...extAttrs(linkOf(e.id))}>{e.title}</a> : e.title}</h3>{e.bullets?.map(b => <p><LinkedText text={b} /></p>)}</div></li>
           ))}
         </ol>
       </section>
@@ -147,7 +150,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
         <ol class="pubs">
           {entries('publications').map(e => (
             <li id={e.id}>
-              <h3>{linkOf(e.id) ? <a href={linkOf(e.id)}>{e.title}</a> : e.title}</h3>
+              <h3>{linkOf(e.id) ? <a href={linkOf(e.id)} {...extAttrs(linkOf(e.id))}>{e.title}</a> : e.title}</h3>
               <p class="authors">{e.authors?.split(', ').map((n, i) => <>{i > 0 && ', '}{self(n) ? <strong>{n}</strong> : n}</>)}</p>
               <p class="venue">{e.citation}</p>
               <p class="facts"><span class:list={['tag', { first: /first|第一/i.test(e.organisation ?? '') }]}>{e.organisation}</span>{e.status && <span class="state">{e.status}</span>}</p>
@@ -169,7 +172,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
           <h2>{sec(id).heading}</h2>
           <ol class="rows">
             {entries(id).map(e => (
-              <li id={e.id}><time>{e.date}</time><div><h3>{linkOf(e.id) ? <a href={linkOf(e.id)}>{e.title}</a> : e.title}</h3>{e.organisation && <p class="org">{e.organisation}</p>}{e.bullets?.map(b => <p>{b}</p>)}{e.id === 'phd-representative' && <p class="entry-link"><a class="btn" href={toolUrl('pgr', lang)}>{siteTools.pgr[lang]}</a></p>}</div></li>
+              <li id={e.id}><time>{e.date}</time><div><h3>{linkOf(e.id) ? <a href={linkOf(e.id)} {...extAttrs(linkOf(e.id))}>{e.title}</a> : e.title}</h3>{e.organisation && <p class="org">{e.organisation}</p>}{e.bullets?.map(b => <p><LinkedText text={b} /></p>)}{e.id === 'phd-representative' && <p class="entry-link"><a class="btn" href={toolUrl('pgr', lang)}>{siteTools.pgr[lang]}</a></p>}</div></li>
             ))}
           </ol>
         </section>
@@ -179,7 +182,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
         <h2>{sec('awards').heading}</h2>
         <ol class="rows awards">
           {entries('awards').map(e => (
-            <li id={e.id}><time>{e.date}</time><div><h3>{linkOf(e.id) ? <a href={linkOf(e.id)}>{e.title}</a> : e.title}</h3>{e.organisation && <p class="org">{e.organisation}</p>}</div></li>
+            <li id={e.id}><time>{e.date}</time><div><h3>{linkOf(e.id) ? <a href={linkOf(e.id)} {...extAttrs(linkOf(e.id))}>{e.title}</a> : e.title}</h3>{e.organisation && <p class="org">{e.organisation}</p>}</div></li>
           ))}
         </ol>
       </section>

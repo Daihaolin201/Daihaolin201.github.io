@@ -10,6 +10,7 @@ import {
   checkLatexCvs,
   compileLatexDocs,
   escapeLatex,
+  escapeLatexWithLinks,
   renderAllLatexCvs,
   renderLatexCv,
   resolveLatexEngine,
@@ -39,6 +40,8 @@ const ALLOWED_EXTERNAL_HOSTS = new Set([
   'ifac-sms.org',
   'hackabot-2026.com',
   'uom-robosoc.github.io',
+  'huawei.agorize.com',
+  'biyizhen.com',
 ]);
 
 function countOccurrences(text, pattern) {
@@ -144,7 +147,7 @@ test('latex-cv: document structure, canonical data coverage, links and privacy b
           assert.ok(tex.includes(escapeLatex(entry.date)), `${filename}: ${secId} entry ${entry.id} date`);
         }
         for (const bullet of entry.bullets ?? []) {
-          assert.ok(tex.includes(escapeLatex(bullet)), `${filename}: ${secId} entry ${entry.id} bullet`);
+          assert.ok(tex.includes(escapeLatexWithLinks(bullet)), `${filename}: ${secId} entry ${entry.id} bullet`);
         }
       }
     }
@@ -171,12 +174,17 @@ test('latex-cv: document structure, canonical data coverage, links and privacy b
       const pos = tex.indexOf(escapedTitle);
       assert.ok(pos > lastPos, `${filename}: project ${meta.id} present in canonical order`);
       lastPos = pos;
-      assert.ok(tex.includes(escapeLatex(proj.blurb)), `${filename}: project ${meta.id} blurb`);
+      assert.ok(tex.includes(escapeLatexWithLinks(proj.blurb)), `${filename}: project ${meta.id} blurb`);
       if (proj.part) {
-        assert.ok(tex.includes(escapeLatex(proj.part)), `${filename}: project ${meta.id} part`);
+        assert.ok(tex.includes(escapeLatexWithLinks(proj.part)), `${filename}: project ${meta.id} part`);
       }
       assert.ok(tex.includes(escapeLatex(proj.stack.join(' · '))), `${filename}: project ${meta.id} stack`);
     }
+
+    // Huawei Tech Arena official challenge link, 205-team rank, and teammate link
+    assert.ok(tex.includes('\\href{https://huawei.agorize.com/en/challenges/2026-finland-tech-arena}{'), `${filename}: Huawei challenge link`);
+    assert.ok(tex.includes('\\href{https://biyizhen.com}{Yizhen Bi}'), `${filename}: Yizhen Bi link`);
+    assert.ok(tex.includes('205'), `${filename}: 205 teams rank`);
 
     // Every \href{...} must be mailto:publicEmail or allowlisted https:// with properly escaped %/#
     for (const [, rawUrl] of tex.matchAll(/\\href\{([^}]+)\}\{/g)) {

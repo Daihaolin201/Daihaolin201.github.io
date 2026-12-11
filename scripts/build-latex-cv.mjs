@@ -17,10 +17,11 @@ import { publicationCitations } from '../src/data/publicationCitations.ts';
 import { PROJECTS } from '../src/data/projects.ts';
 import { projectContent } from '../src/data/projectContent.ts';
 import { doiOf } from '../src/lib/citation.ts';
+import { splitLinkedText } from '../src/lib/linkedText.ts';
 
 const ROOT_URL = new URL('../', import.meta.url);
 const SITE_ORIGIN = 'https://donglinli.com';
-const ALLOWED_PROJECT_LINK = /^https:\/\/(github\.com\/Daihaolin201\/|hackabot-2026\.com\/|uom-robosoc\.github\.io\/)/;
+const ALLOWED_PROJECT_LINK = /^https:\/\/(github\.com\/Daihaolin201\/|hackabot-2026\.com\/|uom-robosoc\.github\.io\/|huawei\.agorize\.com\/)/;
 
 const LATEX_REPLACEMENTS = {
   '\\': '\\textbackslash{}',
@@ -60,6 +61,12 @@ function texLink(label, url) {
   return href ? `\\href{${escapeHrefUrl(href)}}{${escapeLatex(label)}}` : escapeLatex(label);
 }
 
+export function escapeLatexWithLinks(value) {
+  return splitLinkedText(String(value ?? ''))
+    .map(part => (part.href ? texLink(part.text, part.href) : escapeLatex(part.text)))
+    .join('');
+}
+
 function shortUrl(url) {
   return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 }
@@ -93,7 +100,7 @@ function renderStandardEntry(entry) {
   if (entry.bullets?.length) {
     lines.push('\\begin{itemize}');
     for (const bullet of entry.bullets) {
-      lines.push(`  \\item ${escapeLatex(bullet)}`);
+      lines.push(`  \\item ${escapeLatexWithLinks(bullet)}`);
     }
     lines.push('\\end{itemize}');
   }
@@ -127,10 +134,10 @@ function renderProject(project, zh) {
   const stackLabel = zh ? '技术栈：' : 'Stack: ';
   const lines = [
     `\\CVEntry{${titleTex}}{${dateTex}}{${metaTex}}`,
-    `\\CVText{${escapeLatex(project.blurb)}}`,
+    `\\CVText{${escapeLatexWithLinks(project.blurb)}}`,
   ];
   if (project.part) {
-    lines.push(`\\CVText{\\textbf{${escapeLatex(partLabel)}}${escapeLatex(project.part)}}`);
+    lines.push(`\\CVText{\\textbf{${escapeLatex(partLabel)}}${escapeLatexWithLinks(project.part)}}`);
   }
   lines.push(`\\CVMeta{\\textbf{${escapeLatex(stackLabel)}}${escapeLatex(project.stack.join(' · '))}}`);
   lines.push('\\CVEntryEnd');

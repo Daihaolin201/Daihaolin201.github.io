@@ -1,0 +1,11 @@
+---
+import { splitLinkedText } from '../lib/linkedText';
+
+interface Props { text: string }
+const parts = splitLinkedText(Astro.props.text);
+---
+{parts.map(part =>
+  part.href
+    ? <a href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a>
+    : part.text
+)}

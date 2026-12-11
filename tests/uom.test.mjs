@@ -28,6 +28,8 @@ const ALLOWED_EXTERNAL_HOSTS = new Set([
   'ifac-sms.org',
   'hackabot-2026.com',
   'uom-robosoc.github.io',
+  'huawei.agorize.com',
+  'biyizhen.com',
 ]);
 
 test('uom: CLI --out-dir writes self-contained default.htm and default-zh.htm', () => {
@@ -101,6 +103,9 @@ test('uom: language switcher, public contacts, legal links and strict privacy bo
     assert.ok(html.includes('href="https://scholar.google.com/citations?user=mBr54wEAAAAJ"'), `${label}: Google Scholar`);
     assert.ok(html.includes('href="https://orcid.org/0009-0007-2130-4862"'), `${label}: ORCID`);
     assert.ok(html.includes('href="https://github.com/Daihaolin201"'), `${label}: GitHub`);
+    assert.ok(html.includes('href="https://huawei.agorize.com/en/challenges/2026-finland-tech-arena"'), `${label}: Huawei challenge link`);
+    assert.ok(html.includes('href="https://biyizhen.com" target="_blank" rel="noopener noreferrer">Yizhen Bi</a>'), `${label}: Yizhen Bi link`);
+    assert.ok(html.includes('205'), `${label}: 205 teams rank`);
 
     // Every href and src must be self-contained or an approved external https:// link
     const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));

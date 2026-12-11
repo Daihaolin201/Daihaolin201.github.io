@@ -30,7 +30,7 @@ export type ProjectMeta = { id: string; cat: CategoryId; tags: TagId[]; featured
 export const PROJECTS: ProjectMeta[] = [
   {
     id: 'huawei-arena-2026', cat: 'competition', tags: ['embedded', 'edge-ai'],
-    featured: { en: 'First prize in Helsinki; full pipeline on an STM32F407.', zh: '赫尔辛基决赛一等奖；完整管线跑在 STM32F407 上。' },
+    featured: { en: 'First Prize (1st of 205 teams) in Helsinki; full pipeline on an STM32F407.', zh: '赫尔辛基决赛一等奖（205 支队伍第 1 名）；完整管线跑在 STM32F407 上。' },
   },
   {
     id: 'hackabot-2026', cat: 'competition', tags: ['vision', 'planning', 'multi-robot'],

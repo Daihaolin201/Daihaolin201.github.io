@@ -101,9 +101,9 @@
       "entries": [
         {
           "id": "latest-huawei-arena-2026",
-          "title": "Huawei Finland Tech Arena 2026: First Prize",
+          "title": "Huawei Finland Tech Arena 2026: First Prize (1st of 205 teams)",
           "bullets": [
-            "Won First Prize at the on-site final in Helsinki as Team New Bee (with Yizhen Bi) for wrist PPG stress-vs-exercise classification running on an STM32F407 microcontroller."
+            "Won First Prize (1st of 205 teams, €6,000) at the on-site final in Helsinki as Team New Bee (with Yizhen Bi) for wrist PPG stress-vs-exercise classification running on an STM32F407 microcontroller."
           ],
           "date": "Dec. 2026"
         },
@@ -258,9 +258,9 @@
       "entries": [
         {
           "id": "huawei-arena-first",
-          "title": "First Prize — Huawei Finland Tech Arena 2026",
+          "title": "First Prize (1st of 205 teams) — Huawei Finland Tech Arena 2026",
           "date": "2026",
-          "organisation": "Huawei Finland (Team New Bee, Helsinki)"
+          "organisation": "Huawei Finland (Team New Bee, Helsinki; €6,000 prize)"
         },
         {
           "id": "iai-finalist",

@@ -75,3 +75,22 @@ test('projects: all 9 showcase SVGs share the dark blueprint theme and preserve 
   }
   assert.equal(new Set(allDomIds).size, allDomIds.length, 'SVG element IDs are globally unique across all 9 diagrams');
 });
+
+test('projects: Huawei Tech Arena 2026 includes official link, 205-team rank and both local WebP photos', () => {
+  for (const lang of ['en', 'zh']) {
+    const huawei = projectContent(lang).find(p => p.id === 'huawei-arena-2026');
+    assert.ok(huawei, `${lang}: huawei-arena-2026 exists`);
+    assert.ok(huawei.award?.includes('205'), `${lang}: award includes 205 teams`);
+    assert.ok(huawei.blurb.includes('205') && huawei.blurb.includes('Yizhen Bi'), `${lang}: blurb includes 205 teams and Yizhen Bi`);
+    assert.ok(
+      huawei.links.some(l => l.href === 'https://huawei.agorize.com/en/challenges/2026-finland-tech-arena'),
+      `${lang}: official challenge link present`
+    );
+    assert.equal(huawei.photos?.length, 2, `${lang}: two on-site photos configured`);
+    for (const photo of huawei.photos ?? []) {
+      assert.ok(photo.src.startsWith('/images/') && photo.src.endsWith('.webp'), `${lang}: ${photo.src} is local webp`);
+      assert.ok(exists(`../public${photo.src}`), `${lang}: ${photo.src} exists in public/`);
+      assert.ok(photo.width > 0 && photo.height > 0 && photo.alt.trim() && photo.caption.trim(), `${lang}: photo metadata complete`);
+    }
+  }
+});
