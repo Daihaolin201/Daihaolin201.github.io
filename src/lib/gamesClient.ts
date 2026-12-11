@@ -2,6 +2,7 @@
 type Game = { destroy(): void };
 const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
 const loaders: Record<string, () => Promise<{ default: (root: HTMLElement, lang: 'en' | 'zh') => Game }>> = {
+  'huawei-arena-2026': () => import('./games/pulse'),
   'hackabot-2026': () => import('./games/trolley'),
   'hackabot-2025': () => import('./games/maze'),
   'openclaw-2026': () => import('./games/pipeline'),

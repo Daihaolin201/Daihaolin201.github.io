@@ -52,7 +52,7 @@
     "href": "/zh/"
   },
   "subtitle": "PhD researcher · Control, Robotics & AI · The University of Manchester",
-  "updated": "Updated 22 November 2026",
+  "updated": "Updated 11 December 2026",
   "quickLinks": [
     {
       "label": "GitHub",
@@ -99,6 +99,14 @@
       "id": "updates",
       "heading": "News",
       "entries": [
+        {
+          "id": "latest-huawei-arena-2026",
+          "title": "Huawei Finland Tech Arena 2026: First Prize",
+          "bullets": [
+            "Won First Prize at the on-site final in Helsinki as Team New Bee (with Yizhen Bi) for wrist PPG stress-vs-exercise classification running on an STM32F407 microcontroller."
+          ],
+          "date": "Dec. 2026"
+        },
         {
           "id": "latest-peer-review-service",
           "title": "Peer reviewing",
@@ -248,6 +256,12 @@
       "id": "awards",
       "heading": "Awards",
       "entries": [
+        {
+          "id": "huawei-arena-first",
+          "title": "First Prize — Huawei Finland Tech Arena 2026",
+          "date": "2026",
+          "organisation": "Huawei Finland (Team New Bee, Helsinki)"
+        },
         {
           "id": "iai-finalist",
           "title": "Best Paper Award Finalist — IAI 2026",

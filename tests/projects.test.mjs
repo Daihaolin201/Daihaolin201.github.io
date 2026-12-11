@@ -47,8 +47,8 @@ test('projects: featured is a short explicit list', () => {
   assert.ok(featured.length >= 1 && featured.length <= 3);
 });
 
-test('projects: CvPage sources all 8 projects in both EN and ZH', () => {
-  assert.equal(PROJECTS.length, 8);
+test('projects: CvPage sources all 9 projects in both EN and ZH', () => {
+  assert.equal(PROJECTS.length, 9);
   assert.match(cvPage, /PROJECTS\.map\(m => content\.find\(c => c\.id === m\.id\)!\)/);
   for (const lang of ['en', 'zh']) {
     const items = projectContent(lang);
@@ -60,7 +60,7 @@ test('projects: CvPage sources all 8 projects in both EN and ZH', () => {
   }
 });
 
-test('projects: all 8 showcase SVGs share the dark blueprint theme and preserve animation hooks', () => {
+test('projects: all 9 showcase SVGs share the dark blueprint theme and preserve animation hooks', () => {
   assert.ok(!showcase.includes('#d9e1e8'), 'no legacy flat gray backdrop');
   assert.ok(showcase.includes('data-art="trolley"'), 'trolley animation hook preserved');
   const svgIds = [...showcase.matchAll(/<svg[\s\S]*?<\/svg>/g)];
@@ -73,5 +73,5 @@ test('projects: all 8 showcase SVGs share the dark blueprint theme and preserve 
     assert.ok(svg.includes('data-anim='), `svg ${idx} has animation hooks`);
     for (const m of svg.matchAll(/\bid="([^"]+)"/g)) allDomIds.push(m[1]);
   }
-  assert.equal(new Set(allDomIds).size, allDomIds.length, 'SVG element IDs are globally unique across all 8 diagrams');
+  assert.equal(new Set(allDomIds).size, allDomIds.length, 'SVG element IDs are globally unique across all 9 diagrams');
 });

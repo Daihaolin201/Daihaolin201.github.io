@@ -52,7 +52,7 @@
     "href": "/"
   },
   "subtitle": "曼彻斯特大学 · 电气与电子工程博士研究生",
-  "updated": "更新于 2026 年 11 月 22 日",
+  "updated": "更新于 2026 年 12 月 11 日",
   "quickLinks": [
     {
       "label": "GitHub",
@@ -99,6 +99,14 @@
       "id": "updates",
       "heading": "动态",
       "entries": [
+        {
+          "id": "latest-huawei-arena-2026",
+          "title": "Huawei Finland Tech Arena 2026 一等奖",
+          "bullets": [
+            "作为 Team New Bee（与 Yizhen Bi 组队）在赫尔辛基现场决赛获一等奖：基于手环光学脉搏波实现无加速度计的压力与运动分类，并将完整管线部署于 STM32F407 微控制器。"
+          ],
+          "date": "2026.12"
+        },
         {
           "id": "latest-peer-review-service",
           "title": "学术审稿",
@@ -252,6 +260,12 @@
       "id": "awards",
       "heading": "荣誉",
       "entries": [
+        {
+          "id": "huawei-arena-first",
+          "title": "Huawei Finland Tech Arena 2026 一等奖",
+          "date": "2026",
+          "organisation": "Huawei Finland（Team New Bee，赫尔辛基）"
+        },
         {
           "id": "iai-finalist",
           "title": "第8届工业人工智能国际会议（IAI 2026）最佳论文奖入围",

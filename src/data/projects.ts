@@ -16,6 +16,7 @@ export const TAGS = {
   control: { en: 'Control', zh: '控制' },
   'multi-robot': { en: 'Multi-robot', zh: '多机器人' },
   embedded: { en: 'Embedded', zh: '嵌入式' },
+  'edge-ai': { en: 'Edge AI', zh: '端侧 AI' },
   'ai-agents': { en: 'AI agents', zh: '智能体' },
   hpc: { en: 'HPC', zh: '高性能计算' },
   teaching: { en: 'Teaching', zh: '教学' },
@@ -28,13 +29,14 @@ export type ProjectMeta = { id: string; cat: CategoryId; tags: TagId[]; featured
 // `featured` is the only featured flag: present means featured, and it carries the reason shown on the page.
 export const PROJECTS: ProjectMeta[] = [
   {
+    id: 'huawei-arena-2026', cat: 'competition', tags: ['embedded', 'edge-ai'],
+    featured: { en: 'First prize in Helsinki; full pipeline on an STM32F407.', zh: '赫尔辛基决赛一等奖；完整管线跑在 STM32F407 上。' },
+  },
+  {
     id: 'hackabot-2026', cat: 'competition', tags: ['vision', 'planning', 'multi-robot'],
     featured: { en: 'Led the team and built the whole software stack.', zh: '带队并完成整套软件。' },
   },
-  {
-    id: 'hackabot-2025', cat: 'competition', tags: ['vision', 'planning', 'control'],
-    featured: { en: 'First prize.', zh: '一等奖。' },
-  },
+  { id: 'hackabot-2025', cat: 'competition', tags: ['vision', 'planning', 'control'] },
   { id: 'openclaw-2026', cat: 'competition', tags: ['ai-agents'] },
   { id: 'puzzlethon-2024', cat: 'competition', tags: ['vision', 'control'] },
   { id: 'traffic-cones', cat: 'course', tags: ['embedded', 'control', 'multi-robot'] },

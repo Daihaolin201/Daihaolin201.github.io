@@ -13,6 +13,26 @@ export function projectContent(lang: Language): Project[] {
   const mona = toolUrl('pid', lang) + '?scenario=mona&payload=0.5&compare=1&kp=8&ki=1&kd=4';
   return [
   {
+    id: 'huawei-arena-2026', title: t('Stress or Sweat? Wrist PPG classification', '是压力，还是运动？腕部 PPG 状态分类'),
+    context: t('Huawei Finland Tech Arena 2026, Helsinki (Team New Bee)', 'Huawei Finland Tech Arena 2026，赫尔辛基（Team New Bee）'), date: t('Dec. 2026', '2026.12'),
+    award: t('First prize', '一等奖'),
+    blurb: t("Classifies rest, mental stress and exercise from wristband optical pulse (PPG), skin conductance and skin temperature without an accelerometer. Built with Yizhen Bi as Team New Bee and deployed end to end on an STM32F407 microcontroller within 30 s look-ahead and 1 MiB flash limits (1.33% CPU load, 83/100 leaderboard score).", "在无加速度计条件下，基于手环光学脉搏波（PPG）、皮肤电导与皮肤温度区分静息、心理压力与运动。与 Yizhen Bi 组成 Team New Bee 完成全流程开发，完整管线部署于 STM32F407 微控制器，满足 ≤30 s 前瞻与 ≤1 MiB 闪存约束（片上 CPU 负载 1.33%，公开榜得分 83/100）。"),
+    steps: [
+      [t("Sensing & baseline", "传感与基线"), t("Extracts causal physiological features from 64 Hz optical pulse morphology, skin conductance responses, skin temperature and optical motion rhythm, normalised online against a wearer-specific baseline without pre-calibration.", "从 64 Hz 光学脉搏波形、皮肤电反应、皮肤温度及光学运动节律提取因果生理特征，并在佩戴过程中在线学习个人基线，无需预先校准。")],
+      [t("Two-view inference", "双视图推理"), t("Fuses a context view (decision trees and a small MLP) with 4-bit temporal convolutional networks trained on spliced mixed-protocol streams, using at most 30 s of future signal per decision.", "融合上下文视图（决策树与轻量 MLP）和在拼接混合范式数据流上训练的 4 位时间卷积网络，每次判定最多使用 30 s 未来信号。")],
+      [t("STM32 deployment", "STM32 端侧部署"), t("Runs the complete streaming pipeline bare-metal on an STM32F407 within 1 MiB flash at 1.33% CPU load, producing labels identical to the Python reference implementation.", "完整流式管线以裸机方式运行在 STM32F407 上，闪存占用低于 1 MiB、片上 CPU 负载 1.33%，输出标签与 Python 参考实现逐点一致。")],
+    ],
+    facts: [
+      t("Scored 83/100 on the public leaderboard under the ≤30 s look-ahead and ≤1 MiB flash constraints, winning First Prize at the Helsinki on-site final.", "在 ≤30 s 前瞻与 ≤1 MiB 闪存约束下取得公开榜 83/100 得分，并在赫尔辛基现场决赛获得一等奖。"),
+      t("A tunable decision offset trades sensitivity against false stress alarms during rest without retraining.", "无需重新训练，调整决策偏置即可在灵敏度与静息时段压力误报率之间权衡。"),
+    ],
+    stack: ['STM32F407', 'C', 'Python', 'PPG', '4-bit TCN', 'TinyML'],
+    links: [],
+    game: { title: t('Stress or sweat?', '压力还是运动？'), goal: t('Read pulse width, skin conductance and motion rhythm to label each segment as Rest, Stress or Activity.', '结合脉搏宽度、皮肤电导与运动节律，判别每段信号属于静息、压力还是运动。') },
+    caption: t('Wrist sensors, ≤30 s causal pipeline and STM32F407 bare-metal runtime', '腕部传感、≤30 秒因果管线与 STM32F407 裸机运行'),
+    labels: [t('PPG · EDA · Temp', 'PPG · EDA · 皮温'), t('≤30 s pipeline', '≤30 s 管线'), 'STM32F407 · 1.33%'],
+  },
+  {
     id: 'hackabot-2026', title: t('Robots pushing a trolley together', '多机器人协同推车'),
     context: t('Hack-a-Bot 2026, UoM RoboSoc', 'Hack-a-Bot 2026，曼彻斯特大学 RoboSoc'), date: t('Mar. 2026', '2026.03'),
     award: t('Third prize', '三等奖'), role: t('Team leader', '团队负责人'),
