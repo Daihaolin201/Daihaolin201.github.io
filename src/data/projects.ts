@@ -5,6 +5,7 @@ type Text = { en: string; zh: string };
 // Each project has exactly one category.
 export const CATEGORIES = {
   competition: { en: 'Competitions & hackathons', zh: '竞赛与黑客松' },
+  hardware: { en: 'Hardware & R&D', zh: '硬件与研发' },
   course: { en: 'Course projects', zh: '课程项目' },
   tool: { en: 'Software', zh: '软件工具' },
 } as const satisfies Record<string, Text>;
@@ -41,6 +42,9 @@ export const PROJECTS: ProjectMeta[] = [
   { id: 'puzzlethon-2024', cat: 'competition', tags: ['vision', 'control'] },
   { id: 'traffic-cones', cat: 'course', tags: ['embedded', 'control', 'multi-robot'] },
   { id: 'esp-buggy', cat: 'course', tags: ['embedded', 'control'] },
+  { id: 'mengfu-exoskeleton', cat: 'hardware', tags: ['embedded', 'control'] },
+  { id: 'mengfu-mechatronics', cat: 'hardware', tags: ['embedded', 'control'] },
+  { id: 'ic-nfc-hardware', cat: 'course', tags: ['embedded'] },
   {
     id: 'software-tools-2026', cat: 'tool', tags: ['hpc', 'ai-agents'],
     featured: { en: 'Used every day for the author’s own cluster work.', zh: '作者日常使用的集群工具。' },

@@ -84,7 +84,8 @@ test('uom: document structure, inline CSS, Base64 avatar and section anchors are
     for (const meta of PROJECTS) {
       assert.ok(ids.has(meta.id), `${filename}: project #${meta.id}`);
       const item = projects.find(p => p.id === meta.id);
-      assert.ok(html.includes(item.title), `${filename}: project title ${meta.id}`);
+      const escapedTitle = item.title.replace(/&/g, '&amp;');
+      assert.ok(html.includes(escapedTitle), `${filename}: project title ${meta.id}`);
     }
   }
 });

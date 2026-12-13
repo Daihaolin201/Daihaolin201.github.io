@@ -231,6 +231,16 @@
             "Designed and built an MSc process-control laboratory: a PLC running PID control, linked to MATLAB/Simulink over OPC for real-time monitoring and analysis.",
             "Delivered guest lectures on the underlying control theory and led the laboratory sessions."
           ]
+        },
+        {
+          "id": "mengfu",
+          "title": "Electronic Engineering Mentor & Prototyping Instructor",
+          "date": "Jun. 2023 – Sept. 2023",
+          "organisation": "Shanghai Mengfu Education Technology Co., Ltd.",
+          "bullets": [
+            "Assessed technical feasibility and built hardware–firmware prototypes across Arduino, ESP32, STM32 and Zynq platforms, covering RS-485, UART and I2C communication, sensor conditioning and closed-loop motor control.",
+            "Prototyped and mentored five competition hardware systems: a cable-driven upper-limb assistive exoskeleton, an eight-servo wall-climbing robot, an M8N-GPS quadrotor UAV, an IMU tilt-controlled vehicle and a closed-loop solar thermal controller."
+          ]
         }
       ]
     },

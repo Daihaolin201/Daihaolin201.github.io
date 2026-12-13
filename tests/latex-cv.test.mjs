@@ -165,13 +165,15 @@ test('latex-cv: document structure, canonical data coverage, links and privacy b
       }
     }
 
-    // All 8 canonical projects in PROJECTS order
+    // All canonical projects in PROJECTS order within the projects section
     const items = projectContent(lang);
-    let lastPos = -1;
+    const projectsStart = tex.indexOf('\\CVSection{projects}');
+    assert.ok(projectsStart > 0, `${filename}: projects section present`);
+    let lastPos = projectsStart;
     for (const meta of PROJECTS) {
       const proj = items.find(p => p.id === meta.id);
       const escapedTitle = escapeLatex(proj.title);
-      const pos = tex.indexOf(escapedTitle);
+      const pos = tex.indexOf(escapedTitle, lastPos + 1);
       assert.ok(pos > lastPos, `${filename}: project ${meta.id} present in canonical order`);
       lastPos = pos;
       assert.ok(tex.includes(escapeLatexWithLinks(proj.blurb)), `${filename}: project ${meta.id} blurb`);

@@ -451,6 +451,175 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
                   </g>
                 </svg>
               )}
+              {p.id === 'mengfu-exoskeleton' && (
+                <svg viewBox="0 0 520 272" role="img" aria-label={p.caption}>
+                  <defs>
+                    <pattern id="exo23-grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#477279" opacity=".24" stroke-width=".8"/></pattern>
+                    <radialGradient id="exo23-light" cx=".48" cy=".42" r=".86"><stop stop-color="#12343c"/><stop offset="1" stop-color="#091623"/></radialGradient>
+                  </defs>
+                  <rect width="520" height="272" fill="url(#exo23-light)"/>
+                  <rect x="16" y="14" width="488" height="244" rx="8" fill="url(#exo23-grid)" stroke="#31515b"/>
+                  <path d="M27 35v-10h13m453 10v-10h-13M27 237v10h13m453-10v10h-13" fill="none" stroke="#699295" stroke-width="1.5"/>
+                  <g font-family="ui-monospace,Menlo,monospace" font-size="9.5" font-weight="700">
+                    <g class="s1" transform="translate(26 28)">
+                      <rect width="146" height="216" rx="9" fill="#0e212e" stroke="#456778" stroke-width="1.3"/>
+                      <path d="M0 9 Q0 0 9 0 H137 Q146 0 146 9 V26 H0 Z" fill="#163342"/>
+                      <text x="12" y="17" fill="#7ce0d2">BLDC · SPOOL</text>
+                      <g transform="translate(73 92)">
+                        <circle r="30" fill="#14323f" stroke="#7ce0d2" stroke-width="1.8"/>
+                        <circle r="30" fill="none" stroke="#7ce0d2" stroke-width="2" data-anim="pulse" data-dur="1.5" data-on="1"/>
+                        <circle r="12" fill="#091623" stroke="#ffcc8e" stroke-width="1.6"/>
+                        <circle cx="0" cy="-20" r="3" fill="#ffcc8e"/><circle cx="17" cy="10" r="3" fill="#ffcc8e"/><circle cx="-17" cy="10" r="3" fill="#ffcc8e"/>
+                      </g>
+                      <path d="M43 92 C24 92 22 140 36 164 M103 92 C122 92 124 140 110 164" fill="none" stroke="#ffcc8e" stroke-width="2.2" stroke-dasharray="5 4" data-anim="flow" data-dur="1.1" data-on="1"/>
+                      <text x="73" y="156" text-anchor="middle" fill="#a8d5df" font-size="8.5">BOWDEN CABLE</text>
+                      <text x="73" y="201" text-anchor="middle" fill="#7ce0d2" font-size="10">{p.labels[0]}</text>
+                    </g>
+                    <g class="s2" transform="translate(187 28)">
+                      <rect width="146" height="216" rx="9" fill="#0e212e" stroke="#456778" stroke-width="1.3"/>
+                      <path d="M0 9 Q0 0 9 0 H137 Q146 0 146 9 V26 H0 Z" fill="#163342"/>
+                      <text x="12" y="17" fill="#ffcc8e">FRAME · CUFFS</text>
+                      <rect x="61" y="46" width="24" height="104" rx="5" fill="#14303e" stroke="#7aa8ff" stroke-width="1.5"/>
+                      <rect x="26" y="54" width="94" height="14" rx="5" fill="#153c45" stroke="#7ce0d2" stroke-width="1.4"/>
+                      <rect x="22" y="92" width="22" height="54" rx="6" fill="#413218" stroke="#ffcc8e" stroke-width="1.4"/>
+                      <rect x="102" y="92" width="22" height="54" rx="6" fill="#413218" stroke="#ffcc8e" stroke-width="1.4"/>
+                      <path d="M33 68 V92 M113 68 V92" stroke="#ffcc8e" stroke-width="2" stroke-dasharray="4 3" data-anim="flow" data-dur="1" data-on="2"/>
+                      <g transform="translate(73 162)"><rect x="-46" y="-11" width="92" height="22" rx="5" fill="#102836" stroke="#7aa8ff"/><rect x="-46" y="-11" width="92" height="22" rx="5" fill="none" stroke="#7aa8ff" stroke-width="1.8" data-anim="pulse" data-dur="1.4" data-on="2"/></g>
+                      <text x="73" y="165.5" text-anchor="middle" fill="#cfe0ff" font-size="8.5">LOAD TRANSFER</text>
+                      <text x="73" y="201" text-anchor="middle" fill="#ffcc8e" font-size="10">{p.labels[1]}</text>
+                    </g>
+                    <g class="s3" transform="translate(348 28)">
+                      <rect width="146" height="216" rx="9" fill="#0b1723" stroke="#456778" stroke-width="1.3"/>
+                      <path d="M0 9 Q0 0 9 0 H137 Q146 0 146 9 V26 H0 Z" fill="#163342"/>
+                      <text x="12" y="17" fill="#7aa8ff">LIMIT · SAFETY</text>
+                      <rect x="18" y="42" width="110" height="46" rx="7" fill="#102532" stroke="#385b66"/>
+                      <circle cx="38" cy="65" r="7" fill="#7ce0d2" data-anim="blink" data-dur="1.2" data-on="3"/>
+                      <text x="86" y="62" text-anchor="middle" fill="#d8f7f2" font-size="8.5">WAIST BOX</text>
+                      <text x="86" y="75" text-anchor="middle" fill="#9fb8c8" font-size="7.5">TRIGGER · STOP</text>
+                      <rect x="18" y="106" width="110" height="14" rx="5" fill="#0e1e2b" stroke="#385b66"/>
+                      <path d="M24 113 H102" stroke="#7ce0d2" stroke-width="6" stroke-linecap="round" data-anim="draw" data-dur="1.8" data-on="3"/>
+                      <rect x="18" y="138" width="110" height="32" rx="6" fill="#32171a" stroke="#ff7a6e" stroke-opacity=".8"/>
+                      <text x="73" y="157.5" text-anchor="middle" fill="#ffd4cc" font-size="8.5">END-STOP CUTOFF</text>
+                      <text x="73" y="201" text-anchor="middle" fill="#7aa8ff" font-size="10">{p.labels[2]}</text>
+                    </g>
+                  </g>
+                </svg>
+              )}
+              {p.id === 'mengfu-mechatronics' && (
+                <svg viewBox="0 0 520 272" role="img" aria-label={p.caption}>
+                  <defs>
+                    <pattern id="mec23-grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#477279" opacity=".24" stroke-width=".8"/></pattern>
+                    <radialGradient id="mec23-light" cx=".42" cy=".46" r=".86"><stop stop-color="#12343c"/><stop offset="1" stop-color="#091623"/></radialGradient>
+                  </defs>
+                  <rect width="520" height="272" fill="url(#mec23-light)"/>
+                  <rect x="16" y="14" width="488" height="244" rx="8" fill="url(#mec23-grid)" stroke="#31515b"/>
+                  <path d="M27 35v-10h13m453 10v-10h-13M27 237v10h13m453-10v10h-13" fill="none" stroke="#699295" stroke-width="1.5"/>
+                  <g font-family="ui-monospace,Menlo,monospace" font-size="9.5" font-weight="700">
+                    <g class="s1" transform="translate(26 28)">
+                      <rect width="146" height="216" rx="9" fill="#0e212e" stroke="#456778" stroke-width="1.3"/>
+                      <path d="M0 9 Q0 0 9 0 H137 Q146 0 146 9 V26 H0 Z" fill="#163342"/>
+                      <text x="12" y="17" fill="#7ce0d2">CLIMBER · UAV</text>
+                      <rect x="34" y="46" width="78" height="36" rx="6" fill="#14323f" stroke="#7ce0d2" stroke-width="1.4"/>
+                      {[42, 73, 104].map((x, i) => (
+                        <g>
+                          <circle cx={x} cy="40" r="4" fill="#ffcc8e" data-anim="blink" data-dur="1.2" data-delay={String(i * .35)} data-on="1"/>
+                          <circle cx={x} cy="88" r="4" fill="#7ce0d2" data-anim="blink" data-dur="1.2" data-delay={String((i + 1) * .35)} data-on="1"/>
+                        </g>
+                      ))}
+                      <text x="73" y="67.5" text-anchor="middle" fill="#d8f7f2" font-size="8.5">8 × SERVO</text>
+                      <g transform="translate(73 142)">
+                        <path d="M-28-14 L28 14 M28-14 L-28 14" stroke="#7aa8ff" stroke-width="2.4"/>
+                        <circle cx="-28" cy="-14" r="9" fill="none" stroke="#7ce0d2" stroke-width="1.5"/>
+                        <circle cx="28" cy="-14" r="9" fill="none" stroke="#7ce0d2" stroke-width="1.5"/>
+                        <circle cx="-28" cy="14" r="9" fill="none" stroke="#7ce0d2" stroke-width="1.5"/>
+                        <circle cx="28" cy="14" r="9" fill="none" stroke="#7ce0d2" stroke-width="1.5"/>
+                        <circle r="8" fill="#413218" stroke="#ffcc8e" stroke-width="1.5"/>
+                        <circle r="13" fill="none" stroke="#ffcc8e" stroke-width="1.5" data-anim="pulse" data-dur="1.4" data-on="1"/>
+                      </g>
+                      <text x="73" y="176" text-anchor="middle" fill="#ffe3c0" font-size="8">M8N GPS · COMPASS</text>
+                      <text x="73" y="201" text-anchor="middle" fill="#7ce0d2" font-size="10">{p.labels[0]}</text>
+                    </g>
+                    <g class="s2" transform="translate(187 28)">
+                      <rect width="146" height="216" rx="9" fill="#0e212e" stroke="#456778" stroke-width="1.3"/>
+                      <path d="M0 9 Q0 0 9 0 H137 Q146 0 146 9 V26 H0 Z" fill="#163342"/>
+                      <text x="12" y="17" fill="#ffcc8e">IMU · UART</text>
+                      <rect x="24" y="42" width="98" height="34" rx="6" fill="#14303e" stroke="#7aa8ff" stroke-width="1.4"/>
+                      <text x="73" y="62.5" text-anchor="middle" fill="#cfe0ff" font-size="8.5">TILT IMU TX</text>
+                      <path d="M73 76 V112" stroke="#ffcc8e" stroke-width="2" stroke-dasharray="4 4" data-anim="flow" data-dur=".9" data-on="2"/>
+                      <rect x="20" y="114" width="106" height="58" rx="7" fill="#153c45" stroke="#7ce0d2" stroke-width="1.4"/>
+                      <rect x="30" y="124" width="86" height="24" rx="4" fill="#091623" stroke="#7ce0d2"/>
+                      <text x="73" y="139.5" text-anchor="middle" fill="#7ce0d2" font-size="8.5">1602 LCD · RX</text>
+                      <text x="73" y="162" text-anchor="middle" fill="#a8d5df" font-size="7.5">ULTRASONIC STOP</text>
+                      <text x="73" y="201" text-anchor="middle" fill="#ffcc8e" font-size="10">{p.labels[1]}</text>
+                    </g>
+                    <g class="s3" transform="translate(348 28)">
+                      <rect width="146" height="216" rx="9" fill="#0b1723" stroke="#456778" stroke-width="1.3"/>
+                      <path d="M0 9 Q0 0 9 0 H137 Q146 0 146 9 V26 H0 Z" fill="#163342"/>
+                      <text x="12" y="17" fill="#7aa8ff">SOLAR · PID</text>
+                      <rect x="20" y="42" width="106" height="72" rx="7" fill="#102836" stroke="#ffcc8e" stroke-width="1.4"/>
+                      <path d="M28 100 C46 96 58 68 78 66 C94 64 104 68 118 66" fill="none" stroke="#ffcc8e" stroke-width="2.2" stroke-linecap="round" data-anim="draw" data-dur="1.8" data-on="3"/>
+                      <path d="M28 66 H118" stroke="#7ce0d2" stroke-width="1.2" stroke-dasharray="3 3"/>
+                      <text x="73" y="56" text-anchor="middle" fill="#9fd9d3" font-size="8">SETPOINT 55 °C</text>
+                      <g transform="translate(73 148)"><rect x="-52" y="-16" width="104" height="32" rx="6" fill="#153c45" stroke="#7ce0d2" stroke-width="1.3"/><rect x="-52" y="-16" width="104" height="32" rx="6" fill="none" stroke="#7ce0d2" stroke-width="2" data-anim="pulse" data-dur="1.5" data-on="3"/></g>
+                      <text x="73" y="151.5" text-anchor="middle" fill="#d8f7f2" font-size="8.5">HEAT / VENT LOOP</text>
+                      <text x="73" y="201" text-anchor="middle" fill="#7aa8ff" font-size="10">{p.labels[2]}</text>
+                    </g>
+                  </g>
+                </svg>
+              )}
+              {p.id === 'ic-nfc-hardware' && (
+                <svg viewBox="0 0 520 272" role="img" aria-label={p.caption}>
+                  <defs>
+                    <pattern id="nfc23-grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#477279" opacity=".24" stroke-width=".8"/></pattern>
+                    <radialGradient id="nfc23-light" cx=".48" cy=".44" r=".86"><stop stop-color="#12343c"/><stop offset="1" stop-color="#091623"/></radialGradient>
+                  </defs>
+                  <rect width="520" height="272" fill="url(#nfc23-light)"/>
+                  <rect x="16" y="14" width="488" height="244" rx="8" fill="url(#nfc23-grid)" stroke="#31515b"/>
+                  <path d="M27 35v-10h13m453 10v-10h-13M27 237v10h13m453-10v10h-13" fill="none" stroke="#699295" stroke-width="1.5"/>
+                  <g font-family="ui-monospace,Menlo,monospace" font-size="9.5" font-weight="700">
+                    <g class="s1" transform="translate(26 28)">
+                      <rect width="146" height="216" rx="9" fill="#0e212e" stroke="#456778" stroke-width="1.3"/>
+                      <path d="M0 9 Q0 0 9 0 H137 Q146 0 146 9 V26 H0 Z" fill="#163342"/>
+                      <text x="12" y="17" fill="#ffcc8e">CLEANROOM IC</text>
+                      <g transform="translate(73 106)">
+                        <circle r="44" fill="#2a2410" stroke="#ffcc8e" stroke-width="1.6"/>
+                        <circle r="44" fill="none" stroke="#ffcc8e" stroke-width="2" data-anim="pulse" data-dur="1.6" data-on="1"/>
+                        {[-20, 0, 20].flatMap(x => [-20, 0, 20].map(y => (
+                          <rect x={x - 7} y={y - 7} width="14" height="14" rx="2" fill="#413218" stroke="#ffcc8e" stroke-opacity=".8"/>
+                        )))}
+                      </g>
+                      <text x="73" y="172" text-anchor="middle" fill="#ffe3c0" font-size="8">LITHOGRAPHY · PROBE</text>
+                      <text x="73" y="201" text-anchor="middle" fill="#ffcc8e" font-size="10">{p.labels[0]}</text>
+                    </g>
+                    <g class="s2" transform="translate(187 28)">
+                      <rect width="146" height="216" rx="9" fill="#0e212e" stroke="#456778" stroke-width="1.3"/>
+                      <path d="M0 9 Q0 0 9 0 H137 Q146 0 146 9 V26 H0 Z" fill="#163342"/>
+                      <text x="12" y="17" fill="#7ce0d2">13.56 MHz COIL</text>
+                      <g fill="none" stroke="#7ce0d2" stroke-width="1.6">
+                        <rect x="24" y="42" width="98" height="86" rx="6" stroke-dasharray="6 4" data-anim="flow" data-dur="1.3" data-on="2"/>
+                        <rect x="31" y="49" width="84" height="72" rx="5"/>
+                        <rect x="38" y="56" width="70" height="58" rx="4"/>
+                        <rect x="45" y="63" width="56" height="44" rx="3"/>
+                      </g>
+                      <g transform="translate(73 85)"><rect x="-14" y="-10" width="28" height="20" rx="3" fill="#14323f" stroke="#ffcc8e" stroke-width="1.5"/><rect x="-14" y="-10" width="28" height="20" rx="3" fill="none" stroke="#ffcc8e" stroke-width="2" data-anim="pulse" data-dur="1.3" data-on="2"/></g>
+                      <text x="73" y="88.5" text-anchor="middle" fill="#ffe3c0" font-size="8">IC</text>
+                      <rect x="20" y="144" width="106" height="26" rx="5" fill="#102836" stroke="#385b66"/>
+                      <text x="73" y="160.5" text-anchor="middle" fill="#d8f7f2" font-size="8.5">f₀ = 13.56 MHz</text>
+                      <text x="73" y="201" text-anchor="middle" fill="#7ce0d2" font-size="10">{p.labels[1]}</text>
+                    </g>
+                    <g class="s3" transform="translate(348 28)">
+                      <rect width="146" height="216" rx="9" fill="#0b1723" stroke="#456778" stroke-width="1.3"/>
+                      <path d="M0 9 Q0 0 9 0 H137 Q146 0 146 9 V26 H0 Z" fill="#163342"/>
+                      <text x="12" y="17" fill="#d8b4fe">PURPLE PCB</text>
+                      <rect x="18" y="42" width="110" height="122" rx="7" fill="#2c1438" stroke="#c084fc" stroke-width="1.5"/>
+                      <path d="M28 62 H118 M28 90 L76 74 L118 96 M46 48 V142 M92 52 V138" fill="none" stroke="#f5d0fe" stroke-width="1.8" stroke-linecap="round" data-anim="draw" data-dur="1.9" data-on="3"/>
+                      {[26, 36, 46, 56, 66, 76, 86, 96, 106, 116].map(x => <path d={`M${x} 164 V156`} stroke="#ffcc8e" stroke-width="1.2"/>)}
+                      <text x="73" y="150" text-anchor="middle" fill="#ffe3c0" font-size="7.5">MAP · 5 CM SCALE</text>
+                      <text x="73" y="201" text-anchor="middle" fill="#d8b4fe" font-size="10">{p.labels[2]}</text>
+                    </g>
+                  </g>
+                </svg>
+              )}
               {p.id === 'software-tools-2026' && (
                 <svg viewBox="0 0 520 272" role="img" aria-label={p.caption}>
                   <defs>
@@ -584,7 +753,7 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
             <ol class="pb-notes">{p.steps.map(([label, note], i) => <li data-note={i + 1}><b>{label}</b> {note}</li>)}</ol>
           </div>
           {p.photos && p.photos.length > 0 && (
-            <div class="pb-gallery" role="group" aria-label={t('On-site photos', '现场照片')}>
+            <div class="pb-gallery" data-count={p.photos.length} role="group" aria-label={t('On-site photos', '现场照片')}>
               {p.photos.map(photo => (
                 <figure class="pb-photo">
                   <a class="pb-photo-link" href={photo.src} target="_blank" rel="noopener noreferrer">
@@ -716,6 +885,7 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
 
   .lbl { display: inline-flex; align-items: center; min-height: 24px; padding: 0 .55rem; border-radius: 6px; font-size: .76rem; font-weight: 650; line-height: 1; white-space: nowrap; }
   .cat-competition { background: var(--tint-violet); color: var(--ink-violet); }
+  .cat-hardware { background: var(--tint-amber); color: var(--ink-amber); }
   .cat-course { background: var(--tint-sky); color: var(--ink-sky); }
   .cat-tool { background: var(--tint-teal); color: var(--ink-teal); }
   .award { background: #f2b544; color: #2b1a00; }
@@ -770,11 +940,15 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
   .pb-panel[data-stage="3"] .cart { transform: translate(509px, 128px); }
 
   .pb-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+  .pb-gallery[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pb-gallery[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pb-photo { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--edge); background: var(--chip-bg); display: flex; flex-direction: column; }
   .pb-photo-link { display: block; overflow: hidden; background: var(--bg2); aspect-ratio: 3 / 2; }
   .pb-photo-img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .28s ease; }
   .pb-photo-img[data-focus="award"] { object-position: 45% center; }
   .pb-photo-img[data-focus="team"] { object-position: center 22%; }
+  .pb-photo-img[data-focus="top"] { object-position: center 2%; }
+  .pb-photo-img[data-focus="upper"] { object-position: center 36%; }
   .pb-photo-link:hover .pb-photo-img { transform: scale(1.02); }
   .pb-photo figcaption { padding: .55rem .8rem; font-size: .8rem; line-height: 1.45; color: var(--muted); border-top: 1px solid var(--edge); }
 
@@ -801,12 +975,13 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
     .pb[data-ready] .pb-list li { flex: 0 0 auto; }
     .pb-item { min-width: 180px; border-color: var(--edge); }
     .pb-explain { grid-template-columns: minmax(0, 1fr); }
+    .pb-gallery[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 768px) {
     .pb-tagfilters .pb-filter { min-height: 34px; }
   }
   @media (max-width: 640px) {
-    .pb-gallery { grid-template-columns: minmax(0, 1fr); }
+    .pb-gallery, .pb-gallery[data-count="3"], .pb-gallery[data-count="4"] { grid-template-columns: minmax(0, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) {
     .art :is(.s1, .s2, .s3), .moving, .pb-photo-img { transition: none !important; animation: none !important; }

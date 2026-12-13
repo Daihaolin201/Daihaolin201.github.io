@@ -1,14 +1,59 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { CATEGORIES, TAGS, PROJECTS } from '../src/data/projects.ts';
 import { projectContent } from '../src/data/projectContent.ts';
+import { entryPhotos } from '../src/data/entryPhotos.ts';
 
 const showcase = readFileSync(new URL('../src/components/ProjectShowcase.astro', import.meta.url), 'utf8');
+const homePage = readFileSync(new URL('../src/components/HomePage.astro', import.meta.url), 'utf8');
 const cvPage = readFileSync(new URL('../src/components/CvPage.astro', import.meta.url), 'utf8');
+const enRaw = readFileSync(new URL('../src/data/en.json', import.meta.url), 'utf8');
+const zhRaw = readFileSync(new URL('../src/data/zh.json', import.meta.url), 'utf8');
+const enData = JSON.parse(enRaw);
+const zhData = JSON.parse(zhRaw);
 const writeups = readFileSync(new URL('../src/data/projectContent.ts', import.meta.url), 'utf8');
+const entryPhotosRaw = readFileSync(new URL('../src/data/entryPhotos.ts', import.meta.url), 'utf8');
 const client = readFileSync(new URL('../src/lib/gamesClient.ts', import.meta.url), 'utf8');
 const exists = p => existsSync(new URL(p, import.meta.url));
+
+function parseWebpDimensions(buf, label) {
+  assert.equal(buf.toString('ascii', 0, 4), 'RIFF', `${label}: valid RIFF header`);
+  assert.equal(buf.toString('ascii', 8, 12), 'WEBP', `${label}: valid WEBP header`);
+  const chunk = buf.toString('ascii', 12, 16);
+  if (chunk === 'VP8 ') {
+    return {
+      width: buf.readUInt16LE(26) & 0x3fff,
+      height: buf.readUInt16LE(28) & 0x3fff,
+    };
+  }
+  if (chunk === 'VP8L') {
+    const bits = buf.readUInt32LE(21);
+    return {
+      width: (bits & 0x3fff) + 1,
+      height: ((bits >> 14) & 0x3fff) + 1,
+    };
+  }
+  if (chunk === 'VP8X') {
+    return {
+      width: 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16)),
+      height: 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16)),
+    };
+  }
+  assert.fail(`${label}: unsupported WebP chunk ${chunk}`);
+}
+
+function listWebpChunks(buf) {
+  const chunks = [];
+  let off = 12;
+  while (off + 8 <= buf.length) {
+    const tag = buf.toString('ascii', off, off + 4);
+    const size = buf.readUInt32LE(off + 4);
+    chunks.push(tag);
+    off += 8 + size + (size % 2);
+  }
+  return chunks;
+}
 
 test('projects: unique ids, one known category, one to three known tags', () => {
   assert.equal(new Set(PROJECTS.map(p => p.id)).size, PROJECTS.length);
@@ -47,8 +92,8 @@ test('projects: featured is a short explicit list', () => {
   assert.ok(featured.length >= 1 && featured.length <= 3);
 });
 
-test('projects: CvPage sources all 9 projects in both EN and ZH', () => {
-  assert.equal(PROJECTS.length, 9);
+test('projects: CvPage sources all 12 projects in both EN and ZH', () => {
+  assert.equal(PROJECTS.length, 12);
   assert.match(cvPage, /PROJECTS\.map\(m => content\.find\(c => c\.id === m\.id\)!\)/);
   for (const lang of ['en', 'zh']) {
     const items = projectContent(lang);
@@ -60,7 +105,7 @@ test('projects: CvPage sources all 9 projects in both EN and ZH', () => {
   }
 });
 
-test('projects: all 9 showcase SVGs share the dark blueprint theme and preserve animation hooks', () => {
+test('projects: all 12 showcase SVGs share the dark blueprint theme and preserve animation hooks', () => {
   assert.ok(!showcase.includes('#d9e1e8'), 'no legacy flat gray backdrop');
   assert.ok(showcase.includes('data-art="trolley"'), 'trolley animation hook preserved');
   const svgIds = [...showcase.matchAll(/<svg[\s\S]*?<\/svg>/g)];
@@ -73,10 +118,10 @@ test('projects: all 9 showcase SVGs share the dark blueprint theme and preserve 
     assert.ok(svg.includes('data-anim='), `svg ${idx} has animation hooks`);
     for (const m of svg.matchAll(/\bid="([^"]+)"/g)) allDomIds.push(m[1]);
   }
-  assert.equal(new Set(allDomIds).size, allDomIds.length, 'SVG element IDs are globally unique across all 9 diagrams');
+  assert.equal(new Set(allDomIds).size, allDomIds.length, 'SVG element IDs are globally unique across all 12 diagrams');
 });
 
-test('projects: Huawei Tech Arena 2026 includes official link, 205-team rank and both local WebP photos', () => {
+test('projects: Huawei Tech Arena 2026 includes official link, 205-team rank and all three local WebP photos', () => {
   for (const lang of ['en', 'zh']) {
     const huawei = projectContent(lang).find(p => p.id === 'huawei-arena-2026');
     assert.ok(huawei, `${lang}: huawei-arena-2026 exists`);
@@ -86,11 +131,105 @@ test('projects: Huawei Tech Arena 2026 includes official link, 205-team rank and
       huawei.links.some(l => l.href === 'https://huawei.agorize.com/en/challenges/2026-finland-tech-arena'),
       `${lang}: official challenge link present`
     );
-    assert.equal(huawei.photos?.length, 2, `${lang}: two on-site photos configured`);
+    assert.equal(huawei.photos?.length, 3, `${lang}: three on-site and hardware photos configured`);
     for (const photo of huawei.photos ?? []) {
       assert.ok(photo.src.startsWith('/images/') && photo.src.endsWith('.webp'), `${lang}: ${photo.src} is local webp`);
       assert.ok(exists(`../public${photo.src}`), `${lang}: ${photo.src} exists in public/`);
       assert.ok(photo.width > 0 && photo.height > 0 && photo.alt.trim() && photo.caption.trim(), `${lang}: photo metadata complete`);
     }
+  }
+});
+
+test('gallery: all 9 photo-bearing projects and 3 inline entry photos match WebP headers, copy constraints and bilingual isolation', () => {
+  const expectedProjectCounts = {
+    'huawei-arena-2026': 3,
+    'hackabot-2026': 2,
+    'hackabot-2025': 3,
+    'puzzlethon-2024': 3,
+    'traffic-cones': 3,
+    'esp-buggy': 3,
+    'mengfu-exoskeleton': 2,
+    'mengfu-mechatronics': 4,
+    'ic-nfc-hardware': 3,
+  };
+  const bannedCopy = /(赋能|彰显|极致|惊艳|重磅|颠覆性|\b(?:empower|unleash|cutting-edge|revolutionary)\b)/i;
+  const cjk = /[\u4e00-\u9fff]/;
+
+  for (const lang of ['en', 'zh']) {
+    const items = projectContent(lang);
+    const seen = new Set();
+    for (const [id, count] of Object.entries(expectedProjectCounts)) {
+      const proj = items.find(p => p.id === id);
+      assert.ok(proj, `${lang}: project ${id} exists`);
+      assert.equal(proj.photos?.length, count, `${lang}: ${id} has ${count} photos`);
+      for (const photo of proj.photos ?? []) {
+        assert.ok(!seen.has(photo.src), `${lang}: duplicate photo ${photo.src}`);
+        seen.add(photo.src);
+        assert.ok(photo.src.startsWith('/images/') && photo.src.endsWith('.webp'), `${lang}: ${photo.src} is local webp`);
+        const fileUrl = new URL(`../public${photo.src}`, import.meta.url);
+        assert.ok(existsSync(fileUrl), `${lang}: ${photo.src} exists`);
+        const dims = parseWebpDimensions(readFileSync(fileUrl), photo.src);
+        assert.equal(photo.width, dims.width, `${lang}: ${photo.src} width matches header`);
+        assert.equal(photo.height, dims.height, `${lang}: ${photo.src} height matches header`);
+        assert.ok(photo.alt.trim().length > 0 && photo.caption.trim().length > 0, `${lang}: ${photo.src} alt/caption non-empty`);
+        assert.ok(!bannedCopy.test(photo.alt) && !bannedCopy.test(photo.caption), `${lang}: ${photo.src} free of hype wording`);
+        if (lang === 'en') {
+          assert.ok(!cjk.test(photo.alt) && !cjk.test(photo.caption), `en: ${photo.src} has no CJK chars`);
+        }
+      }
+    }
+
+    const inline = Object.values(entryPhotos(lang));
+    assert.equal(inline.length, 3, `${lang}: 3 inline field photos configured`);
+    for (const photo of inline) {
+      assert.ok(!seen.has(photo.src), `${lang}: duplicate inline photo ${photo.src}`);
+      seen.add(photo.src);
+      assert.ok(photo.src.startsWith('/images/') && photo.src.endsWith('.webp'), `${lang}: ${photo.src} is local webp`);
+      const fileUrl = new URL(`../public${photo.src}`, import.meta.url);
+      assert.ok(existsSync(fileUrl), `${lang}: ${photo.src} exists`);
+      const dims = parseWebpDimensions(readFileSync(fileUrl), photo.src);
+      assert.equal(photo.width, dims.width, `${lang}: ${photo.src} width matches header`);
+      assert.equal(photo.height, dims.height, `${lang}: ${photo.src} height matches header`);
+      assert.ok(photo.alt.trim().length > 0 && photo.caption.trim().length > 0, `${lang}: ${photo.src} alt/caption non-empty`);
+      assert.ok(!bannedCopy.test(photo.alt) && !bannedCopy.test(photo.caption), `${lang}: ${photo.src} free of hype wording`);
+      if (lang === 'en') {
+        assert.ok(!cjk.test(photo.alt) && !cjk.test(photo.caption), `en: ${photo.src} has no CJK chars`);
+      }
+    }
+    assert.equal(seen.size, 29, `${lang}: all 29 referenced WebP images are verified across 9 projects + 3 inline entries`);
+  }
+});
+
+test('images: every public/images/*.webp file is stripped of EXIF, XMP and GPS metadata', () => {
+  const dirUrl = new URL('../public/images/', import.meta.url);
+  const webps = readdirSync(dirUrl).filter(f => f.endsWith('.webp')).sort();
+  assert.ok(webps.length >= 29, 'at least 29 WebP files present in public/images/');
+  for (const name of webps) {
+    const buf = readFileSync(new URL(name, dirUrl));
+    parseWebpDimensions(buf, name);
+    const chunks = listWebpChunks(buf);
+    assert.ok(!chunks.includes('EXIF'), `${name}: no RIFF EXIF chunk`);
+    assert.ok(!chunks.includes('XMP '), `${name}: no RIFF XMP chunk`);
+    assert.ok(!buf.includes(Buffer.from('Exif\0\0')), `${name}: no Exif signature`);
+    assert.ok(!buf.includes(Buffer.from('http://ns.adobe.com/xap/')), `${name}: no XMP URI`);
+    assert.ok(!buf.includes(Buffer.from('<x:xmpmeta')), `${name}: no xmpmeta block`);
+    assert.ok(!buf.includes(Buffer.from('GPSLatitude')), `${name}: no GPSLatitude tag`);
+    assert.ok(!buf.includes(Buffer.from('GPSLongitude')), `${name}: no GPSLongitude tag`);
+  }
+});
+
+test('layout, employment and privacy invariants: no standalone #snapshots, clean CvPage, Mengfu synced and 10 top nav links', () => {
+  assert.ok(!homePage.includes('id="snapshots"') && !homePage.includes('snap-grid'), 'no standalone #snapshots section');
+  assert.ok(!cvPage.includes('entryPhotos') && !cvPage.includes('entry-photo') && !cvPage.includes('snapshots'), 'CvPage stays clean of home photos');
+  assert.equal(enData.menu.length, 10, 'EN top nav stays at 10 links');
+  assert.equal(zhData.menu.length, 10, 'ZH top nav stays at 10 links');
+
+  const enMengfu = enData.sections.find(s => s.id === 'employment')?.entries.find(e => e.id === 'mengfu');
+  const zhMengfu = zhData.sections.find(s => s.id === 'employment')?.entries.find(e => e.id === 'mengfu');
+  assert.ok(enMengfu && enMengfu.organisation.includes('Mengfu'), 'EN Mengfu employment entry present');
+  assert.ok(zhMengfu && zhMengfu.organisation.includes('梦浮'), 'ZH Mengfu employment entry present');
+
+  for (const [label, text] of [['en.json', enRaw], ['zh.json', zhRaw], ['projectContent.ts', writeups], ['entryPhotos.ts', entryPhotosRaw]]) {
+    assert.doesNotMatch(text, /奇思/, `${label}: must not contain forbidden name`);
   }
 });

@@ -7,6 +7,7 @@ import { entryLinks, publicEmail } from '../data/publicLinks';
 import { isExternalHref } from '../lib/linkedText';
 import { siteTools, toolUrl } from '../data/siteTools';
 import { role, siteName, personSchema, jsonLd } from '../data/profile';
+import { entryPhotos } from '../data/entryPhotos';
 
 interface Props { page: typeof english }
 const { page } = Astro.props;
@@ -28,6 +29,7 @@ const shareImageAlt = page.lang === 'en'
   ? 'DL monogram beside Donglin Li’s name and research area, Control, Robotics & AI.'
   : 'DL 字标、李栋林的英文姓名及研究方向：控制、机器人与人工智能。';
 const cvUrl = zh ? '/zh/cv/' : '/cv/';
+const photoOf = entryPhotos(lang);
 const abs = (path: string) => new URL(path, Astro.site).href;
 const structured = jsonLd({
   '@type': 'ProfilePage', url: pageUrl.href, inLanguage: page.lang, name: page.title,
@@ -116,7 +118,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
           <ul>
             <li><a href={toolUrl('lab', lang)}><b>{siteTools.lab[lang]}</b><span>{tx('Place a signal source and compare two robot search strategies.', '设定信号源，比较两种机器人搜索策略。')}</span></a></li>
             <li><a href={toolUrl('pid', lang)}><b>{siteTools.pid[lang]}</b><span>{tx('Tune a PID controller to stop the cart on target.', '整定 PID，使小车准确停在目标点。')}</span></a></li>
-            <li><a href="#projects"><b>{tx('Project games', '项目小游戏')}</b><span>{tx('Nine games: stress vs. exercise, trolley pushing, delivery and more.', '压力与运动判别、推车、配送等九个小游戏。')}</span></a></li>
+            <li><a href="#projects"><b>{tx('Project games', '项目小游戏')}</b><span>{tx('Twelve games: stress vs. exercise, trolley pushing, exoskeleton, NFC and more.', '压力与运动判别、推车、外骨骼、NFC 调谐等十二个小游戏。')}</span></a></li>
           </ul>
         </aside>
       </header>
@@ -155,6 +157,23 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
               <p class="venue">{e.citation}</p>
               <p class="facts"><span class:list={['tag', { first: /first|第一/i.test(e.organisation ?? '') }]}>{e.organisation}</span>{e.status && <span class="state">{e.status}</span>}</p>
               <CitePublication id={e.id} lang={page.lang} paper={e} />
+              {photoOf[e.id] && (
+                <figure class="entry-photo">
+                  <a class="entry-photo-link" href={photoOf[e.id].src} target="_blank" rel="noopener noreferrer">
+                    <img
+                      class="entry-photo-img"
+                      data-focus={photoOf[e.id].focus}
+                      src={photoOf[e.id].src}
+                      width={photoOf[e.id].width}
+                      height={photoOf[e.id].height}
+                      alt={photoOf[e.id].alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </a>
+                  <figcaption>{photoOf[e.id].caption}</figcaption>
+                </figure>
+              )}
             </li>
           ))}
         </ol>
@@ -172,7 +191,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
           <h2>{sec(id).heading}</h2>
           <ol class="rows">
             {entries(id).map(e => (
-              <li id={e.id}><time>{e.date}</time><div><h3>{linkOf(e.id) ? <a href={linkOf(e.id)} {...extAttrs(linkOf(e.id))}>{e.title}</a> : e.title}</h3>{e.organisation && <p class="org">{e.organisation}</p>}{e.bullets?.map(b => <p><LinkedText text={b} /></p>)}{e.id === 'phd-representative' && <p class="entry-link"><a class="btn" href={toolUrl('pgr', lang)}>{siteTools.pgr[lang]}</a></p>}</div></li>
+              <li id={e.id}><time>{e.date}</time><div><h3>{linkOf(e.id) ? <a href={linkOf(e.id)} {...extAttrs(linkOf(e.id))}>{e.title}</a> : e.title}</h3>{e.organisation && <p class="org">{e.organisation}</p>}{e.bullets?.map(b => <p><LinkedText text={b} /></p>)}{e.id === 'phd-representative' && <p class="entry-link"><a class="btn" href={toolUrl('pgr', lang)}>{siteTools.pgr[lang]}</a></p>}{photoOf[e.id] && (<figure class="entry-photo"><a class="entry-photo-link" href={photoOf[e.id].src} target="_blank" rel="noopener noreferrer"><img class="entry-photo-img" data-focus={photoOf[e.id].focus} src={photoOf[e.id].src} width={photoOf[e.id].width} height={photoOf[e.id].height} alt={photoOf[e.id].alt} loading="lazy" decoding="async" /></a><figcaption>{photoOf[e.id].caption}</figcaption></figure>)}</div></li>
             ))}
           </ol>
         </section>
@@ -182,7 +201,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
         <h2>{sec('awards').heading}</h2>
         <ol class="rows awards">
           {entries('awards').map(e => (
-            <li id={e.id}><time>{e.date}</time><div><h3>{linkOf(e.id) ? <a href={linkOf(e.id)} {...extAttrs(linkOf(e.id))}>{e.title}</a> : e.title}</h3>{e.organisation && <p class="org">{e.organisation}</p>}</div></li>
+            <li id={e.id}><time>{e.date}</time><div><h3>{linkOf(e.id) ? <a href={linkOf(e.id)} {...extAttrs(linkOf(e.id))}>{e.title}</a> : e.title}</h3>{e.organisation && <p class="org">{e.organisation}</p>}{photoOf[e.id] && (<figure class="entry-photo"><a class="entry-photo-link" href={photoOf[e.id].src} target="_blank" rel="noopener noreferrer"><img class="entry-photo-img" data-focus={photoOf[e.id].focus} src={photoOf[e.id].src} width={photoOf[e.id].width} height={photoOf[e.id].height} alt={photoOf[e.id].alt} loading="lazy" decoding="async" /></a><figcaption>{photoOf[e.id].caption}</figcaption></figure>)}</div></li>
           ))}
         </ol>
       </section>
@@ -224,7 +243,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
     --accent: #22d3ee; --on-accent: #04121c; --violet: #a855f7; --sky: #38bdf8;
     --panel: rgba(16, 26, 51, .55); --panel-strong: rgba(13, 21, 43, .8); --menu-bg: rgba(10, 18, 38, .96); --edge: rgba(125, 178, 255, .16); --edge-strong: rgba(125, 178, 255, .3);
     --chip-bg: rgba(125, 178, 255, .07); --hover: rgba(125, 178, 255, .08); --selected: rgba(34, 211, 238, .12);
-    --tint-violet: rgba(168, 85, 247, .2); --ink-violet: #dcc2ff; --tint-sky: rgba(56, 189, 248, .18); --ink-sky: #9adcff; --tint-teal: rgba(45, 212, 191, .18); --ink-teal: #7debd9;
+    --tint-violet: rgba(168, 85, 247, .2); --ink-violet: #dcc2ff; --tint-sky: rgba(56, 189, 248, .18); --ink-sky: #9adcff; --tint-teal: rgba(45, 212, 191, .18); --ink-teal: #7debd9; --tint-amber: rgba(245, 158, 11, .2); --ink-amber: #ffd596;
     --shadow: 0 24px 60px rgba(2, 6, 18, .5); --aurora: .55; --grid-line: rgba(125, 178, 255, .05);
     --serif: Charter, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif SC", STSong, serif;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -237,7 +256,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
     --accent: #0b6680; --on-accent: #ffffff; --violet: #7c3aed; --sky: #0284c7;
     --panel: rgba(255, 255, 255, .72); --panel-strong: rgba(255, 255, 255, .88); --menu-bg: rgba(255, 255, 255, .96); --edge: rgba(30, 64, 120, .12); --edge-strong: rgba(30, 64, 120, .24);
     --chip-bg: rgba(255, 255, 255, .74); --hover: rgba(11, 102, 128, .07); --selected: rgba(11, 102, 128, .12);
-    --tint-violet: rgba(124, 58, 237, .12); --ink-violet: #5b21b6; --tint-sky: rgba(2, 132, 199, .12); --ink-sky: #075985; --tint-teal: rgba(13, 148, 136, .08); --ink-teal: #0f766e;
+    --tint-violet: rgba(124, 58, 237, .12); --ink-violet: #5b21b6; --tint-sky: rgba(2, 132, 199, .12); --ink-sky: #075985; --tint-teal: rgba(13, 148, 136, .08); --ink-teal: #0f766e; --tint-amber: rgba(180, 83, 9, .12); --ink-amber: #92400e;
     --shadow: 0 18px 50px rgba(30, 60, 110, .14); --aurora: .32; --grid-line: rgba(30, 64, 120, .06);
   }
   @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
@@ -246,7 +265,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
     --accent: #0b6680; --on-accent: #ffffff; --violet: #7c3aed; --sky: #0284c7;
     --panel: rgba(255, 255, 255, .72); --panel-strong: rgba(255, 255, 255, .88); --menu-bg: rgba(255, 255, 255, .96); --edge: rgba(30, 64, 120, .12); --edge-strong: rgba(30, 64, 120, .24);
     --chip-bg: rgba(255, 255, 255, .74); --hover: rgba(11, 102, 128, .07); --selected: rgba(11, 102, 128, .12);
-    --tint-violet: rgba(124, 58, 237, .12); --ink-violet: #5b21b6; --tint-sky: rgba(2, 132, 199, .12); --ink-sky: #075985; --tint-teal: rgba(13, 148, 136, .08); --ink-teal: #0f766e;
+    --tint-violet: rgba(124, 58, 237, .12); --ink-violet: #5b21b6; --tint-sky: rgba(2, 132, 199, .12); --ink-sky: #075985; --tint-teal: rgba(13, 148, 136, .08); --ink-teal: #0f766e; --tint-amber: rgba(180, 83, 9, .12); --ink-amber: #92400e;
     --shadow: 0 18px 50px rgba(30, 60, 110, .14); --aurora: .32; --grid-line: rgba(30, 64, 120, .06);
   } }
   :root[data-theme="light"] .spotlight { mix-blend-mode: multiply; opacity: .25; }
@@ -372,6 +391,15 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   .research p { color: var(--muted); }
   .research .try-links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
   .rows .entry-link { margin-top: .75rem; }
+  .entry-photo { margin: .75rem 0 0; max-width: 420px; border-radius: 13px; overflow: hidden; border: 1px solid var(--edge); background: var(--chip-bg); }
+  .entry-photo-link { display: block; overflow: hidden; background: var(--bg2); aspect-ratio: 4 / 3; }
+  .entry-photo-img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .28s ease; }
+  .entry-photo-img[data-focus="award"] { object-position: 45% center; }
+  .entry-photo-img[data-focus="team"] { object-position: center 22%; }
+  .entry-photo-img[data-focus="top"] { object-position: center 2%; }
+  .entry-photo-img[data-focus="upper"] { object-position: center 36%; }
+  .entry-photo-link:hover .entry-photo-img { transform: scale(1.02); }
+  .entry-photo figcaption { padding: .5rem .75rem; font-size: .8rem; line-height: 1.45; color: var(--muted); border-top: 1px solid var(--edge); }
 
   .pubs { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; }
   .authors { color: var(--muted); font-size: .92rem; }
@@ -404,7 +432,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   @media print {
     :root, :root[data-theme] { color-scheme: light; --bg: #fff; --bg2: #fff; --text: #111; --muted: #333; --faint: #555; --accent: #0b4f63; --panel: #fff; --edge: #ccc; --edge-strong: #bbb; --chip-bg: #fff; --tint-teal: #fff; --ink-teal: #0b4f63; }
     body { background: #fff; font-size: 11pt; }
-    .aurora, #agents, #fx, .grid, .spotlight, .scroll-progress, .top-nav, .skip-link, .try, .actions, .try-links, .cite-action, .entry-link, .contact-actions, .copy-mail, footer .verify-link, #projects { display: none !important; }
+    .aurora, #agents, #fx, .grid, .spotlight, .scroll-progress, .top-nav, .skip-link, .try, .actions, .try-links, .cite-action, .entry-link, .entry-photo, .contact-actions, .copy-mail, footer .verify-link, #projects { display: none !important; }
     .glass { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 0 1rem; }
     .glass::after { display: none; }
     .hero { grid-template-columns: 1fr; }
