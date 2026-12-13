@@ -1,10 +1,10 @@
 import { best, C, el, grid, loop, makeCanvas, slider, tr, type Game, type Lang } from './kit';
-import * as g from './nfc.logic';
+import * as g from './nfcpcb.logic';
 
-/* ========== Cleanroom IC & 13.56 MHz NFC PCB: LC Tuning ========== */
+/* ========== Custom Campus-Map 13.56 MHz Passive NFC PCB: LC Tuning ========== */
 export default function mount(root: HTMLElement, lang: Lang): Game {
   const W = 400, H = 224;
-  const { cv, ctx } = makeCanvas(W, H, tr(lang, '13.56 MHz NFC planar spiral antenna resonance curve and coil layout', '13.56 MHz 平面螺旋 NFC 天线谐振曲线与线圈预览'));
+  const { cv, ctx } = makeCanvas(W, H, tr(lang, '13.56 MHz NFC planar spiral antenna resonance curve and PCB coil layout', '13.56 MHz 平面螺旋 NFC 天线谐振曲线与 PCB 线圈预览'));
   let state = g.createNfcState(), shownBest = 0, flash = 0;
 
   const status = el('p', {
@@ -28,7 +28,7 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
     flash = 0;
     syncSliders();
     verifyBtn.disabled = false;
-    status.textContent = tr(lang, 'Card 1 ready. Align f₀ onto the 13.56 MHz reader line.', '第 1 版卡片就绪，请将谐振峰对准 13.56 MHz 读卡器载频线。');
+    status.textContent = tr(lang, 'Card 1 ready. Align f0 onto the 13.56 MHz reader carrier.', '第 1 版卡片就绪，请将谐振峰对准 13.56 MHz 读卡器载频线。');
   };
 
   const onVerify = () => {
@@ -37,7 +37,7 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
     if (res.locked) {
       syncSliders();
       if (state.over) {
-        shownBest = best('nfc', state.attempts, true);
+        shownBest = best('nfcpcb', state.attempts, true);
         status.textContent = tr(
           lang,
           `All ${g.CARDS.length} PCB revisions locked onto 13.56 MHz in ${state.attempts} checks. Best: ${shownBest}.`,
@@ -69,12 +69,11 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
     ctx.fillStyle = C.ink; ctx.font = 'bold 12px ui-monospace, Menlo, monospace';
     ctx.fillText(tr(lang, `Rev ${Math.min(state.lockedCount + 1, g.CARDS.length)}/${g.CARDS.length} · IC ${card.icCapPf} pF`, `第 ${Math.min(state.lockedCount + 1, g.CARDS.length)}/${g.CARDS.length} 版 · 芯片 ${card.icCapPf} pF`), 14, 22);
     ctx.textAlign = 'right'; ctx.fillStyle = m.locked ? '#3ddc84' : C.amber;
-    ctx.fillText(`f₀ ${m.freqMhz.toFixed(2)} MHz`, W - 14, 22);
+    ctx.fillText(`f0 ${m.freqMhz.toFixed(2)} MHz`, W - 14, 22);
     ctx.textAlign = 'start';
 
-    // Left: planar spiral preview
-    const cx = 66, cy = 112;
-    ctx.fillStyle = '#2a1336'; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.4;
+    // Left: planar spiral PCB preview (dark slate/teal/amber blueprint theme)
+    ctx.fillStyle = '#0e2432'; ctx.strokeStyle = C.amber; ctx.lineWidth = 1.4;
     ctx.fillRect(14, 48, 104, 128); ctx.strokeRect(14, 48, 104, 128);
     ctx.strokeStyle = m.locked ? '#3ddc84' : C.teal; ctx.lineWidth = 1.3;
     for (let k = 0; k < state.turns; k++) {
@@ -82,7 +81,7 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
       if (pad < 46) ctx.strokeRect(14 + pad, 48 + pad, 104 - pad * 2, 128 - pad * 2);
     }
     ctx.fillStyle = C.dim; ctx.font = '10px ui-monospace, Menlo, monospace';
-    ctx.fillText(`L ${m.lUh.toFixed(2)} µH`, 14, 196);
+    ctx.fillText(`L ${m.lUh.toFixed(2)} uH`, 14, 196);
     ctx.fillText(`C ${m.totalPf} pF`, 14, 212);
 
     // Right: Frequency response plot (8..20 MHz)
@@ -117,7 +116,7 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
     ctx.fillText('20 MHz', gx + gw, gy + gh + 16);
     ctx.textAlign = 'start';
     ctx.fillStyle = C.ink;
-    ctx.fillText(tr(lang, `Coupling ${Math.round(m.coupling * 100)}%`, `耦合强度 ${Math.round(m.coupling * 100)}%`), gx, gy + gh + 34);
+    ctx.fillText(tr(lang, `Coupling ${Math.round(m.coupling * 100)}% · NDEF`, `耦合强度 ${Math.round(m.coupling * 100)}% · NDEF`), gx, gy + gh + 34);
 
     if (flash > 0) {
       ctx.strokeStyle = C.red; ctx.globalAlpha = Math.min(1, flash * 2); ctx.lineWidth = 4;

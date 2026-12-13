@@ -55,6 +55,25 @@ function listWebpChunks(buf) {
   return chunks;
 }
 
+function hexToHsl(hex) {
+  let raw = hex.slice(1);
+  if (raw.length === 3) raw = raw.split('').map(c => c + c).join('');
+  const r = parseInt(raw.slice(0, 2), 16) / 255;
+  const g = parseInt(raw.slice(2, 4), 16) / 255;
+  const b = parseInt(raw.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return { h: h * 60, s: s * 100, l: l * 100 };
+}
+
 test('projects: unique ids, one known category, one to three known tags', () => {
   assert.equal(new Set(PROJECTS.map(p => p.id)).size, PROJECTS.length);
   for (const p of PROJECTS) {
@@ -92,20 +111,37 @@ test('projects: featured is a short explicit list', () => {
   assert.ok(featured.length >= 1 && featured.length <= 3);
 });
 
-test('projects: CvPage sources all 12 projects in both EN and ZH', () => {
-  assert.equal(PROJECTS.length, 12);
+test('projects: CvPage sources all 16 projects in both EN and ZH with bilingual isolation', () => {
+  assert.equal(PROJECTS.length, 16);
   assert.match(cvPage, /PROJECTS\.map\(m => content\.find\(c => c\.id === m\.id\)!\)/);
+  const cjk = /[\u4e00-\u9fff]/;
   for (const lang of ['en', 'zh']) {
     const items = projectContent(lang);
     assert.equal(items.length, PROJECTS.length, `${lang} project count`);
     for (const meta of PROJECTS) {
       const item = items.find(c => c.id === meta.id);
-      assert.ok(item?.title && item?.context && item?.date && item?.stack?.length, `${lang} ${meta.id} complete for CV`);
+      assert.ok(item?.title?.trim() && item?.context?.trim() && item?.date?.trim() && item?.blurb?.trim(), `${lang} ${meta.id} core fields non-empty`);
+      assert.ok(item?.stack?.length >= 1 && item?.steps?.length === 3, `${lang} ${meta.id} stack and 3 steps complete`);
+      assert.ok(item?.game?.title?.trim() && item?.game?.goal?.trim() && item?.caption?.trim(), `${lang} ${meta.id} game and caption non-empty`);
+      if (lang === 'en') {
+        const enStrings = [
+          item.title, item.context, item.date, item.blurb, item.part ?? '', item.award ?? '', item.role ?? '',
+          item.caption, item.game.title, item.game.goal,
+          ...item.steps.flat(), ...item.facts, ...item.stack, ...item.labels,
+        ];
+        for (const str of enStrings) {
+          assert.ok(!cjk.test(str), `en ${meta.id} contains CJK characters: ${str}`);
+        }
+      }
+      if (meta.id === 'eeen20232-cleanroom-ic') {
+        const cleanroomText = [item.title, item.context, item.blurb, item.part ?? '', ...item.steps.flat(), ...item.facts, ...item.stack].join(' ');
+        assert.doesNotMatch(cleanroomText, /\bPCB\b/i, `${lang}: cleanroom IC project must not mix in PCB content`);
+      }
     }
   }
 });
 
-test('projects: all 12 showcase SVGs share the dark blueprint theme and preserve animation hooks', () => {
+test('projects: all 16 showcase SVGs share the dark blueprint theme, preserve animation hooks and avoid purple hues', () => {
   assert.ok(!showcase.includes('#d9e1e8'), 'no legacy flat gray backdrop');
   assert.ok(showcase.includes('data-art="trolley"'), 'trolley animation hook preserved');
   const svgIds = [...showcase.matchAll(/<svg[\s\S]*?<\/svg>/g)];
@@ -117,8 +153,12 @@ test('projects: all 12 showcase SVGs share the dark blueprint theme and preserve
     assert.ok(svg.includes('class="s3"') || svg.includes('s3"'), `svg ${idx} has stage 3`);
     assert.ok(svg.includes('data-anim='), `svg ${idx} has animation hooks`);
     for (const m of svg.matchAll(/\bid="([^"]+)"/g)) allDomIds.push(m[1]);
+    for (const [hex] of svg.matchAll(/#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b/g)) {
+      const { h, s } = hexToHsl(hex);
+      assert.ok(!(s > 10 && h >= 250 && h <= 320), `svg ${idx} uses disallowed purple hue ${hex} (H=${h.toFixed(1)}°, S=${s.toFixed(1)}%)`);
+    }
   }
-  assert.equal(new Set(allDomIds).size, allDomIds.length, 'SVG element IDs are globally unique across all 12 diagrams');
+  assert.equal(new Set(allDomIds).size, allDomIds.length, 'SVG element IDs are globally unique across all 16 diagrams');
 });
 
 test('projects: Huawei Tech Arena 2026 includes official link, 205-team rank and all three local WebP photos', () => {
@@ -140,7 +180,7 @@ test('projects: Huawei Tech Arena 2026 includes official link, 205-team rank and
   }
 });
 
-test('gallery: all 9 photo-bearing projects and 3 inline entry photos match WebP headers, copy constraints and bilingual isolation', () => {
+test('gallery: all 13 photo-bearing projects and 3 inline entry photos match WebP headers, copy constraints and bilingual isolation', () => {
   const expectedProjectCounts = {
     'huawei-arena-2026': 3,
     'hackabot-2026': 2,
@@ -149,8 +189,12 @@ test('gallery: all 9 photo-bearing projects and 3 inline entry photos match WebP
     'traffic-cones': 3,
     'esp-buggy': 3,
     'mengfu-exoskeleton': 2,
-    'mengfu-mechatronics': 4,
-    'ic-nfc-hardware': 3,
+    'mengfu-wallclimber': 1,
+    'mengfu-quadrotor': 2,
+    'mengfu-gravity-car': 2,
+    'mengfu-solar-thermal': 1,
+    'eeen20232-cleanroom-ic': 1,
+    'campus-map-nfc-pcb': 2,
   };
   const bannedCopy = /(赋能|彰显|极致|惊艳|重磅|颠覆性|\b(?:empower|unleash|cutting-edge|revolutionary)\b)/i;
   const cjk = /[\u4e00-\u9fff]/;
@@ -196,20 +240,22 @@ test('gallery: all 9 photo-bearing projects and 3 inline entry photos match WebP
         assert.ok(!cjk.test(photo.alt) && !cjk.test(photo.caption), `en: ${photo.src} has no CJK chars`);
       }
     }
-    assert.equal(seen.size, 29, `${lang}: all 29 referenced WebP images are verified across 9 projects + 3 inline entries`);
+    assert.equal(seen.size, 31, `${lang}: all 31 referenced WebP images are verified across 13 projects + 3 inline entries`);
   }
 });
 
-test('images: every public/images/*.webp file is stripped of EXIF, XMP and GPS metadata', () => {
+test('images: every public/images/*.webp file is stripped of EXIF, XMP, ICCP, VP8X and GPS metadata', () => {
   const dirUrl = new URL('../public/images/', import.meta.url);
   const webps = readdirSync(dirUrl).filter(f => f.endsWith('.webp')).sort();
-  assert.ok(webps.length >= 29, 'at least 29 WebP files present in public/images/');
+  assert.equal(webps.length, 31, 'all 31 WebP files present in public/images/');
   for (const name of webps) {
     const buf = readFileSync(new URL(name, dirUrl));
     parseWebpDimensions(buf, name);
     const chunks = listWebpChunks(buf);
     assert.ok(!chunks.includes('EXIF'), `${name}: no RIFF EXIF chunk`);
     assert.ok(!chunks.includes('XMP '), `${name}: no RIFF XMP chunk`);
+    assert.ok(!chunks.includes('ICCP'), `${name}: no RIFF ICCP chunk`);
+    assert.ok(!chunks.includes('VP8X'), `${name}: no RIFF VP8X extended chunk`);
     assert.ok(!buf.includes(Buffer.from('Exif\0\0')), `${name}: no Exif signature`);
     assert.ok(!buf.includes(Buffer.from('http://ns.adobe.com/xap/')), `${name}: no XMP URI`);
     assert.ok(!buf.includes(Buffer.from('<x:xmpmeta')), `${name}: no xmpmeta block`);
@@ -229,7 +275,18 @@ test('layout, employment and privacy invariants: no standalone #snapshots, clean
   assert.ok(enMengfu && enMengfu.organisation.includes('Mengfu'), 'EN Mengfu employment entry present');
   assert.ok(zhMengfu && zhMengfu.organisation.includes('梦浮'), 'ZH Mengfu employment entry present');
 
-  for (const [label, text] of [['en.json', enRaw], ['zh.json', zhRaw], ['projectContent.ts', writeups], ['entryPhotos.ts', entryPhotosRaw]]) {
-    assert.doesNotMatch(text, /奇思/, `${label}: must not contain forbidden name`);
+  const forbiddenPrivacy = /启德|\bEIC\b|文蓝|奇思/;
+  const latexEn = readFileSync(new URL('../cv-latex/cv-en.tex', import.meta.url), 'utf8');
+  const latexZh = readFileSync(new URL('../cv-latex/cv-zh.tex', import.meta.url), 'utf8');
+  for (const [label, text] of [
+    ['en.json', enRaw],
+    ['zh.json', zhRaw],
+    ['projectContent.ts', writeups],
+    ['entryPhotos.ts', entryPhotosRaw],
+    ['ProjectShowcase.astro', showcase],
+    ['cv-en.tex', latexEn],
+    ['cv-zh.tex', latexZh],
+  ]) {
+    assert.doesNotMatch(text, forbiddenPrivacy, `${label}: must not contain forbidden privacy term`);
   }
 });

@@ -162,20 +162,40 @@
 \CVText{\textbf{负责：}电路设计和传感器板（Altium 迭代三版）、软件，以及期末报告的系统部分}
 \CVMeta{\textbf{技术栈：}STM32 · Mbed C++ · Altium PCB · PID · BLE}
 \CVEntryEnd
-\CVEntry{穿戴式上肢绳驱助力外骨骼}{2023.08}{上海梦浮教育科技}
+\CVEntry{穿戴式上肢绳驱助力外骨骼}{2023.08}{上海梦浮教育科技公司}
 \CVText{面向搬运与上肢抬举辅助的穿戴式机电原型：背部集成电机卷筒与导向滑轮组，经鲍登线与拉索向双臂护具传递辅助力矩，由腰部嵌入式控制盒完成按键与负载触发及限位保护。}
 \CVText{\textbf{负责：}机电集成、拉索路径、电机驱动与限位保护固件}
 \CVMeta{\textbf{技术栈：}STM32 · Bowden Cable · BLDC Drive · 3D Printing · LiPo}
 \CVEntryEnd
-\CVEntry{八舵机爬墙机器人、GPS 无人机与闭环测控样机}{2023.06—2023.08}{上海梦浮教育科技}
-\CVText{同一研发周期内完成的四套特种移动与闭环测控样机：八舵机交替步态连杆爬墙机器人、搭载 M8N GPS 与磁罗盘立杆的四旋翼无人机、带 1602 LCD 遥测与超声测距的 IMU 重力倾角遥控差速车，以及保温腔体太阳能集热器智能温控系统。}
-\CVText{\textbf{负责：}四套样机的可行性原型搭建、嵌入式控制回路以及总线与无线链路调试}
-\CVMeta{\textbf{技术栈：}Arduino · ESP32 · M8N GPS · IMU · Bus Servos · PID}
+\CVEntry{八舵机连杆负压爬墙机器人}{2023.08}{上海梦浮教育科技公司}
+\CVText{基于八路高扭矩舵机、轻量化连杆机架与腹部负压吸附腔体搭建的垂直面爬墙机器人原型。通过多通道相位插值编排交替抬腿步态，在光滑墙面行进中保持负压吸附与重心稳定。}
+\CVText{\textbf{负责：}连杆底盘装配、负压吸附密封验证、电源分配及 Arduino 多通道步态固件调试}
+\CVMeta{\textbf{技术栈：}Arduino · 8 \ensuremath{\times} Bus Servos · PWM Gait · Vacuum Adhesion · 12 V LiPo}
 \CVEntryEnd
-\CVEntry{洁净室微电子工艺与自研校园地图 NFC 电路板}{2023.02—2023.12}{微电子实验与硬件设计，曼彻斯特大学}
-\CVText{曼彻斯特大学黄光洁净室半导体光刻与器件测试实践，以及独立设计打样的 13.56 MHz 无源 NFC 校园地图电路板：正面以铜箔与丝印绘制曼大校园路网，背面集成平面螺旋感应线圈、NFC 标签芯片焊盘与直尺刻度。}
-\CVText{\textbf{负责：}洁净室工艺实验、原理图与双层 PCB 布局、13.56 MHz 天线线圈计算及丝印绘制}
-\CVMeta{\textbf{技术栈：}Cleanroom IC · 13.56 MHz NFC · PCB Layout · LC Resonance · Purple Soldermask}
+\CVEntry{M8N GPS 导航四旋翼无人机}{2023.08}{上海梦浮教育科技公司}
+\CVText{自制 X 型四旋翼无人机样机：集成无刷电调与配电布线、抬高式 u-blox M8N GPS/磁罗盘模块、FS-iA6B 六通道遥控失控保护链路，并完成姿态内环与位置定高外环的串级 PID 整定与悬停实测。}
+\CVText{\textbf{负责：}机架与配电布线、电调校准、M8N GPS/罗盘安装调试、FS-iA6B 失控保护配置及 PID 悬停整定}
+\CVMeta{\textbf{技术栈：}u-blox M8N GPS · FS-iA6B RC · BLDC ESC · Cascaded PID · LiPo}
+\CVEntryEnd
+\CVEntry{IMU 重力倾角无线遥控小车}{2023.06}{上海梦浮教育科技公司}
+\CVText{采用手持三轴 IMU 倾角手势无线控制的双轮差速小车：发射端解算俯仰与横滚倾角经无线串口下发，车载 Arduino UNO 在 1602 LCD 上实时回显遥测状态，并结合前置 HC-SR04 超声波模块实现近距自动刹停防撞。}
+\CVText{\textbf{负责：}手持 IMU 发射端、无线帧校验、Arduino UNO 差速混控、1602 LCD 遥测及 HC-SR04 超声防撞逻辑}
+\CVMeta{\textbf{技术栈：}Arduino UNO · IMU · Wireless UART · 1602 LCD · HC-SR04}
+\CVEntryEnd
+\CVEntry{太阳能集热器智能温控装置}{2023.07}{上海梦浮教育科技公司}
+\CVText{面向太阳能集热阵列与储水箱的闭环温控装置：通过多点防水温度探头采集集热端与水箱温差，结合迟滞控制律驱动循环水泵与电磁阀联动，并集成防干烧过温泄放与低温防冻循环保护。}
+\CVText{\textbf{负责：}多点温度采集电路、温差迟滞控制固件、水泵与电磁阀继电器驱动及箱体联调测试}
+\CVMeta{\textbf{技术栈：}MCU · Waterproof Temp Probes · Hysteresis Control · Pump \& Solenoid · Safety Interlock}
+\CVEntryEnd
+\CVEntry{黄光无尘室硅晶圆 PMOS 芯片全流程制造}{2023.02—2023.03}{曼彻斯特大学 EEEN20232 微电子器件课程实验}
+\CVText{在曼彻斯特大学黄光无尘实验室全程参与硅晶圆上 PMOS 场效应晶体管与 MOS 电容器的微纳制造与电学表征：覆盖高温热氧化、黄光紫外光刻、湿法刻蚀、硼扩散掺杂、真空蒸镀铝金属化，以及探针台 I–V 与 Agilent E4980A 高频 C–V 实测。}
+\CVText{\textbf{负责：}无尘室硅晶圆工艺实操、掩模对准曝光、探针台 I–V 扫描及 Agilent E4980A C–V 参数提取}
+\CVMeta{\textbf{技术栈：}Yellow-Light Cleanroom · Thermal SiO2 · UV Photolithography · Boron Diffusion · Agilent E4980A LCR}
+\CVEntryEnd
+\CVEntry{自研曼大校园路网 13.56 MHz 无源 NFC 电路板}{2023.03}{独立硬件设计与打样（曼彻斯特）}
+\CVText{独立设计与打样的双层 13.56 MHz 无源 NFC 校园地图电路板：正面以铜箔与丝印分层绘制曼彻斯特大学校园路网与建筑轮廓，背面集成阻抗匹配的平面螺旋感应线圈、NFC 标签芯片焊盘与 5 cm 刻度标尺，免电池即可被手机近场读写。}
+\CVText{\textbf{负责：}13.56 MHz 平面线圈计算、原理图与双层 PCB 布局、校园路网矢量丝印绘制及手机 NDEF 读写实测}
+\CVMeta{\textbf{技术栈：}13.56 MHz NFC · Planar Spiral Coil · LC Matching · 2-Layer PCB · NDEF}
 \CVEntryEnd
 \CVEntry{CSF Pilot 与科研工具}{2026.07—至今}{桌面软件：集群作业、文献、论文图}
 \CVText{CSF Pilot 是曼彻斯特大学 CSF3 高性能计算集群的桌面客户端（PySide6）。它维持一条经多因素认证的 SSH 会话，在其上复用文件传输、Slurm 作业管理、编辑器、终端和用量分析，并通过 MCP 服务把这条会话开放给 AI 智能体。}

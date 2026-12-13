@@ -154,20 +154,40 @@
 \CVText{\textbf{My part: }circuit design and the sensor board (three revisions in Altium), software, and the system summary in the final report}
 \CVMeta{\textbf{Stack: }STM32 · Mbed C++ · Altium PCB · PID · BLE}
 \CVEntryEnd
-\CVEntry{Cable-driven upper-limb assistive exoskeleton}{Aug. 2023}{Shanghai Mengfu Education Technology}
+\CVEntry{Cable-Driven Upper-Limb Assistive Exoskeleton}{Aug. 2023}{Shanghai Mengfu Education Technology}
 \CVText{A wearable electromechanical prototype for carrying and upper-limb lifting assistance: a back-mounted motor drum and pulley group transmits assistive torque through Bowden cables to twin arm cuffs, controlled by a waist-mounted embedded switch box with travel-limit protection.}
 \CVText{\textbf{My part: }mechanical–electrical integration, cable routing, motor drive and limit-protection firmware}
 \CVMeta{\textbf{Stack: }STM32 · Bowden Cable · BLDC Drive · 3D Printing · LiPo}
 \CVEntryEnd
-\CVEntry{Climbing robot, GPS quadrotor \& closed-loop rigs}{Jun. – Aug. 2023}{Shanghai Mengfu Education Technology}
-\CVText{Four specialised mobility and closed-loop control prototypes built during the same R\&D term: an eight-servo alternating-gait wall-climbing robot, a quadrotor UAV with an M8N GPS/compass mast, an IMU tilt-controlled differential car with 1602 LCD telemetry and ultrasonic sensing, and an insulated solar thermal collector temperature controller.}
-\CVText{\textbf{My part: }feasibility prototyping, embedded control loops, bus and wireless links across all four hardware rigs}
-\CVMeta{\textbf{Stack: }Arduino · ESP32 · M8N GPS · IMU · Bus Servos · PID}
+\CVEntry{Eight-Servo Linkage Wall-Climbing Robot}{Aug. 2023}{Shanghai Mengfu Education Technology}
+\CVText{A multi-legged vertical wall-climbing prototype built around eight high-torque bus servos, a lightweight timber-and-bracket frame and a negative-pressure suction cavity. Coordinated alternating-leg phase interpolation keeps adhesion stable while stepping across smooth vertical surfaces.}
+\CVText{\textbf{My part: }mechanical linkage assembly, suction sealing checks, power distribution and multi-channel Arduino gait firmware}
+\CVMeta{\textbf{Stack: }Arduino · 8 \ensuremath{\times} Bus Servos · PWM Gait · Vacuum Adhesion · 12 V LiPo}
 \CVEntryEnd
-\CVEntry{Cleanroom IC fabrication \& campus-map NFC PCB}{Feb. – Dec. 2023}{Microelectronics \& PCB Craft, The University of Manchester}
-\CVText{Yellow-light cleanroom photolithography and device characterisation at The University of Manchester, alongside an independently designed and fabricated 13.56 MHz passive NFC campus-map PCB combining copper-and-silkscreen road artwork on the front with a planar spiral antenna, NFC tag IC pads and millimetre ruler on the back.}
-\CVText{\textbf{My part: }cleanroom lab runs, schematic and two-layer PCB layout, 13.56 MHz coil sizing and silkscreen artwork}
-\CVMeta{\textbf{Stack: }Cleanroom IC · 13.56 MHz NFC · PCB Layout · LC Resonance · Purple Soldermask}
+\CVEntry{M8N-GPS Autonomous Quadrotor UAV}{Aug. 2023}{Shanghai Mengfu Education Technology}
+\CVText{A custom X-frame quadrotor UAV integrating brushless ESC power distribution, a raised u-blox M8N GPS and magnetometer module, a six-channel FS-iA6B radio link with failsafe and cascaded attitude/position PID hover tuning.}
+\CVText{\textbf{My part: }airframe wiring, ESC calibration, M8N GPS/compass mounting, FS-iA6B failsafe setup and PID hover tuning}
+\CVMeta{\textbf{Stack: }u-blox M8N GPS · FS-iA6B RC · BLDC ESC · Cascaded PID · LiPo}
+\CVEntryEnd
+\CVEntry{IMU Tilt-Controlled Wireless Vehicle}{Jun. 2023}{Shanghai Mengfu Education Technology}
+\CVText{A two-wheel differential robot car driven by handheld IMU pitch-and-roll gestures over a wireless UART link. An Arduino UNO chassis controller renders live link and range telemetry on a 1602 LCD and invokes HC-SR04 ultrasonic auto-braking near obstacles.}
+\CVText{\textbf{My part: }handheld IMU transmitter, wireless framing, Arduino UNO motor mixing, 1602 LCD telemetry and HC-SR04 braking logic}
+\CVMeta{\textbf{Stack: }Arduino UNO · IMU · Wireless UART · 1602 LCD · HC-SR04}
+\CVEntryEnd
+\CVEntry{Closed-Loop Solar Thermal Collector Controller}{Jul. 2023}{Shanghai Mengfu Education Technology}
+\CVText{An automated temperature-control unit for a solar thermal collector and storage tank: multi-point waterproof sensors drive hysteresis-based circulation pump and solenoid valve actuation with dry-burn relief and anti-freeze safety interlocks.}
+\CVText{\textbf{My part: }multi-point temperature acquisition, differential hysteresis control firmware, pump/valve relay driving and bench validation}
+\CVMeta{\textbf{Stack: }MCU · Waterproof Temp Probes · Hysteresis Control · Pump \& Solenoid · Safety Interlock}
+\CVEntryEnd
+\CVEntry{Cleanroom Silicon-Wafer PMOS Chip Fabrication}{Feb. – Mar. 2023}{EEEN20232 Microelectronic Components, The University of Manchester}
+\CVText{Hands-on fabrication and wafer-level electrical characterisation of PMOS field-effect transistors and MOS capacitors on silicon wafers inside The University of Manchester yellow-light cleanroom, covering thermal oxidation, UV photolithography, wet etching, boron diffusion, aluminium metallisation and probe-station I–V / Agilent E4980A C–V testing.}
+\CVText{\textbf{My part: }hands-on cleanroom wafer processing runs, mask alignment, probe-station I–V sweeps and Agilent E4980A C–V parameter extraction}
+\CVMeta{\textbf{Stack: }Yellow-Light Cleanroom · Thermal SiO2 · UV Photolithography · Boron Diffusion · Agilent E4980A LCR}
+\CVEntryEnd
+\CVEntry{Custom Campus-Map 13.56 MHz Passive NFC PCB}{Mar. 2023}{Independent Hardware Design, Manchester}
+\CVText{An independently designed and fabricated two-layer 13.56 MHz passive NFC circuit card: the front renders a vectorised University of Manchester campus road map and building footprints in copper and silkscreen, while the rear integrates a tuned planar spiral antenna coil, NFC tag IC pads and a 5 cm millimetre scale.}
+\CVText{\textbf{My part: }13.56 MHz planar coil sizing, schematic and two-layer PCB layout, vector campus-map silkscreen and smartphone NDEF testing}
+\CVMeta{\textbf{Stack: }13.56 MHz NFC · Planar Spiral Coil · LC Matching · 2-Layer PCB · NDEF}
 \CVEntryEnd
 \CVEntry{CSF Pilot and research tools}{Jul. 2026 – present}{Desktop software for HPC, literature and figures}
 \CVText{CSF Pilot is a desktop client (PySide6) for the University of Manchester CSF3 HPC cluster. It keeps one MFA-authenticated SSH session, multiplexes file transfer, Slurm job control, an editor, a terminal and usage analytics over it, and exposes the session to AI agents through an MCP server.}

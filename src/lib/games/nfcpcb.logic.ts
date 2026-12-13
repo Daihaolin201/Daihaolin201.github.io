@@ -1,4 +1,4 @@
-/* ---------------- Cleanroom IC & 13.56 MHz NFC PCB: LC Resonance Tuning ---------------- */
+/* ---------------- Custom Campus-Map 13.56 MHz Passive NFC PCB: LC Resonance Tuning ---------------- */
 
 export const TARGET_MHZ = 13.56;
 export const TOLERANCE_MHZ = 0.18;
@@ -17,7 +17,7 @@ export const CARDS: CardSpec[] = [
   { id: 4, areaFactor: 0.72, icCapPf: 28, qFactor: 24 },
 ];
 
-/** Planar rectangular spiral inductance in microhenries (µH) as a monotonic function of turns^1.8. */
+/** Planar rectangular spiral inductance in microhenries (µH) as a monotonic function of turns^1.82. */
 export function coilInductanceUh(turns: number, areaFactor: number): number {
   return Number((0.145 * areaFactor * Math.pow(Math.max(2, turns), 1.82)).toFixed(3));
 }
@@ -39,7 +39,7 @@ export function isLocked(f0Mhz: number): boolean {
   return Math.abs(f0Mhz - TARGET_MHZ) <= TOLERANCE_MHZ;
 }
 
-export interface NfcState {
+export interface NfcPcbState {
   idx: number;
   turns: number;
   trimPf: number;
@@ -48,15 +48,15 @@ export interface NfcState {
   over: boolean;
 }
 
-export function createNfcState(): NfcState {
+export function createNfcState(): NfcPcbState {
   return { idx: 0, turns: 4, trimPf: 10, lockedCount: 0, attempts: 0, over: false };
 }
 
-export function currentCard(s: NfcState): CardSpec {
+export function currentCard(s: NfcPcbState): CardSpec {
   return CARDS[Math.min(s.idx, CARDS.length - 1)];
 }
 
-export function cardMetrics(s: NfcState) {
+export function cardMetrics(s: NfcPcbState) {
   const card = currentCard(s);
   const lUh = coilInductanceUh(s.turns, card.areaFactor);
   const totalPf = card.icCapPf + s.trimPf;
@@ -65,7 +65,7 @@ export function cardMetrics(s: NfcState) {
   return { lUh, totalPf, freqMhz, coupling, locked: isLocked(freqMhz) };
 }
 
-export function verifyCard(s: NfcState): { locked: boolean; freqMhz: number } {
+export function verifyCard(s: NfcPcbState): { locked: boolean; freqMhz: number } {
   const m = cardMetrics(s);
   if (s.over) return { locked: m.locked, freqMhz: m.freqMhz };
   s.attempts++;
