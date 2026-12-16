@@ -51,8 +51,8 @@
     "lang": "zh-CN",
     "href": "/zh/"
   },
-  "subtitle": "PhD researcher · Control, Robotics & AI · The University of Manchester",
-  "updated": "Updated 11 December 2026",
+  "subtitle": "PhD researcher · Edge AI, Model Quantization & Robotics · The University of Manchester",
+  "updated": "Updated 16 December 2026",
   "quickLinks": [
     {
       "label": "GitHub",
@@ -71,9 +71,9 @@
       "href": "https://scholar.google.com/citations?user=mBr54wEAAAAJ"
     }
   ],
-  "headline": "Bayesian control for cooperative robots.",
-  "intro": "PhD researcher in Electrical and Electronic Engineering at The University of Manchester, developing Bayesian dual control for multi-robot source seeking, with hands-on work in embedded and autonomous robots and research software. Teaches laboratory and tutorial classes in control, robotics and digital electronics.",
-  "lead": "Develops Bayesian dual control for multi-robot source seeking, with hands-on work in embedded and autonomous robots and research software. Teaches laboratory and tutorial classes in control, robotics and digital electronics.",
+  "headline": "Low-bit model quantization and efficient edge AI inference.",
+  "intro": "PhD researcher in Electrical and Electronic Engineering at The University of Manchester, focusing on low-bit model quantization, bare-metal embedded inference and cooperative multi-agent AI systems. Won First Prize (1st of 205 teams) at Huawei Finland Tech Arena 2026 with a 4-bit quantized streaming pipeline on an STM32F407, co-authored an LLM inference serving survey in Neurocomputing, and published communication-efficient multi-robot Bayesian source seeking at IAI 2026 (Best Paper Award finalist) and CCC 2026. Teaches laboratory and tutorial classes in embedded systems, robotics and digital electronics.",
+  "lead": "Focuses on low-bit model quantization, bare-metal embedded inference and efficient multi-agent AI systems (Huawei Finland Tech Arena 2026 First Prize, 1st of 205 teams; Neurocomputing, IAI 2026 Best Paper finalist, CCC 2026). Teaches laboratory and tutorial classes in embedded systems, robotics and digital electronics.",
   "stats": [
     {
       "value": 2,
@@ -154,13 +154,23 @@
       "heading": "Research",
       "entries": [
         {
+          "id": "edge-ai-quantization",
+          "title": "Edge AI, Low-Bit Model Quantization & Efficient Inference Systems",
+          "date": "2025 – Present",
+          "organisation": "The University of Manchester · PhD Researcher",
+          "bullets": [
+            "Designs low-bit quantized neural pipelines and bare-metal deployment workflows for resource-constrained microcontrollers: deployed a 4-bit quantized streaming physiological classifier on an STM32F407 within 30 s look-ahead and 1 MiB flash limits (1.33% CPU load), winning First Prize (1st of 205 teams) at Huawei Finland Tech Arena 2026.",
+            "Investigates efficient AI inference serving and heterogeneous scheduling across edge and distributed compute, co-authoring a survey on load balancing for LLM inference serving (Neurocomputing, 2026) and multi-objective pipeline scheduling in heterogeneous DePIN (IFAC WC 2026)."
+          ]
+        },
+        {
           "id": "phd-dcee",
-          "title": "Bayesian Dual Control for Cooperative Multi-Robot Source Seeking",
+          "title": "Cooperative Multi-Robot Bayesian Source Seeking & Communication-Efficient Fusion",
           "date": "Sept. 2024 – Present",
           "organisation": "The University of Manchester · PhD Researcher",
           "bullets": [
-            "Bayesian dual control for robot teams localising an unknown source in a noisy field: each robot’s motion balances reducing uncertainty in the source estimate against converging on it.",
-            "Contributions include dual control with consensus mean fusion and a safety projection (CCC 2026), and trace-weighted, event-triggered fusion for communication-efficient source seeking (IAI 2026, Best Paper Award finalist)."
+            "Develops distributed Bayesian inference and dual-control decision policies for robot teams localising an unknown source in noisy fields, balancing information gain against target convergence.",
+            "Contributions include consensus mean fusion with safety-constrained action projection (CCC 2026), and trace-weighted event-triggered fusion for communication-efficient source seeking (IAI 2026, Best Paper Award finalist)."
           ]
         }
       ]
@@ -353,16 +363,16 @@
       "entries": [
         {
           "id": "skill-0",
-          "title": "Research Methods",
+          "title": "Edge AI & Research Methods",
           "bullets": [
-            "Bayesian estimation and dual control; experimental design; Monte Carlo and ablation studies; statistical analysis and optimisation; literature synthesis, academic writing and peer review."
+            "Low-bit model quantization (QAT/PTQ, 4-bit streaming inference); bare-metal MCU deployment; LLM inference load balancing and scheduling; distributed Bayesian estimation; experimental design, Monte Carlo and ablation studies; academic writing and peer review."
           ]
         },
         {
           "id": "skill-1",
           "title": "Programming",
           "bullets": [
-            "C/C++; Python (NumPy, SciPy, pandas, Matplotlib); MATLAB; R; JavaScript/TypeScript; SQL; PIC18 assembly; PLC (Ladder Logic, SCL); Bash; HTML/CSS; Linux."
+            "C/C++; Python (PyTorch, ONNX, LightGBM, NumPy, SciPy, pandas, Matplotlib); MATLAB; R; JavaScript/TypeScript; SQL; PIC18 assembly; PLC (Ladder Logic, SCL); Bash; HTML/CSS; Linux."
           ]
         },
         {

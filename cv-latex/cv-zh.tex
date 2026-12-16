@@ -50,7 +50,7 @@
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 \fancyfoot[L]{\color{cvmuted}\fontsize{8.3}{10}\selectfont\href{https://donglinli.com/zh/cv/}{donglinli.com/zh/cv}}
-\fancyfoot[C]{\color{cvmuted}\fontsize{8.3}{10}\selectfont 简历 \textbar{} 更新于 2026 年 12 月 11 日}
+\fancyfoot[C]{\color{cvmuted}\fontsize{8.3}{10}\selectfont 简历 \textbar{} 更新于 2026 年 12 月 16 日}
 \fancyfoot[R]{\color{cvmuted}\fontsize{8.3}{10}\selectfont\thepage\,/\,\pageref*{LastPage}}
 \newcommand{\CVHeader}[3]{%
   {\fontsize{20}{24}\selectfont\bfseries #1\par}%
@@ -78,8 +78,8 @@
 \CVHeader{李栋林（Dennis）}{曼彻斯特大学电气与电子工程博士研究生}{\href{mailto:hello@donglinli.com}{hello@donglinli.com} \textbar{} \href{https://donglinli.com/zh/}{donglinli.com/zh} \textbar{} \href{https://github.com/Daihaolin201}{GitHub} \textbar{} \href{https://www.linkedin.com/in/donglin-li-55424326b}{LinkedIn} \textbar{} \href{https://orcid.org/0009-0007-2130-4862}{ORCID} \textbar{} \href{https://scholar.google.com/citations?user=mBr54wEAAAAJ}{谷歌学术}}
 
 \CVSection{profile}{个人简介}
-\CVText{\textbf{让多机器人在不确定环境中协同决策。}}
-\CVText{曼彻斯特大学电气与电子工程博士研究生，研究多机器人协同寻源的贝叶斯对偶控制，同时开发嵌入式与自主机器人系统和科研软件；在校讲授控制、机器人与数字电子方向的实验课和习题课。}
+\CVText{\textbf{低比特模型量化与端侧高效 AI 推理。}}
+\CVText{曼彻斯特大学电气与电子工程博士研究生，研究低比特模型量化、端侧微控制器部署与多智能体高效 AI 推理系统。在 Huawei Finland Tech Arena 2026 中将 4 位量化流式生理信号模型部署于 STM32F407，获 205 支队伍第 1 名；合著大模型推理负载均衡综述发表于 Neurocomputing，并在多机器人通信高效贝叶斯寻源方向发表 IAI 2026（最佳论文奖入围）与 CCC 2026 一作论文；在校承担嵌入式、机器人与数字电子课程的实验与习题课教学。}
 
 \CVSection{education}{教育}
 \CVEntry{\href{https://www.manchester.ac.uk/study/postgraduate-research/programmes/list/04620/phd-electrical-and-electronic-engineering/}{电气与电子工程博士（在读）}}{2024.09—至今}{曼彻斯特大学}
@@ -88,10 +88,16 @@
 \CVEntryEnd
 
 \CVSection{research}{研究}
-\CVEntry{多机器人协同寻源的贝叶斯对偶控制}{2024.09—至今}{曼彻斯特大学 · 博士研究生}
+\CVEntry{端侧 AI、低比特模型量化与高效推理系统}{2025—至今}{曼彻斯特大学 · 博士研究生}
 \begin{itemize}
-  \item 面向未知含噪场中的多机器人协同寻源，研究贝叶斯对偶控制：每台机器人的运动同时兼顾降低源位置估计的不确定性与向估计位置收敛。
-  \item 提出基于一致性均值融合与安全投影的对偶控制方法（CCC 2026），以及面向通信效率的迹加权事件触发均值融合（IAI 2026，最佳论文奖入围）。
+  \item 面向资源受限微控制器设计低比特量化神经推理管线与裸机部署流程：在 \ensuremath{\le}30 s 前瞻与 \ensuremath{\le}1 MiB 闪存约束下将 4 位量化流式生理状态分类模型部署至 STM32F407（片上 CPU 负载 1.33\%），获 Huawei Finland Tech Arena 2026 一等奖（205 支队伍第 1 名）。
+  \item 研究端侧与分布式算力场景下的高效 AI 推理服务与异构调度，合著大模型推理服务负载均衡综述发表于 Neurocomputing（2026），并合著异构 DePIN 大模型多目标流水线调度论文录用于 IFAC WC 2026。
+\end{itemize}
+\CVEntryEnd
+\CVEntry{多机器人通信高效贝叶斯协同推理与寻源}{2024.09—至今}{曼彻斯特大学 · 博士研究生}
+\begin{itemize}
+  \item 面向未知含噪场中的多机器人协同寻源，研究分布式贝叶斯推理与对偶决策方法：在降低源位置估计不确定性与向目标收敛之间实现平衡。
+  \item 提出一致性均值融合与安全动作投影方法（CCC 2026），以及面向通信效率的迹加权事件触发均值融合（IAI 2026，最佳论文奖入围）。
 \end{itemize}
 \CVEntryEnd
 
@@ -237,8 +243,8 @@
 
 \CVSection{skills}{技能}
 \begin{itemize}[leftmargin=4.5mm,label=\textbullet,itemsep=2.5pt,topsep=2pt,parsep=0pt]
-  \item \textbf{研究方法：} 贝叶斯估计与对偶控制；实验设计；蒙特卡洛仿真与消融实验；统计分析与优化；文献综述、学术写作和同行评审。
-  \item \textbf{编程：} C/C++；Python（NumPy、SciPy、pandas、Matplotlib）；MATLAB；R；JavaScript/TypeScript；SQL；PIC18 汇编；PLC 梯形图/SCL；Bash；HTML/CSS；Linux。
+  \item \textbf{端侧 AI 与研究方法：} 低比特模型量化（QAT/PTQ、4 位流式推理）；微控制器裸机部署；大模型推理负载均衡与调度；分布式贝叶斯估计；实验设计、蒙特卡洛仿真与消融实验；学术写作和同行评审。
+  \item \textbf{编程：} C/C++；Python（PyTorch、ONNX、LightGBM、NumPy、SciPy、pandas、Matplotlib）；MATLAB；R；JavaScript/TypeScript；SQL；PIC18 汇编；PLC 梯形图/SCL；Bash；HTML/CSS；Linux。
   \item \textbf{控制与机器人：} PID、分布式与一致性控制、编队与主动源搜索；A* 和 Pure Pursuit；多机器人协同；ROS、OpenCV/ArUco 视觉定位。
   \item \textbf{建模与仿真：} MATLAB/Simulink；LabVIEW/NI myDAQ；PLECS；Multisim；Tanner T-Spice/SPICE；ANSYS。
   \item \textbf{硬件与嵌入式：} STM32/Mbed、PIC18F8722、ESP32/ESP8266、Arduino、Xilinx FPGA/VHDL；PCB 原型；裸机与 RTOS 固件。

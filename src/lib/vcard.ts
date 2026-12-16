@@ -21,7 +21,7 @@ export function buildVcard(site: URL, profiles: Profile[]): string {
     `EMAIL;TYPE=INTERNET,WORK:${publicEmail}`,
     `URL:${new URL('/', site).href}`,
     ...links.flatMap((l, i) => [`item${i + 1}.URL:${l.href}`, `item${i + 1}.X-ABLabel:${escape(l.label)}`]),
-    'NOTE:李栋林 · Bayesian control and cooperative robotics',
+    'NOTE:李栋林 · Edge AI, model quantization and efficient inference systems',
     'END:VCARD',
   ];
   return lines.join('\r\n') + '\r\n';

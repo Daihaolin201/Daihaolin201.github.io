@@ -26,7 +26,7 @@ const linkOf = (id: string) => entryLinks[id]?.href;
 const extAttrs = (href?: string) => (isExternalHref(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 const scholar = page.quickLinks.find(l => /scholar|谷歌学术/i.test(l.label));
 const shareImageAlt = page.lang === 'en'
-  ? 'DL monogram beside Donglin Li’s name and research area, Control, Robotics & AI.'
+  ? 'DL monogram beside Donglin Li’s name and research area, Edge AI, Model Quantization & Robotics.'
   : 'DL 字标、李栋林的英文姓名及研究方向：控制、机器人与人工智能。';
 const cvUrl = zh ? '/zh/cv/' : '/cv/';
 const photoOf = entryPhotos(lang);

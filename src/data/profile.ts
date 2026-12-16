@@ -28,8 +28,8 @@ export function personSchema(site: URL | undefined, lang: Language, profiles: Pr
     affiliation: manchester,
     alumniOf: manchester,
     knowsAbout: lang === 'zh'
-      ? ['贝叶斯对偶控制', '多机器人协同寻源', '控制系统', '自主机器人', '嵌入式系统']
-      : ['Bayesian dual control', 'Multi-robot source seeking', 'Control systems', 'Autonomous robotics', 'Embedded systems'],
+      ? ['端侧 AI', '模型量化', '高效推理系统', '多机器人协同', '嵌入式系统']
+      : ['Edge AI', 'Model quantization', 'Efficient inference systems', 'Multi-robot coordination', 'Embedded systems'],
     sameAs: profiles.map(p => p.href),
   };
 }

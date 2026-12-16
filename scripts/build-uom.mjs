@@ -441,8 +441,8 @@ export function renderUomPage(lang) {
   ].join('');
 
   const tags = zh
-    ? ['贝叶斯估计', '对偶控制', '多机器人协同', '主动寻源']
-    : ['Bayesian estimation', 'Dual control', 'Multi-robot systems', 'Active source seeking'];
+    ? ['端侧 AI', '模型量化', '高效推理系统', '多机器人协同']
+    : ['Edge AI', 'Model quantization', 'Efficient inference', 'Multi-robot systems'];
 
   const newsHtml = sec('updates').entries.map(entry => {
     const bullets = entry.bullets?.map(b => `<p>${escWithLinks(b)}</p>`).join('') ?? '';

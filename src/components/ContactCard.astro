@@ -9,7 +9,7 @@ const zh = lang === 'zh';
 const scholar = en.quickLinks.find(({ label }) => label === 'Google Scholar')!;
 const home = zh ? '/zh/' : '/';
 const title = zh ? '李栋林的电子名片' : 'Contact card';
-const description = zh ? '曼彻斯特大学博士研究生，研究贝叶斯控制与多机器人协同寻源。' : 'PhD researcher at The University of Manchester: Bayesian control and multi-robot source seeking.';
+const description = zh ? '曼彻斯特大学博士研究生，研究端侧 AI、模型量化与高效推理系统。' : 'PhD researcher at The University of Manchester: edge AI, model quantization and efficient inference systems.';
 const cardUrl = new URL(zh ? '/zh/hi/' : '/hi/', Astro.site).href;
 ---
 <ToolPage tool="hi" lang={lang} title={title} description={description}>
@@ -22,7 +22,7 @@ const cardUrl = new URL(zh ? '/zh/hi/' : '/hi/', Astro.site).href;
         <p>{zh ? '电气与电子工程博士研究生' : 'PhD Researcher in Electrical and Electronic Engineering'}</p>
         <p>{zh ? '曼彻斯特大学' : 'The University of Manchester'}</p>
       </div>
-      <p class="research">{zh ? '研究方向：贝叶斯控制与多机器人协同寻源。' : 'Research: Bayesian control and cooperative multi-robot source seeking.'}</p>
+      <p class="research">{zh ? '研究方向：端侧 AI、模型量化与高效推理系统。' : 'Research: edge AI, model quantization and efficient inference systems.'}</p>
       <div class="actions">
         <a class="save-contact" download="Donglin-Li.vcf" href="/donglin-li.vcf">{zh ? '存入通讯录' : 'Save contact'}<span aria-hidden="true"> ↓</span></a>
         <button class="share-card" hidden type="button" data-url={cardUrl} data-lang={lang}>{zh ? '分享名片' : 'Share card'}<span aria-hidden="true"> ↗</span></button>
