@@ -10,7 +10,7 @@ import {
   parseFilterParams,
   serializeFilterParams,
 } from '../src/lib/projectFilter.ts';
-import { buildAlternateHref, pickActiveSectionId } from '../src/lib/navigationState.ts';
+import { buildAlternateHref, pickActiveSectionId, shouldPreserveHashAnchor } from '../src/lib/navigationState.ts';
 import { detectNotFoundLang, sanitizeDisplayPath } from '../src/lib/notFound.ts';
 import { CATEGORIES, PROJECTS, TAGS } from '../src/data/projects.ts';
 import { projectContent } from '../src/data/projectContent.ts';
@@ -101,7 +101,7 @@ test('projectFilter: URL query parsing and serialization sanitize invalid inputs
   );
 });
 
-test('navigationState: scroll-spy handles tall sections and bottom-of-page, and alternate href preserves query + hash', () => {
+test('navigationState: scroll-spy handles tall sections, out-of-order inputs, all 10 sections and bottom-of-page, and preserves active project hash', () => {
   const sections = [
     { id: 'updates', top: -1800, bottom: -1400 },
     { id: 'research', top: -1350, bottom: -900 },
@@ -113,7 +113,68 @@ test('navigationState: scroll-spy handles tall sections and bottom-of-page, and 
   assert.equal(pickActiveSectionId(sections, 180, 3199, 3200, 900), 'contact');
   assert.equal(pickActiveSectionId([{ id: 'updates', top: 420, bottom: 800 }], 180, 0, 2000, 900), null);
 
+  // Out-of-order inputs (e.g. #awards listed before #service while #service sits higher in DOM)
+  const unsorted = [
+    { id: 'education', top: -700, bottom: -300 },
+    { id: 'awards', top: 520, bottom: 980 },
+    { id: 'service', top: -120, bottom: 480 },
+    { id: 'skills', top: 1020, bottom: 1400 },
+  ];
+  assert.equal(pickActiveSectionId(unsorted, 180, 2200, 4000, 900), 'service');
+  // Scrolled further down so #awards crosses lineY
+  const unsortedAtAwards = [
+    { id: 'education', top: -1300, bottom: -900 },
+    { id: 'awards', top: -80, bottom: 380 },
+    { id: 'service', top: -720, bottom: -120 },
+    { id: 'skills', top: 420, bottom: 800 },
+  ];
+  assert.equal(pickActiveSectionId(unsortedAtAwards, 180, 2800, 4000, 900), 'awards');
+  // Original input array must not be mutated
+  assert.equal(unsorted[1].id, 'awards');
+
+  // All 10 sections traversed sequentially in DOM order
+  const tenIds = ['updates', 'research', 'publications', 'projects', 'employment', 'education', 'service', 'awards', 'skills', 'contact'];
+  const en = JSON.parse(readFileSync(join(ROOT, 'src/data/en.json'), 'utf8'));
+  const zh = JSON.parse(readFileSync(join(ROOT, 'src/data/zh.json'), 'utf8'));
+  assert.deepEqual(en.menu.map(m => m.href.slice(1)), tenIds, 'EN menu order matches HomePage DOM order');
+  assert.deepEqual(zh.menu.map(m => m.href.slice(1)), tenIds, 'ZH menu order matches HomePage DOM order');
+  for (let i = 0; i < tenIds.length; i += 1) {
+    const boxes = tenIds.map((id, idx) => ({ id, top: (idx - i) * 600 + 80, bottom: (idx - i) * 600 + 580 }));
+    const scrollY = i === tenIds.length - 1 ? 5400 : Math.max(100, i * 600);
+    assert.equal(pickActiveSectionId(boxes, 180, scrollY, 5400, 900), tenIds[i], `active section #${tenIds[i]}`);
+  }
+
+  // Active project panel in lower half of viewport still preserves #<project-id>
+  assert.equal(
+    shouldPreserveHashAnchor({
+      isActiveProject: true,
+      rectTop: 620,
+      rectBottom: 1420,
+      navBottom: 84,
+      scrollY: 1600,
+      maxScroll: 5400,
+      viewportHeight: 900,
+    }),
+    true,
+    'active project panel intersecting lower viewport preserves hash',
+  );
+  // Active project panel scrolled completely below viewport does not preserve stale hash
+  assert.equal(
+    shouldPreserveHashAnchor({
+      isActiveProject: true,
+      rectTop: 1200,
+      rectBottom: 2000,
+      navBottom: 84,
+      scrollY: 100,
+      maxScroll: 5400,
+      viewportHeight: 900,
+    }),
+    false,
+    'offscreen project panel does not hold stale hash',
+  );
+
   assert.equal(buildAlternateHref('/zh/', '?cat=hardware&q=pcb', 'projects'), '/zh/?cat=hardware&q=pcb#projects');
+  assert.equal(buildAlternateHref('/zh/', '?cat=hardware&tag=embedded&q=STM32', 'huawei-arena-2026'), '/zh/?cat=hardware&tag=embedded&q=STM32#huawei-arena-2026');
   assert.equal(buildAlternateHref('/', '', '#publications'), '/#publications');
   assert.equal(buildAlternateHref('/zh/', '?', null), '/zh/');
 });

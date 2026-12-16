@@ -1,4 +1,4 @@
-import { buildAlternateHref, pickActiveSectionId } from './navigationState';
+import { buildAlternateHref, pickActiveSectionId, shouldPreserveHashAnchor } from './navigationState';
 
 const header = document.querySelector<HTMLElement>('.top-nav')!;
 const main = document.querySelector<HTMLElement>('main')!;
@@ -70,12 +70,21 @@ function resolveReadingAnchor(): string | null {
   const current = hashId ? document.getElementById(hashId) : null;
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
 
-  // If URL carries an explicit known anchor and we are at or near its landing position
-  // (or just jumped before scroll settled), preserve that anchor verbatim.
+  // If URL carries an explicit known anchor and it is either an active project panel
+  // intersecting the viewport (including the lower half) or near its landing position,
+  // preserve that anchor verbatim.
   if (current && anchors.includes(current)) {
-    const rectTop = current.getBoundingClientRect().top;
-    const landing = Math.min(maxScroll, Math.max(0, window.scrollY + rectTop - top));
-    if (Math.abs(window.scrollY - landing) < 120 || (rectTop >= -40 && rectTop <= innerHeight * 0.5)) {
+    const rect = current.getBoundingClientRect();
+    const isActiveProject = current.matches('.pb-panel[data-active]');
+    if (shouldPreserveHashAnchor({
+      isActiveProject,
+      rectTop: rect.top,
+      rectBottom: rect.bottom,
+      navBottom: top,
+      scrollY: window.scrollY,
+      maxScroll,
+      viewportHeight: innerHeight,
+    })) {
       return current.id;
     }
   }

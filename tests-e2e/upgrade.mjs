@@ -53,11 +53,11 @@ for (const [name, w, h] of [['desktop', 1280, 900], ['phone', 390, 844]]) {
 
     // Citation: plain text and BibTeX reach the clipboard, with a confirmation
     const ccc = p.locator('#ccc-2026');
-    await ccc.locator('button[data-copy="text"]').click();
+    await ccc.locator('.cite-row button[data-copy="text"]').click();
     const text = await p.evaluate(() => navigator.clipboard.readText());
     assert.ok(text.includes('Dual Control for Multi-Robot Source Seeking') && text.includes('CCC 2026'), 'plain citation copied');
     assert.notEqual((await ccc.locator('[role="status"]').textContent()).trim(), '');
-    await ccc.locator('button[data-copy="bibtex"]').click();
+    await ccc.locator('.cite-row button[data-copy="bibtex"]').click();
     assert.match(await p.evaluate(() => navigator.clipboard.readText()), /^@misc\{li2026consensus,/);
     assert.equal(await p.locator('#neurocomputing-2026 a.doi').getAttribute('href'), 'https://doi.org/10.1016/j.neucom.2026.134973');
 
@@ -68,6 +68,7 @@ for (const [name, w, h] of [['desktop', 1280, 900], ['phone', 390, 844]]) {
 
     // Games: the shortcut opens the game of the shown project; a #<id>-game link opens it on arrival,
     // even when a filter would hide that project
+    await p.locator('[data-pb-item="hackabot-2026"]').click();
     await p.locator('#hackabot-2026 [data-open-game]').click();
     await p.waitForTimeout(300);
     assert.equal(await p.locator('#hackabot-2026-game').evaluate(d => d.open), true, 'shortcut opens the game');
@@ -90,7 +91,7 @@ for (const [name, w, h] of [['desktop', 1280, 900], ['phone', 390, 844]]) {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: 'light', permissions: ['clipboard-read', 'clipboard-write'] });
   const p = await ctx.newPage(); watch(p);
   await p.goto(base + '/');
-  await p.locator('#ccc-2026 button[data-copy="text"]').click();
+  await p.locator('#ccc-2026 .cite-row button[data-copy="text"]').click();
   const color = await p.locator('#ccc-2026 [role="status"]').evaluate(e => getComputedStyle(e).color);
   assert.equal(color, 'rgb(15, 118, 110)', 'status uses the light teal ink');
   await ctx.close();

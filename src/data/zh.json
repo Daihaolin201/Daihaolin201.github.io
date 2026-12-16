@@ -30,12 +30,12 @@
       "href": "#education"
     },
     {
-      "label": "荣誉",
-      "href": "#awards"
-    },
-    {
       "label": "服务",
       "href": "#service"
+    },
+    {
+      "label": "荣誉",
+      "href": "#awards"
     },
     {
       "label": "技能",
