@@ -56,7 +56,7 @@ const structured = jsonLd({ '@type': 'ProfilePage', url: cvUrl.href, inLanguage:
       <ul class="cv-contact">
         <li><a href={'mailto:' + publicEmail}>{publicEmail}</a></li>
         <li><a href={home.href}>{short(home.href)}</a></li>
-        {page.contact.profiles.map(p => <li><span class="k">{p.label}</span> <a href={p.href}>{short(p.href)}</a></li>)}
+        {page.contact.profiles.map(p => <li><span class="k">{p.label}</span> <a href={p.href} {...extAttrs(p.href)}>{short(p.href)}</a></li>)}
       </ul>
     </header>
 
@@ -85,7 +85,7 @@ const structured = jsonLd({ '@type': 'ProfilePage', url: cvUrl.href, inLanguage:
         {entries('publications').map(e => (
           <li>
             <span class="cv-authors">{e.authors?.split(', ').map((n, i) => <>{i > 0 && ', '}{self(n) ? <strong>{n}</strong> : n}</>)}</span>{zh ? '. ' : ', '}
-            {linkOf(e.id) ? <a href={linkOf(e.id)}>{zh ? e.title : '“' + e.title + ',”'}</a> : <span>{zh ? e.title : '“' + e.title + ',”'}</span>}{zh ? '. ' : ' '}
+            {linkOf(e.id) ? <a href={linkOf(e.id)} {...extAttrs(linkOf(e.id))}>{zh ? e.title : '“' + e.title + ',”'}</a> : <span>{zh ? e.title : '“' + e.title + ',”'}</span>}{zh ? '. ' : ' '}
             <em>{e.citation}</em> <span class="cv-status">{e.organisation}{e.status && ' · ' + e.status}</span>
           </li>
         ))}
@@ -147,7 +147,8 @@ const structured = jsonLd({ '@type': 'ProfilePage', url: cvUrl.href, inLanguage:
 </script>
 
 <style>
-  .cv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; margin: 0 auto 1.1rem; max-width: 52rem; font-size: .92rem; }
+  .cv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin: 0 auto 1.1rem; max-width: 52rem; font-size: .92rem; }
+  .cv-bar a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
   .cv-print { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 650; cursor: pointer; }
   .cv-print[hidden] { display: none; }
   .cv-print:hover:where(:not(:disabled):not([aria-disabled="true"])) { filter: brightness(1.08); }
@@ -196,6 +197,7 @@ const structured = jsonLd({ '@type': 'ProfilePage', url: cvUrl.href, inLanguage:
     .cv-sec { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
     .cv-skills { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
     .cv-skills dd { margin-bottom: .5rem; }
+    .cv-contact a, .cv-pubs a, .cv-line h3 a, .cv-foot a { display: inline-flex; align-items: center; min-height: 44px; }
   }
 
   /* Print and "Save as PDF": black on white, A4, no page chrome, entries kept whole. */

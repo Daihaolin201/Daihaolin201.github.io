@@ -13,48 +13,96 @@ const fieldId = 'cite-' + id;
 <div class="cite-action" data-cite-action
   data-success-text={zh ? '引用已复制' : 'Citation copied'}
   data-success-bibtex={zh ? 'BibTeX 已复制' : 'BibTeX copied'}
+  data-copied-short={zh ? '已复制' : 'Copied'}
+  data-show-bibtex={zh ? 'BibTeX' : 'BibTeX'}
+  data-hide-bibtex={zh ? '收起 BibTeX' : 'Hide BibTeX'}
   data-manual={zh ? '无法自动复制，已选中文本。' : 'Copy failed. The text is selected; copy it manually.'}>
   <div class="cite-row">
-    <button type="button" hidden data-copy="text" aria-controls={fieldId + '-text'}>
-      <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="1.6"></rect><path d="M12.5 4V3.8A1.8 1.8 0 0 0 10.7 2H5.8A1.8 1.8 0 0 0 4 3.8v7.4A1.8 1.8 0 0 0 5.8 13"></path></svg>
-      {zh ? '复制引用' : 'Copy citation'}
+    <button type="button" class="cite-btn" hidden data-copy="text" aria-controls={fieldId + '-text'}>
+      <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="1.6"></rect><path d="M12.5 4V3.8A1.8 1.8 0 0 0 10.7 2H5.8A1.8 1.8 0 0 0 4 3.8v7.4A1.8 1.8 0 0 0 5.8 13"></path></svg>
+      <span>{zh ? '复制引用' : 'Copy citation'}</span>
     </button>
-    {bibtex && <button type="button" hidden data-copy="bibtex" aria-controls={fieldId + '-bibtex'}>
-      <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 5 3 10l4 5M13 5l4 5-4 5"></path></svg>
-      {zh ? '复制 BibTeX' : 'Copy BibTeX'}
+    {bibtex && <button type="button" class="cite-btn" hidden data-copy="bibtex" aria-controls={fieldId + '-bibtex'}>
+      <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 5 3 10l4 5M13 5l4 5-4 5"></path></svg>
+      <span>{zh ? '复制 BibTeX' : 'Copy BibTeX'}</span>
     </button>}
-    {doi && <a class="doi" href={'https://doi.org/' + doi}>DOI {doi}</a>}
+    {bibtex && <button type="button" class="cite-btn cite-toggle" hidden data-toggle-cite aria-expanded="false" aria-controls={fieldId + '-drawer'}>
+      <span data-toggle-label>{zh ? '查看 BibTeX' : 'View BibTeX'}</span>
+      <span class="cite-chevron" aria-hidden="true">⌄</span>
+    </button>}
+    {doi && <a class="doi" href={'https://doi.org/' + doi} target="_blank" rel="noopener noreferrer">DOI {doi}</a>}
     <span aria-live="polite" role="status"></span>
   </div>
-  <details>
-    <summary>{zh ? '查看引用文本' : 'View citation text'}</summary>
-    <label for={fieldId + '-text'}>{zh ? '引用' : 'Citation'}</label>
-    <textarea id={fieldId + '-text'} data-format="text" readonly spellcheck="false" rows="3">{text}</textarea>
-    {bibtex && <><label for={fieldId + '-bibtex'}>BibTeX</label>
-    <textarea id={fieldId + '-bibtex'} data-format="bibtex" readonly spellcheck="false" rows="8">{bibtex}</textarea></>}
+  <details id={fieldId + '-drawer'} class="cite-drawer">
+    <summary>{zh ? '查看引用文本与 BibTeX' : 'View citation text & BibTeX'}</summary>
+    <div class="cite-panel">
+      <div class="cite-block-head">
+        <label for={fieldId + '-text'}>{zh ? '纯文本引用' : 'Plain citation'}</label>
+        <button type="button" class="cite-mini" hidden data-copy="text" data-inline-copy>{zh ? '复制' : 'Copy'}</button>
+      </div>
+      <textarea id={fieldId + '-text'} data-format="text" readonly spellcheck="false" rows="3">{text}</textarea>
+      {bibtex && <>
+        <div class="cite-block-head">
+          <label for={fieldId + '-bibtex'}>BibTeX</label>
+          <button type="button" class="cite-mini" hidden data-copy="bibtex" data-inline-copy>{zh ? '复制 BibTeX' : 'Copy BibTeX'}</button>
+        </div>
+        <textarea id={fieldId + '-bibtex'} data-format="bibtex" readonly spellcheck="false" rows="8">{bibtex}</textarea>
+      </>}
+    </div>
   </details>
 </div>
 <script>
   document.querySelectorAll<HTMLElement>('[data-cite-action]').forEach(action => {
-    const details = action.querySelector('details')!;
-    const status = action.querySelector('[role="status"]')!;
-    let timer: number | undefined;
-    details.hidden = true;
+    const details = action.querySelector<HTMLDetailsElement>('details.cite-drawer')!;
+    const summary = details.querySelector<HTMLElement>('summary');
+    const toggleBtn = action.querySelector<HTMLButtonElement>('button[data-toggle-cite]');
+    const toggleLabel = toggleBtn?.querySelector<HTMLElement>('[data-toggle-label]');
+    const status = action.querySelector<HTMLElement>('[role="status"]')!;
+    let statusTimer: number | undefined;
+
+    const defaultToggleText = toggleLabel?.textContent ?? '';
+    const hideToggleText = action.dataset.hideBibtex ?? defaultToggleText;
+
+    function setDrawer(open: boolean) {
+      details.open = open;
+      details.hidden = !open;
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', String(open));
+        if (toggleLabel) toggleLabel.textContent = open ? hideToggleText : defaultToggleText;
+      }
+    }
+
+    if (summary) summary.hidden = true;
+    setDrawer(false);
+
+    if (toggleBtn) {
+      toggleBtn.hidden = false;
+      toggleBtn.addEventListener('click', () => {
+        setDrawer(!details.open);
+      });
+    }
+
     action.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach(button => {
       button.hidden = false;
       const format = button.dataset.copy!;
       const field = action.querySelector<HTMLTextAreaElement>(`textarea[data-format="${format}"]`)!;
+      const textHost = button.querySelector<HTMLElement>('span') ?? button;
+      const originalLabel = textHost.textContent ?? '';
+      let btnTimer: number | undefined;
+
       button.addEventListener('click', async () => {
-        clearTimeout(timer);
+        clearTimeout(statusTimer);
+        clearTimeout(btnTimer);
         try {
           await navigator.clipboard.writeText(field.value);
-          details.open = false;
-          details.hidden = true;
           status.textContent = format === 'bibtex' ? action.dataset.successBibtex! : action.dataset.successText!;
-          timer = window.setTimeout(() => { status.textContent = ''; }, 4000);
+          if (button.hasAttribute('data-inline-copy')) {
+            textHost.textContent = action.dataset.copiedShort!;
+            btnTimer = window.setTimeout(() => { textHost.textContent = originalLabel; }, 2200);
+          }
+          statusTimer = window.setTimeout(() => { status.textContent = ''; }, 4000);
         } catch {
-          details.hidden = false;
-          details.open = true;
+          setDrawer(true);
           field.focus();
           field.select();
           status.textContent = action.dataset.manual!;
@@ -64,21 +112,36 @@ const fieldId = 'cite-' + id;
   });
 </script>
 <style>
-  .cite-action { margin-top: .4rem; }
-  .cite-row { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 1.1rem; }
-  button, summary { font: inherit; font-size: .84rem; cursor: pointer; }
-  button { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .2rem 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); }
-  button[hidden], details[hidden] { display: none; }
-  button:hover:where(:not(:disabled):not([aria-disabled="true"])), summary:hover { color: var(--accent); }
-  button:disabled, button[aria-disabled="true"], button:disabled:hover, button[aria-disabled="true"]:hover, button:disabled:active, button[aria-disabled="true"]:active { opacity: .5; cursor: not-allowed; pointer-events: none; filter: none; transform: none; }
-  .doi { font-size: .84rem; font-variant-numeric: tabular-nums; min-height: 36px; display: inline-flex; align-items: center; }
-  @media (max-width: 768px) {
-    button, .doi { min-height: 38px; }
+  .cite-action { margin-top: .45rem; }
+  .cite-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .85rem; }
+  .cite-btn, summary, .cite-mini { font: inherit; font-size: .84rem; cursor: pointer; }
+  .cite-btn {
+    display: inline-flex; align-items: center; gap: .4rem;
+    min-height: 36px; padding: .2rem .55rem;
+    border: 1px solid transparent; border-radius: 8px;
+    background: transparent; color: var(--muted);
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
   }
+  .cite-btn.cite-toggle { border-color: var(--edge); background: var(--chip-bg); color: var(--text); font-weight: 500; }
+  .cite-btn[aria-expanded="true"] { border-color: var(--accent); background: var(--selected); color: var(--text); }
+  .cite-btn[aria-expanded="true"] .cite-chevron { transform: rotate(180deg); }
+  .cite-chevron { display: inline-block; transition: transform .18s ease; }
+  button[hidden], details[hidden], summary[hidden] { display: none; }
+  .cite-btn:hover:where(:not(:disabled):not([aria-disabled="true"])), summary:hover { color: var(--accent); border-color: var(--edge-strong); }
+  button:disabled, button[aria-disabled="true"], button:disabled:hover, button[aria-disabled="true"]:hover, button:disabled:active, button[aria-disabled="true"]:active { opacity: .5; cursor: not-allowed; pointer-events: none; filter: none; transform: none; }
+  .doi { font-size: .84rem; font-variant-numeric: tabular-nums; min-height: 36px; display: inline-flex; align-items: center; overflow-wrap: anywhere; }
   summary { color: var(--muted); }
   [role="status"] { color: var(--ink-teal); font-size: .84rem; font-weight: 600; }
   [role="status"]:empty { display: none; }
-  details { margin-block: .35rem; }
-  label { display: block; margin-top: .6rem; font-size: .8rem; font-weight: 600; color: var(--muted); }
-  textarea { display: block; box-sizing: border-box; width: 100%; margin-top: .3rem; resize: vertical; padding: .65rem; line-height: 1.5; font-size: .82rem; color: var(--text); background: var(--panel-strong); border: 1px solid var(--edge-strong); border-radius: 8px; font-family: var(--mono); }
+  .cite-drawer { margin-block: .5rem .2rem; }
+  .cite-panel { padding: .8rem .95rem .9rem; border-radius: 12px; border: 1px solid var(--edge-strong); background: var(--chip-bg); }
+  .cite-block-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .7rem; }
+  .cite-block-head:first-child { margin-top: 0; }
+  label { display: block; font-size: .8rem; font-weight: 650; color: var(--muted); }
+  .cite-mini { min-height: 32px; padding: 0 .7rem; border-radius: 7px; border: 1px solid var(--edge-strong); background: var(--panel-strong); color: var(--text); font-size: .78rem; font-weight: 600; }
+  .cite-mini:hover { border-color: var(--accent); color: var(--accent); }
+  textarea { display: block; box-sizing: border-box; width: 100%; margin-top: .35rem; resize: vertical; padding: .65rem .75rem; line-height: 1.5; font-size: .8rem; color: var(--text); background: var(--panel-strong); border: 1px solid var(--edge-strong); border-radius: 8px; font-family: var(--mono); }
+  @media (max-width: 768px) {
+    .cite-btn, .doi, .cite-mini { min-height: 44px; min-width: 44px; }
+  }
 </style>

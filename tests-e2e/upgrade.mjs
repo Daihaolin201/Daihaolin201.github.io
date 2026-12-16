@@ -30,10 +30,10 @@ for (const [name, w, h] of [['desktop', 1280, 900], ['phone', 390, 844]]) {
     await p.goto(base + prefix + 'cv/');
     assert.equal(await p.locator('.cv-sec h2').count(), 9, lang + ' CV sections');
     assert.equal(await p.locator('.cv-pubs > li').count(), 4);
-    assert.equal(await p.locator('.cv-projects > li').count(), 8, 'all projects on the CV');
+    assert.equal(await p.locator('.cv-projects > li').count(), PROJECTS.length, 'all projects on the CV');
     const cvProjectTitles = await p.locator('.cv-projects > li h3').allInnerTexts();
     const expectedTitles = PROJECTS.map(m => projectContent(lang).find(item => item.id === m.id).title);
-    assert.deepEqual(cvProjectTitles, expectedTitles, lang + ' CV lists all 8 projects');
+    assert.deepEqual(cvProjectTitles, expectedTitles, lang + ' CV lists all 16 projects');
     assert.ok(await p.locator('[data-print]').isVisible(), 'print button shown with JS');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, name + lang + ' CV overflow');
     const ld = JSON.parse(await p.locator('script[type="application/ld+json"]').textContent());

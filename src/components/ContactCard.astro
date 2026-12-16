@@ -39,7 +39,7 @@ const cardUrl = new URL(zh ? '/zh/hi/' : '/hi/', Astro.site).href;
     <div class="contact-links">
       <a href={'mailto:' + publicEmail}>{publicEmail}</a>
       <a href={home}>{zh ? '个人主页' : 'Academic website'}</a>
-      <a href={scholar.href}>{zh ? '谷歌学术' : 'Google Scholar'} <span aria-hidden="true">↗</span></a>
+      <a href={scholar.href} target="_blank" rel="noopener noreferrer">{zh ? '谷歌学术' : 'Google Scholar'} <span aria-hidden="true">↗</span></a>
     </div>
   </article>
 </ToolPage>
@@ -112,7 +112,7 @@ const cardUrl = new URL(zh ? '/zh/hi/' : '/hi/', Astro.site).href;
   .qr { width: clamp(148px, 16vw, 208px); height: auto; display: block; margin: auto; border-radius: 5px; image-rendering: pixelated; }
   .scan figcaption { margin-top: 14px; line-height: 1.45; }
   .scan strong { display: block; color: #e0eff3; font-size: 1rem; font-weight: 600; }
-  .scan a { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; color: #b9d2da; font-size: .87rem; text-underline-offset: .22em; }
+  .scan a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: #b9d2da; font-size: .87rem; text-underline-offset: .22em; }
   .contact-links { grid-column: 1/-1; border-top: 1px solid #47637385; padding-top: 15px; display: flex; align-items: center; flex-wrap: wrap; column-gap: 22px; }
   .contact-links a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: #d0edef; font-size: .93rem; text-decoration: none; }
   .contact-links a:hover, .scan a:hover { color: #fff; text-decoration: underline; text-underline-offset: .25em; }

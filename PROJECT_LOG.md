@@ -8,6 +8,15 @@
 | Cloudflare 生产站点 | 1.0.0 | donglinli.com 已发布 |
 | DL 标签页图标与分享卡 | a84c9005 | 中英文生产页已验证 |
 
+## 2026-12-16 · H22 中英全页面逐页功能升级、筛选引用交互与 UI 排障
+
+在隔离工作树（分支 `feat/h22-page-by-page-upgrade`）完成 `donglinli.com` 中英全路由逐页排障与升级：
+- **导航、Scroll-Spy、双语保锚与零内联脚本**：将首屏主题预还原迁移至 `/assets/theme-init.js`、工具页切语脚本迁移至 `src/lib/toolLanguage.ts`（实现全站零内联可执行脚本）；重写 `src/lib/homeNavigation.ts` 与 `src/lib/navigationState.ts`，修复高区块（`#projects`）与页底（`#contact`）高亮失效及隐藏项目面板干扰锚点的问题，中英切换完整保留阅读锚点与项目筛选查询参数；新增滚过首屏后渐显的回到顶部按钮（`#back-to-top`），修正首屏“项目小游戏”计数由十二个更新为十六个；补齐外部链接 `rel="noopener noreferrer"`，修复 `PgrFeedback.astro` 在 `pgr.donglinli.com` 子域下返回主站履历锚点链接。
+- **16 项项目交互检索与零匹配修复**：新增 `src/lib/projectFilter.ts` 与即时关键词检索框、实时匹配计数、一键重置按钮及 URL 查询参数同步；修复零匹配时旧项目详情面板残留显示的 Bug（隐藏 `.pb-body` 并展示双语空状态与一键重置按钮）；优化桌面侧栏 16 项列表的独立滚动与移动端长词防溢出。
+- **已发表 4 篇论文 BibTeX 展开查看与复制**：升级 `CitePublication.astro`，保留一键复制纯文本与 BibTeX，新增「查看/收起 BibTeX」折叠面板及内置一键复制按钮与双语状态反馈（零 `innerHTML`）。
+- **双语自适应 404、打印样式与 390px 触控合规**：重构 `404.astro` + `src/lib/notFound.ts`/`notFoundClient.ts`，按 `/zh/` 路径前缀与浏览器语言自动切换中英提示、安全展示缺失路径并提供直达主页与核心板块入口；优化首页 `@media print` 使 16 项项目在隐藏筛选条与交互面板后整洁排版不跨页截断；统一全站移动端 `390px` 交互按钮/链接触控区 `>= 44×44 px`；同步更新 `tests-e2e/showcase.mjs` 与 `tests-e2e/upgrade.mjs` 的 16 项目断言，并新增 `tests/page-upgrade.test.mjs`。
+- **验证**：`npm run check`（174/174 单测 + Astro 17 页构建 + UoM 构建 + LaTeX CV 校验）全部通过；无头 Chrome 实测 18 路由 × 3 视口（`1440×900`、`768×1024`、`390×844`）× 亮暗双主题（108 项）+ 全套交互点击测试实现 0 报错、0 溢出、0 紫色、0 低对比度、0 违规词条、0 处 `<44px` 触控控件；`npx wrangler deploy --dry-run` 打包 122 个资产零报错（未推送、未部署，待门下盲审）。
+
 ## 2026-11-24 · 曼大主页同源构建、统一校验与镜像同步
 
 新增 `scripts/build-uom.mjs`（`npm run build:uom`），从主站同一套核定数据生成曼大 `public_html` 自包含双语单页 `default.htm` 与 `default-zh.htm`（内联玻璃样式与 Base64 头像，中英文互跳，无外部脚本或根路径依赖，支持 `--out-dir` 输出至本地发布目录）。补齐 `npm test` 与 `npm run check` 统一脚本，新增 `tests/uom.test.mjs` 校验结构、链接白名单与公开隐私边界，115 项单元测试及静态端到端测试通过；本地 `main` 静态镜像分支同步至最新构建。

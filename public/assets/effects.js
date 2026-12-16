@@ -5,17 +5,6 @@
     let reduceMotion = motionQuery.matches;
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-    /* ---- current section in the menu ---- */
-    const links = [...document.querySelectorAll('.menu a[href^="#"]')];
-    const targets = links.map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
-    const navObserver = new IntersectionObserver((entries) => {
-      let current = null, maxRatio = 0;
-      for (const entry of entries) if (entry.isIntersecting && entry.intersectionRatio > maxRatio) { maxRatio = entry.intersectionRatio; current = entry.target.id; }
-      if (!current) return;
-      for (const a of links) a.setAttribute("aria-current", a.getAttribute("href") === "#" + current ? "true" : "false");
-    }, { rootMargin: "-20% 0px -55% 0px", threshold: [0.2, 0.45, 0.7] });
-    targets.forEach((el) => navObserver.observe(el));
-
     /* ---- shared pointer + spotlight ----
        The spotlight position is set on the spotlight layer itself (not on <html>, which would restyle the whole page
        on every mouse move) and at most once per frame. */

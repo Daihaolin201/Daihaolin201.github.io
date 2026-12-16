@@ -13,13 +13,53 @@ const content = projectContent(lang);
 const cats = Object.fromEntries(Object.entries(CATEGORIES).map(([k, v]) => [k, t(v.en, v.zh)])) as Record<CategoryId, string>;
 const tagName = (id: TagId) => t(TAGS[id].en, TAGS[id].zh);
 // Order: featured first, then the order of src/data/projects.ts. Category, tags and the featured flag come from there only.
-const projects = PROJECTS.map(m => ({ ...content.find(c => c.id === m.id)!, ...m, why: m.featured && t(m.featured.en, m.featured.zh) }))
-  .sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
+const projects = PROJECTS.map(m => {
+  const item = content.find(c => c.id === m.id)!;
+  const searchIndex = [
+    m.id,
+    item.title,
+    item.context,
+    item.date,
+    item.award ?? '',
+    item.role ?? '',
+    item.blurb,
+    item.part ?? '',
+    ...item.stack,
+    CATEGORIES[m.cat].en,
+    CATEGORIES[m.cat].zh,
+    ...m.tags.flatMap(id => [id, TAGS[id].en, TAGS[id].zh]),
+  ].join(' ').toLowerCase();
+  return { ...item, ...m, why: m.featured && t(m.featured.en, m.featured.zh), searchIndex };
+}).sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
 const count = (c: CategoryId) => projects.filter(p => p.cat === c).length;
 const tagCount = (id: TagId) => projects.filter(p => p.tags.includes(id)).length;
 const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
 ---
 <div class="pb" data-pb>
+  <div class="pb-toolbar">
+    <div class="pb-search-wrap">
+      <span class="pb-search-icon" aria-hidden="true"></span>
+      <input
+        type="search"
+        class="pb-search"
+        data-pb-search
+        autocomplete="off"
+        spellcheck="false"
+        aria-label={t('Search projects by keyword or tech stack', '按关键词或技术栈检索项目')}
+        placeholder={t('Search 16 projects (e.g. STM32, 4-bit, PCB, ROS)…', '检索 16 个项目（如 STM32、4-bit、PCB、ROS）…')}
+      />
+      <button type="button" class="pb-clear" data-pb-clear hidden aria-label={t('Clear search', '清除检索词')}>×</button>
+    </div>
+    <div class="pb-meta-bar">
+      <span
+        class="pb-count"
+        data-pb-count
+        data-template={t('Showing {n} of {total}', '显示 {n} / {total} 项')}
+        aria-live="polite"
+      >{t(`Showing ${projects.length} of ${projects.length}`, `显示 ${projects.length} / ${projects.length} 项`)}</span>
+      <button type="button" class="pb-reset" data-pb-reset hidden>{t('Reset filters', '重置筛选')}</button>
+    </div>
+  </div>
   <div class="pb-filters" role="group" aria-label={t('Filter projects', '筛选项目')}>
     <button type="button" class="pb-filter" data-filter="all" aria-pressed="true">{t('All', '全部')} <span>{projects.length}</span></button>
     {(Object.keys(cats) as CategoryId[]).map(c => <button type="button" class="pb-filter" data-filter={c} aria-pressed="false">{cats[c]} <span>{count(c)}</span></button>)}
@@ -29,11 +69,14 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
     <button type="button" class="pb-filter" data-tag-filter="all" aria-pressed="true">{t('Any', '不限')}</button>
     {usedTags.map(id => <button type="button" class="pb-filter" data-tag-filter={id} aria-pressed="false">{tagName(id)} <span>{tagCount(id)}</span></button>)}
   </div>
-  <p class="pb-empty" hidden>{t('No project has both. Change the category or the topic.', '没有同时符合的项目，请换一个分类或主题。')}</p>
+  <div class="pb-empty" hidden role="status" aria-live="polite">
+    <p>{t('No matching project found. Try another keyword, category or topic.', '没有符合条件的项目，请更换关键词、分类或主题。')}</p>
+    <button type="button" class="pb-empty-reset" data-pb-empty-reset>{t('Show all 16 projects', '显示全部 16 个项目')}</button>
+  </div>
   <div class="pb-body">
     <ol class="pb-list">
       {projects.map(p => (
-        <li data-cat={p.cat} data-tags={p.tags.join(' ')}>
+        <li data-cat={p.cat} data-tags={p.tags.join(' ')} data-search={p.searchIndex}>
           <a class="pb-item" href={'#' + p.id} data-pb-item={p.id}>
             <span class="pb-item-title">{p.title}</span>
             <span class="pb-item-meta">{p.featured && <span class="lbl featured">{t('Featured', '精选')}</span>}{p.award && <span class="lbl award">{p.award}</span>}</span>
@@ -1094,6 +1137,28 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
 </style>
 
 <style>
+  .pb-toolbar { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; margin-bottom: .9rem; }
+  .pb[data-ready] .pb-toolbar { display: flex; }
+  .pb-search-wrap { position: relative; flex: 1 1 260px; max-width: 440px; min-width: 0; display: flex; align-items: center; }
+  .pb-search-icon { position: absolute; left: .9rem; width: 13px; height: 13px; border: 1.8px solid var(--faint); border-radius: 50%; pointer-events: none; transform: translateY(-1px); }
+  .pb-search-icon::after { content: ""; position: absolute; width: 6px; height: 1.8px; background: var(--faint); border-radius: 2px; right: -4px; bottom: -2px; transform: rotate(45deg); }
+  .pb-search { width: 100%; min-height: 44px; padding: 0 2.8rem 0 2.45rem; border-radius: 12px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); font: 400 .9rem var(--sans); }
+  .pb-search::placeholder { color: var(--faint); opacity: 1; }
+  .pb-search:focus { border-color: var(--accent); outline: 2px solid var(--selected); outline-offset: 0; }
+  .pb-search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  .pb-clear { position: absolute; right: 2px; display: inline-grid; place-items: center; min-width: 40px; min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 1.25rem; line-height: 1; cursor: pointer; }
+  .pb-clear[hidden] { display: none; }
+  .pb-clear:hover { color: var(--text); }
+  .pb-meta-bar { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .8rem; }
+  .pb-count { font-size: .86rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pb-reset, .pb-empty-reset { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 .9rem; border-radius: 999px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); font: 600 .84rem var(--sans); cursor: pointer; }
+  .pb-reset[hidden] { display: none; }
+  .pb-reset:hover, .pb-empty-reset:hover { border-color: var(--accent); color: var(--accent); }
+  .pb-empty { margin: .4rem 0 0; padding: 1.4rem 1.2rem; border: 1px dashed var(--edge-strong); border-radius: 14px; background: var(--chip-bg); display: grid; justify-items: start; gap: .8rem; }
+  .pb-empty[hidden] { display: none; }
+  .pb-empty p { margin: 0; color: var(--muted); font-size: .94rem; }
+  .pb[data-empty] .pb-body { display: none; }
+
   .pb-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.1rem; }
   .pb-filter { min-height: 38px; padding: 0 .95rem; border-radius: 999px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); font: 600 .88rem var(--sans); cursor: pointer; }
   .pb-filter:hover:where(:not(:disabled):not([aria-disabled="true"])) { border-color: var(--accent); }
@@ -1104,9 +1169,9 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
   .pb[data-ready] .pb-filters { display: flex; }
 
   .pb-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
-  .pb[data-ready] .pb-body { grid-template-columns: 250px minmax(0, 1fr); align-items: start; }
+  .pb[data-ready] .pb-body { grid-template-columns: 264px minmax(0, 1fr); align-items: start; }
   .pb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
-  .pb[data-ready] .pb-list { position: sticky; top: calc(var(--home-nav-clearance, 76px) + .6rem); }
+  .pb[data-ready] .pb-list { position: sticky; top: calc(var(--home-nav-clearance, 76px) + .6rem); max-height: calc(100vh - var(--home-nav-clearance, 84px) - 24px); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; scrollbar-width: thin; }
   .pb-list li[hidden] { display: none; }
   .pb-item { display: grid; gap: .4rem; padding: .7rem .85rem; border-radius: 12px; border: 1px solid transparent; color: var(--text); text-decoration: none; }
   .pb-item:hover { background: var(--hover); color: var(--text); }
@@ -1188,7 +1253,8 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
   .pb-photo-link:hover .pb-photo-img { transform: scale(1.02); }
   .pb-photo figcaption { padding: .55rem .8rem; font-size: .8rem; line-height: 1.45; color: var(--muted); border-top: 1px solid var(--edge); }
 
-  .pb-facts { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: .94rem; }
+  .pb-facts { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: .94rem; display: grid; gap: .35rem; overflow-wrap: anywhere; }
+  .pb-blurb, .pb-part, .pb-stack { overflow-wrap: anywhere; }
   .pb-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1.2rem; }
   .pb-tags { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; margin: .55rem 0 0; padding: 0; }
   .pb-tags li, .pb-tag { font-size: .76rem; font-weight: 600; padding: .2rem .5rem; border-radius: 6px; background: var(--chip-bg); border: 1px solid var(--edge-strong); color: var(--text); }
@@ -1201,20 +1267,21 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
   .pb-filters-label { align-self: center; font-size: .82rem; font-weight: 650; color: var(--faint); }
   .pb-tagfilters { margin-top: -.5rem; }
   @media (max-width: 640px) { .pb[data-ready] .pb-tagfilters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem; } .pb-tagfilters > * { flex: none; } }
-  .pb-tagfilters .pb-filter { min-height: 32px; padding: 0 .75rem; font-size: .82rem; }
+  .pb-tagfilters .pb-filter { min-height: 36px; padding: 0 .75rem; font-size: .82rem; }
   .pb-links { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; }
-  .pb-links a { font-weight: 600; font-size: .92rem; }
+  .pb-links a { font-weight: 600; font-size: .92rem; display: inline-flex; align-items: center; min-height: 36px; }
 
   @media (max-width: 900px) {
     .pb[data-ready] .pb-body { grid-template-columns: minmax(0, 1fr); }
-    .pb[data-ready] .pb-list { position: static; display: flex; overflow-x: auto; gap: .45rem; padding-bottom: .3rem; scrollbar-width: thin; }
+    .pb[data-ready] .pb-list { position: static; max-height: none; display: flex; overflow-x: auto; gap: .45rem; padding-bottom: .3rem; padding-right: 0; scrollbar-width: thin; }
     .pb[data-ready] .pb-list li { flex: 0 0 auto; }
-    .pb-item { min-width: 180px; border-color: var(--edge); }
+    .pb-item { min-width: 196px; min-height: 44px; border-color: var(--edge); }
     .pb-explain { grid-template-columns: minmax(0, 1fr); }
     .pb-gallery[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 768px) {
-    .pb-tagfilters .pb-filter { min-height: 34px; }
+    .pb-filter, .pb-tagfilters .pb-filter, .pb-step, .pb-reset, .pb-empty-reset, .pb-clear, .pb-jump a, .pb-links a { min-height: 44px; min-width: 44px; }
+    .pb-search-wrap { max-width: none; }
   }
   @media (max-width: 640px) {
     .pb-gallery, .pb-gallery[data-count="1"], .pb-gallery[data-count="3"], .pb-gallery[data-count="4"] { grid-template-columns: minmax(0, 1fr); }

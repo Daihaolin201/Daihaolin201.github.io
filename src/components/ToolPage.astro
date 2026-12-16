@@ -20,7 +20,7 @@ const shareImage = new URL('/images/dl-share-v2.jpg', Astro.site).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
-    <script is:inline>try{var t=localStorage.getItem("dl-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+    <script is:inline src="/assets/theme-init.js"></script>
     <meta name="theme-color" content="#091324" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
@@ -72,25 +72,10 @@ const shareImage = new URL('/images/dl-share-v2.jpg', Astro.site).href;
       </header>}
       <slot />
     </main>
-    <script>import '../lib/theme';</script>
-    {tool && tool !== 'hi' && <script is:inline>
-      const controlLocaleLink = document.getElementById('tool-language');
-      // a link that picks the language by ?lang= (subdomain pages) keeps its own value
-      const targetLang = new URL(controlLocaleLink.href).searchParams.get('lang');
-      function updateLocaleLink() {
-        const next = new URL(controlLocaleLink.href);
-        next.search = location.search;
-        if (targetLang) next.searchParams.set('lang', targetLang);
-        next.hash = location.hash;
-        controlLocaleLink.href = next.href;
-      }
-      updateLocaleLink();
-      controlLocaleLink.addEventListener('focus', updateLocaleLink);
-      controlLocaleLink.addEventListener('pointerdown', updateLocaleLink);
-      controlLocaleLink.addEventListener('click', updateLocaleLink);
-      window.addEventListener('hashchange', updateLocaleLink);
-      window.addEventListener('popstate', updateLocaleLink);
-    </script>}
+    <script>
+      import '../lib/theme';
+      import '../lib/toolLanguage';
+    </script>
   </body>
 </html>
 <style is:global>
@@ -145,14 +130,14 @@ const shareImage = new URL('/images/dl-share-v2.jpg', Astro.site).href;
   .mast { border-bottom: 1px solid var(--edge); background: var(--mast); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
   .mast-inner { display: flex; align-items: center; gap: .6rem; min-height: 68px; }
   .mast a { text-decoration: none; color: var(--muted); }
-  .mast .identity { display: inline-flex; align-items: center; gap: .65rem; color: var(--text); font: 600 1.05rem/1 var(--serif); margin-right: auto; white-space: nowrap; }
+  .mast .identity { display: inline-flex; align-items: center; min-height: 44px; gap: .65rem; color: var(--text); font: 600 1.05rem/1 var(--serif); margin-right: auto; white-space: nowrap; }
   .identity img { border-radius: 9px; }
   .mast nav { display: flex; align-self: stretch; gap: 1.35rem; margin-right: .75rem; }
   .mast nav a { display: inline-flex; align-items: center; padding: .6rem .1rem; font-size: .9rem; white-space: nowrap; border-bottom: 2px solid transparent; }
   .mast nav a[aria-current] { color: var(--text); border-color: var(--accent); }
   .mast nav .short { display: none; }
   .mast a:hover { color: var(--text); }
-  .theme-btn, .mast .language { display: inline-grid; place-items: center; min-width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--edge-strong); background: transparent; color: var(--text); }
+  .theme-btn, .mast .language { flex: none; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--edge-strong); background: transparent; color: var(--text); }
   .theme-btn { cursor: pointer; }
   .mast .language { padding: 0 .8rem; font-size: .85rem; font-weight: 500; }
   .theme-btn:hover:where(:not(:disabled):not([aria-disabled="true"])), .mast .language:hover { border-color: var(--accent); }
@@ -215,7 +200,7 @@ const shareImage = new URL('/images/dl-share-v2.jpg', Astro.site).href;
     .frame { width: min(100% - 1.5rem, 1140px); }
     .mast-inner { flex-wrap: wrap; gap: 0 .5rem; padding-top: .6rem; min-height: 0; }
     .mast nav { order: 3; width: 100%; gap: 1.1rem; margin: .25rem 0 0; overflow-x: auto; scrollbar-width: none; }
-    .mast nav a { min-height: 44px; font-size: .88rem; }
+    .mast nav a { min-height: 44px; min-width: 44px; justify-content: center; font-size: .88rem; }
     .intro { margin-bottom: 1.15rem; }
   }
   @media (max-width: 640px) {

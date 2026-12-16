@@ -45,7 +45,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={page.intro} />
     <meta name="color-scheme" content="dark light" />
-    <script is:inline>try{var t=localStorage.getItem("dl-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+    <script is:inline src="/assets/theme-init.js"></script>
     <title>{page.title}</title>
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
     <link rel="apple-touch-icon" sizes="180x180" href="/images/dl-touch.png" />
@@ -110,7 +110,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
           </div>
           <ul class="profiles">
             <li><a href={mailto}>{publicEmail}</a></li>
-            {page.quickLinks.map(link => <li><a href={link.href}>{link.label}</a></li>)}
+            {page.quickLinks.map(link => <li><a href={link.href} {...extAttrs(link.href)}>{link.label}</a></li>)}
           </ul>
         </div>
         <aside class="try glass-inner">
@@ -118,7 +118,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
           <ul>
             <li><a href={toolUrl('lab', lang)}><b>{siteTools.lab[lang]}</b><span>{tx('Place a signal source and compare two robot search strategies.', '设定信号源，比较两种机器人搜索策略。')}</span></a></li>
             <li><a href={toolUrl('pid', lang)}><b>{siteTools.pid[lang]}</b><span>{tx('Tune a PID controller to stop the cart on target.', '整定 PID，使小车准确停在目标点。')}</span></a></li>
-            <li><a href="#projects"><b>{tx('Project games', '项目小游戏')}</b><span>{tx('Twelve games: stress vs. exercise, trolley pushing, exoskeleton, NFC and more.', '压力与运动判别、推车、外骨骼、NFC 调谐等十二个小游戏。')}</span></a></li>
+            <li><a href="#projects"><b>{tx('Project games', '项目小游戏')}</b><span>{tx('Sixteen games: stress vs. exercise, trolley pushing, exoskeleton, cleanroom IC, NFC and more.', '压力与运动判别、协同推车、外骨骼、芯片工艺、NFC 调谐等十六个小游戏。')}</span></a></li>
           </ul>
         </aside>
       </header>
@@ -177,7 +177,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
             </li>
           ))}
         </ol>
-        <p class="more">{scholar && <a href={scholar.href}>{tx('All papers on Google Scholar', '在谷歌学术查看全部论文')}</a>}<a href="/publications.bib" download="donglin-li-publications.bib">{tx('Download all as BibTeX', '下载全部 BibTeX')}</a></p>
+        <p class="more">{scholar && <a href={scholar.href} {...extAttrs(scholar.href)}>{tx('All papers on Google Scholar', '在谷歌学术查看全部论文')}</a>}<a href="/publications.bib" download="donglin-li-publications.bib">{tx('Download all as BibTeX', '下载全部 BibTeX')}</a></p>
         </div>
       </section>
 
@@ -221,11 +221,14 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
           <ul class="profiles">
             <li><a href={toolUrl('message', lang)}>{siteTools.message[lang]}</a></li>
             <li><a href={toolUrl('hi', lang)}>{siteTools.hi[lang]}</a></li>
-            {page.contact.profiles.map(link => <li><a href={link.href}>{link.label}</a></li>)}
+            {page.contact.profiles.map(link => <li><a href={link.href} {...extAttrs(link.href)}>{link.label}</a></li>)}
           </ul>
         </div>
       </section>
     </main>
+    <button type="button" id="back-to-top" class="back-to-top" hidden aria-label={tx('Back to top', '回到顶部')} title={tx('Back to top', '回到顶部')}>
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15V5M5.5 9.5 10 5l4.5 4.5" /></svg>
+    </button>
     <footer>{page.name}<span>{page.updated}<a class="verify-link" href={zh ? '/zh/verify/' : '/verify/'}>{tx('Identity & Homonyms', '身份核验与同名区分')}</a></span></footer>
     <script>
       import '../lib/homeNavigation';
@@ -317,7 +320,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   }
 
   /* theme switch */
-  .theme-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); cursor: pointer; }
+  .theme-btn { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); cursor: pointer; }
   .theme-btn:hover:where(:not(:disabled):not([aria-disabled="true"])) { border-color: var(--accent); }
   .theme-btn .i-sun { display: none; }
   :root[data-theme="light"] .theme-btn .i-sun { display: block; }
@@ -327,11 +330,11 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   /* header */
   .top-nav { position: sticky; top: 0; z-index: 30; padding: .7rem 16px 0; }
   .top-nav .bar { max-width: 1180px; margin: 0 auto; padding: 0 14px 0 20px; min-height: 56px; display: flex; align-items: center; gap: 1.1rem; border-radius: 16px; background: var(--panel-strong); }
-  .brand { font: 600 1.05rem/1 var(--serif); color: var(--text); text-decoration: none; margin-right: auto; white-space: nowrap; }
+  .brand { display: inline-flex; align-items: center; min-height: 44px; font: 600 1.05rem/1 var(--serif); color: var(--text); text-decoration: none; margin-right: auto; white-space: nowrap; }
   .menu { display: flex; gap: 1rem; }
-  .menu a { color: var(--muted); text-decoration: none; font-size: .9rem; padding: .3rem 0; white-space: nowrap; border-bottom: 2px solid transparent; }
+  .menu a { color: var(--muted); text-decoration: none; font-size: .9rem; padding: .3rem 0; white-space: nowrap; border-bottom: 2px solid transparent; transition: color .18s ease, border-color .18s ease; }
   .menu a:hover, .menu a[aria-current="true"] { color: var(--text); border-bottom-color: var(--accent); }
-  .lang-btn, .menu-toggle { display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; padding: 0 .8rem; border: 1px solid var(--edge-strong); border-radius: 10px; background: var(--chip-bg); color: var(--text); font: 500 .85rem var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .lang-btn, .menu-toggle { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 38px; min-width: 44px; padding: 0 .8rem; border: 1px solid var(--edge-strong); border-radius: 10px; background: var(--chip-bg); color: var(--text); font: 500 .85rem var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap; }
   .lang-btn:hover, .menu-toggle:hover:where(:not(:disabled):not([aria-disabled="true"])) { border-color: var(--accent); }
   .menu-toggle, .menu-toggle[hidden] { display: none; }
   main { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 1rem 16px 0; display: grid; gap: 1rem; }
@@ -339,8 +342,8 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   @media (max-width: 1100px) {
     .top-nav[data-disclosure] .menu-toggle { display: inline-flex; }
     .top-nav[data-disclosure] .menu { display: none; }
-    .top-nav[data-expanded] .menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem 1rem; position: absolute; top: calc(100% + .4rem); left: 0; right: 0; padding: .8rem 1.2rem 1rem; background: var(--menu-bg); border: 1px solid var(--edge); border-radius: 16px; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: var(--shadow); }
-    .top-nav[data-expanded] .menu a { display: flex; align-items: center; min-height: 40px; padding: .45rem 0; font-size: .95rem; }
+    .top-nav[data-expanded] .menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem 1rem; position: absolute; top: calc(100% + .4rem); left: 0; right: 0; padding: .8rem 1.2rem 1rem; background: var(--menu-bg); border: 1px solid var(--edge); border-radius: 16px; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: var(--shadow); }
+    .top-nav[data-expanded] .menu a { display: flex; align-items: center; min-height: 44px; padding: .45rem .3rem; font-size: .95rem; }
   }
 
   /* hero */
@@ -354,12 +357,12 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   .lead { margin: 1.5rem 0 .6rem; font: 500 clamp(1.25rem, 2.3vw, 1.6rem)/1.35 var(--serif); max-width: 34rem; text-wrap: balance; }
   .intro { margin: 0; color: var(--muted); max-width: 62ch; }
   .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
-  .btn { display: inline-flex; align-items: center; min-height: 42px; padding: 0 1.1rem; border-radius: 11px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); text-decoration: none; font-weight: 600; font-size: .92rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 1.1rem; border-radius: 11px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); text-decoration: none; font-weight: 600; font-size: .92rem; }
   .btn:hover:where(:not(:disabled):not([aria-disabled="true"])) { border-color: var(--accent); color: var(--text); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 10px 26px rgba(34, 211, 238, .25); }
   .btn.primary:hover:where(:not(:disabled):not([aria-disabled="true"])) { filter: brightness(1.08); color: var(--on-accent); }
   .profiles { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.2rem; margin: 1.3rem 0 0; padding: 0; font-size: .92rem; }
-  .profiles a { display: inline-block; padding: .25rem 0; }
+  .profiles a { display: inline-flex; align-items: center; min-height: 36px; padding: .2rem 0; }
   .try { padding: 1.2rem; border-radius: 16px; border: 1px solid var(--edge); background: var(--chip-bg); }
   .try h2 { margin: 0 0 .7rem; font: 600 1.1rem/1.3 var(--serif); }
   .try ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
@@ -424,21 +427,39 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   .copy-status { font: 600 .84rem var(--sans); color: var(--ink-teal); }
   .contact-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem !important; }
   .contact .profiles { margin-top: .8rem; }
-  footer { position: relative; z-index: 2; max-width: 1180px; margin: 1rem auto 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; padding: 1.4rem 16px 2.4rem; color: var(--faint); font-size: .85rem; }
-  footer .verify-link { margin-left: 1.25rem; color: inherit; text-decoration: none; }
+  .back-to-top {
+    position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
+    z-index: 28; display: inline-grid; place-items: center;
+    width: 44px; height: 44px; border-radius: 12px;
+    border: 1px solid var(--edge-strong); background: var(--panel-strong); color: var(--text);
+    box-shadow: var(--shadow); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    cursor: pointer; transition: border-color .18s ease, transform .18s ease, color .18s ease;
+  }
+  .back-to-top[hidden] { display: none; }
+  .back-to-top:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+  footer { position: relative; z-index: 2; max-width: 1180px; margin: 1rem auto 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding: 1.4rem 16px 2.4rem; color: var(--faint); font-size: .85rem; }
+  footer .verify-link { margin-left: 1.25rem; color: inherit; text-decoration: none; display: inline-flex; align-items: center; min-height: 36px; }
   footer .verify-link:hover, footer .verify-link:focus-visible { color: var(--text); text-decoration: underline; }
 
   @page { margin: 14mm; }
   @media print {
     :root, :root[data-theme] { color-scheme: light; --bg: #fff; --bg2: #fff; --text: #111; --muted: #333; --faint: #555; --accent: #0b4f63; --panel: #fff; --edge: #ccc; --edge-strong: #bbb; --chip-bg: #fff; --tint-teal: #fff; --ink-teal: #0b4f63; }
-    body { background: #fff; font-size: 11pt; }
-    .aurora, #agents, #fx, .grid, .spotlight, .scroll-progress, .top-nav, .skip-link, .try, .actions, .try-links, .cite-action, .entry-link, .entry-photo, .contact-actions, .copy-mail, footer .verify-link, #projects { display: none !important; }
-    .glass { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 0 1rem; }
+    body { background: #fff; font-size: 10.5pt; line-height: 1.45; }
+    .aurora, #agents, #fx, .grid, .spotlight, .scroll-progress, .top-nav, .skip-link, .try, .actions, .try-links, .cite-action, .entry-link, .entry-photo, .contact-actions, .copy-mail, footer .verify-link, #back-to-top,
+    .pb-toolbar, .pb-filters, .pb-list, .pb-steps, .pb-jump, .pb-empty, details.play, .art, .pb-gallery, .pb-notes { display: none !important; }
+    .glass { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 0 .9rem; }
     .glass::after { display: none; }
     .hero { grid-template-columns: 1fr; }
-    .sec { grid-template-columns: 9rem 1fr; gap: 1rem; break-inside: avoid-page; }
-    .sec > h2 { position: static; }
-    .rows > li, .pubs > li { break-inside: avoid; }
+    .sec { grid-template-columns: 9rem 1fr; gap: 1rem; }
+    .sec.wide { grid-template-columns: 1fr; gap: .6rem; }
+    .sec > h2 { position: static; break-after: avoid; page-break-after: avoid; }
+    .sec h3 { break-after: avoid; page-break-after: avoid; }
+    .rows > li, .pubs > li, .pb-panel, .research { break-inside: avoid; page-break-inside: avoid; }
+    .pb[data-ready] .pb-body { display: block !important; }
+    .pb[data-ready] .pb-panel { display: grid !important; gap: .35rem; padding: .65rem 0; border-top: 1px solid #d4dce6; }
+    .pb[data-ready] .pb-panel:first-child { border-top: 0; padding-top: 0; }
+    .pb-head h3 { font-size: 11.5pt; margin: .15rem 0; }
+    .pb-tags li, .lbl { border: 1px solid #bbb; background: none !important; color: #222 !important; }
     main { display: block; }
   }
   @media (max-width: 860px) {
@@ -447,12 +468,15 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
     .sec > h2 { position: static; }
   }
   @media (max-width: 768px) {
-    .theme-btn { width: 38px; height: 38px; }
-    .lang-btn, .menu-toggle, .copy-mail { min-height: 38px; }
+    .theme-btn { width: 44px; height: 44px; }
+    .lang-btn, .menu-toggle, .copy-mail, .profiles a, .more a, footer .verify-link { min-height: 44px; min-width: 44px; }
+    .more a { display: inline-flex; align-items: center; }
+    .rows h3 a, .pubs h3 a, .contact .mail a { display: inline-flex; align-items: center; min-height: 44px; }
   }
   @media (max-width: 560px) {
     .top-nav { padding: .5rem 8px 0; }
-    .top-nav .bar { gap: .45rem; padding: 0 8px 0 14px; }
+    .top-nav .bar { gap: .4rem; padding: 0 8px 0 12px; }
+    .brand { font-size: .96rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .lang-btn, .menu-toggle { padding: 0 .6rem; }
     main { padding: .7rem 8px 0; }
     .rows > li { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
