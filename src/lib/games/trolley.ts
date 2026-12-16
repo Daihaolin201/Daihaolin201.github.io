@@ -127,7 +127,7 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
     ctx.fillStyle = 'rgba(124,224,210,.13)'; ctx.fillRect(gl.x, gl.cy - gl.half, W - gl.x, gl.half * 2);
     ctx.strokeStyle = C.teal; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.strokeRect(gl.x, gl.cy - gl.half, W - gl.x - 3, gl.half * 2); ctx.setLineDash([]);
     ctx.fillStyle = C.teal; ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(T('GOAL', '终点'), (gl.x + W) / 2, gl.cy + 5);
-    ctx.fillStyle = '#34202a'; ctx.strokeStyle = C.red; ctx.lineWidth = 2;
+    ctx.fillStyle = '#342024'; ctx.strokeStyle = C.red; ctx.lineWidth = 2;
     for (const h of lv.hexes) { hex(h); ctx.fill(); ctx.stroke(); hex({ ...h, r: h.r * 0.55 }); ctx.stroke(); }
     if (lv.gate) for (const b of g.gateBlocks(lv.gate)) { ctx.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); ctx.strokeRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); }
     ctx.strokeStyle = 'rgba(124,224,210,.28)'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath(); trail.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke();

@@ -10,7 +10,7 @@ import { FEEDBACK_CATEGORIES, FEEDBACK_CATEGORY_IDS, FEEDBACK_STATUSES, feedback
 
 interface Env { SESSION_SECRET: string; DESK_KEY_SHA256?: string; HUB_ADMIN_TOKEN_SHA256?: string; RP_ID: string; ORIGIN: string; MSG_PER_HOUR?: string; FEEDBACK_PER_HOUR?: string;
   // optional email alert: a `send_email` binding plus the sender (a routing-domain address) and the verified destination
-  NOTIFY?: { send(message: unknown): Promise<void> }; NOTIFY_FROM?: string; NOTIFY_TO?: string;
+  NOTIFY?: { send(message: unknown): Promise<void> }; NOTIFY_FROM?: string; NOTIFY_TO?: string; DESK_ADMIN_FEEDBACK_URL?: string;
   // optional phone push: the owner's notify service (Bark behind it) and a publisher token kept as a secret
   PUSH_URL?: string; PUSH_TOKEN?: string;
   PGR_ORIGIN?: string } // the feedback box's own subdomain; only /api/feedback* accept it
@@ -267,7 +267,7 @@ export class Hub extends DurableObject<Env> {
     const status = msg.spamSignals.length ? 'spam' : 'new';
     this.run('INSERT INTO messages(created_at, name, contact, body, lang, want_public, status, body_hash) VALUES(?, ?, ?, ?, ?, ?, ?, ?)',
       Date.now(), msg.name, msg.contact, msg.body, msg.lang, msg.wantPublic ? 1 : 0, status, hash);
-    if (status === 'new') this.ctx.waitUntil(this.alert('message', (from, to, now, id) => buildNotice(msg, from, to, now, id),
+    if (status === 'new') this.ctx.waitUntil(this.alert('message', (from, to, now, id) => buildNotice(msg, from, to, now, id, this.env.DESK_ADMIN_FEEDBACK_URL),
       { title: '网站新留言', body: '到 desk 查看', group: '网站' })); // never delays or fails the visitor's request
     return json({ ok: true });
   }
@@ -342,7 +342,7 @@ export class Hub extends DurableObject<Env> {
       Date.now(), fb.category, fb.body, fb.name, fb.email, fb.mayQuote ? 1 : 0, status);
     const notice = { category: fb.category, hasEmail: !!fb.email, mayQuote: fb.mayQuote };
     const topic = categoryLabel(fb.category, 'zh');
-    if (status === 'new') this.ctx.waitUntil(this.alert('feedback', (from, to, now, id) => buildFeedbackNotice(notice, from, to, now, id),
+    if (status === 'new') this.ctx.waitUntil(this.alert('feedback', (from, to, now, id) => buildFeedbackNotice(notice, from, to, now, id, this.env.DESK_ADMIN_FEEDBACK_URL),
       { title: 'PGR 新意见', body: `类别：${topic}`, group: 'PGR' }));
     return json({ ok: true });
   }

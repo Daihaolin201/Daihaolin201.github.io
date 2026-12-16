@@ -15,7 +15,7 @@ const alternate = page.languageLink;
 const lang = page.lang === 'en' ? 'en' : 'zh';
 const mailto = 'mailto:' + publicEmail;
 const pageUrl = new URL(Astro.url.pathname, Astro.site);
-const shareImage = new URL('/images/dl-share-v1.jpg', Astro.site);
+const shareImage = new URL('/images/dl-share-v2.jpg', Astro.site);
 const zh = lang === 'zh';
 const tx = (en: string, cn: string) => (zh ? cn : en);
 const sec = (id: string) => page.sections.find(s => s.id === id)!;
@@ -27,7 +27,7 @@ const extAttrs = (href?: string) => (isExternalHref(href) ? { target: '_blank', 
 const scholar = page.quickLinks.find(l => /scholar|谷歌学术/i.test(l.label));
 const shareImageAlt = page.lang === 'en'
   ? 'DL monogram beside Donglin Li’s name and research area, Edge AI, Model Quantization & Robotics.'
-  : 'DL 字标、李栋林的英文姓名及研究方向：控制、机器人与人工智能。';
+  : 'DL 字标、李栋林的英文姓名及研究方向：端侧 AI、模型量化与机器人。';
 const cvUrl = zh ? '/zh/cv/' : '/cv/';
 const photoOf = entryPhotos(lang);
 const abs = (path: string) => new URL(path, Astro.site).href;
@@ -240,10 +240,10 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   :root {
     color-scheme: dark;
     --bg: #060b18; --bg2: #0a1226; --text: #eaf0ff; --muted: #a6b6d6; --faint: #8797b8;
-    --accent: #22d3ee; --on-accent: #04121c; --violet: #a855f7; --sky: #38bdf8;
+    --accent: #22d3ee; --on-accent: #04121c; --emerald: #10b981; --sky: #38bdf8;
     --panel: rgba(16, 26, 51, .55); --panel-strong: rgba(13, 21, 43, .8); --menu-bg: rgba(10, 18, 38, .96); --edge: rgba(125, 178, 255, .16); --edge-strong: rgba(125, 178, 255, .3);
     --chip-bg: rgba(125, 178, 255, .07); --hover: rgba(125, 178, 255, .08); --selected: rgba(34, 211, 238, .12);
-    --tint-violet: rgba(168, 85, 247, .2); --ink-violet: #dcc2ff; --tint-sky: rgba(56, 189, 248, .18); --ink-sky: #9adcff; --tint-teal: rgba(45, 212, 191, .18); --ink-teal: #7debd9; --tint-amber: rgba(245, 158, 11, .2); --ink-amber: #ffd596;
+    --tint-emerald: rgba(16, 185, 129, .2); --ink-emerald: #6ee7b7; --tint-sky: rgba(56, 189, 248, .18); --ink-sky: #9adcff; --tint-teal: rgba(45, 212, 191, .18); --ink-teal: #7debd9; --tint-amber: rgba(245, 158, 11, .2); --ink-amber: #ffd596;
     --shadow: 0 24px 60px rgba(2, 6, 18, .5); --aurora: .55; --grid-line: rgba(125, 178, 255, .05);
     --serif: Charter, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif SC", STSong, serif;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -253,19 +253,19 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   :root[data-theme="light"] {
     color-scheme: light;
     --bg: #eef3fb; --bg2: #e4ecf8; --text: #0f1c33; --muted: #46597a; --faint: #53658a;
-    --accent: #0b6680; --on-accent: #ffffff; --violet: #7c3aed; --sky: #0284c7;
+    --accent: #0b6680; --on-accent: #ffffff; --emerald: #059669; --sky: #0284c7;
     --panel: rgba(255, 255, 255, .72); --panel-strong: rgba(255, 255, 255, .88); --menu-bg: rgba(255, 255, 255, .96); --edge: rgba(30, 64, 120, .12); --edge-strong: rgba(30, 64, 120, .24);
     --chip-bg: rgba(255, 255, 255, .74); --hover: rgba(11, 102, 128, .07); --selected: rgba(11, 102, 128, .12);
-    --tint-violet: rgba(124, 58, 237, .12); --ink-violet: #5b21b6; --tint-sky: rgba(2, 132, 199, .12); --ink-sky: #075985; --tint-teal: rgba(13, 148, 136, .08); --ink-teal: #0f766e; --tint-amber: rgba(180, 83, 9, .12); --ink-amber: #92400e;
+    --tint-emerald: rgba(5, 150, 105, .12); --ink-emerald: #065f46; --tint-sky: rgba(2, 132, 199, .12); --ink-sky: #075985; --tint-teal: rgba(13, 148, 136, .08); --ink-teal: #0f766e; --tint-amber: rgba(180, 83, 9, .12); --ink-amber: #92400e;
     --shadow: 0 18px 50px rgba(30, 60, 110, .14); --aurora: .32; --grid-line: rgba(30, 64, 120, .06);
   }
   @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
     color-scheme: light;
     --bg: #eef3fb; --bg2: #e4ecf8; --text: #0f1c33; --muted: #46597a; --faint: #53658a;
-    --accent: #0b6680; --on-accent: #ffffff; --violet: #7c3aed; --sky: #0284c7;
+    --accent: #0b6680; --on-accent: #ffffff; --emerald: #059669; --sky: #0284c7;
     --panel: rgba(255, 255, 255, .72); --panel-strong: rgba(255, 255, 255, .88); --menu-bg: rgba(255, 255, 255, .96); --edge: rgba(30, 64, 120, .12); --edge-strong: rgba(30, 64, 120, .24);
     --chip-bg: rgba(255, 255, 255, .74); --hover: rgba(11, 102, 128, .07); --selected: rgba(11, 102, 128, .12);
-    --tint-violet: rgba(124, 58, 237, .12); --ink-violet: #5b21b6; --tint-sky: rgba(2, 132, 199, .12); --ink-sky: #075985; --tint-teal: rgba(13, 148, 136, .08); --ink-teal: #0f766e; --tint-amber: rgba(180, 83, 9, .12); --ink-amber: #92400e;
+    --tint-emerald: rgba(5, 150, 105, .12); --ink-emerald: #065f46; --tint-sky: rgba(2, 132, 199, .12); --ink-sky: #075985; --tint-teal: rgba(13, 148, 136, .08); --ink-teal: #0f766e; --tint-amber: rgba(180, 83, 9, .12); --ink-amber: #92400e;
     --shadow: 0 18px 50px rgba(30, 60, 110, .14); --aurora: .32; --grid-line: rgba(30, 64, 120, .06);
   } }
   :root[data-theme="light"] .spotlight { mix-blend-mode: multiply; opacity: .25; }
@@ -289,7 +289,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; filter: blur(70px); opacity: var(--aurora); }
   .aurora span { position: absolute; display: block; border-radius: 50%; will-change: transform; }
   .aurora .a1 { width: 48vw; height: 48vw; left: -8vw; top: -12vh; background: radial-gradient(circle, rgba(34,211,238,.55), transparent 66%); animation: drift1 24s ease-in-out infinite; }
-  .aurora .a2 { width: 42vw; height: 42vw; right: -10vw; top: -6vh; background: radial-gradient(circle, rgba(168,85,247,.5), transparent 66%); animation: drift2 29s ease-in-out infinite; }
+  .aurora .a2 { width: 42vw; height: 42vw; right: -10vw; top: -6vh; background: radial-gradient(circle, rgba(16,185,129,.42), transparent 66%); animation: drift2 29s ease-in-out infinite; }
   .aurora .a3 { width: 40vw; height: 40vw; left: 32vw; top: 22vh; background: radial-gradient(circle, rgba(56,189,248,.4), transparent 66%); animation: drift3 33s ease-in-out infinite; }
   @keyframes drift1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(9vw,7vh) scale(1.14); } }
   @keyframes drift2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-8vw,9vh) scale(1.1); } }
@@ -297,7 +297,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   #agents { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
   .grid { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 35%, transparent 78%); mask-image: radial-gradient(120% 90% at 50% 0%, #000 35%, transparent 78%); }
   .spotlight { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: .55; mix-blend-mode: screen; background: radial-gradient(380px circle at var(--mx, 72%) var(--my, 14%), rgba(56, 189, 248, .14), transparent 62%); }
-  .scroll-progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: 0 50%; z-index: 60; pointer-events: none; background: linear-gradient(90deg, var(--accent), var(--sky) 55%, var(--violet)); box-shadow: 0 0 16px rgba(34, 211, 238, .6); }
+  .scroll-progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: 0 50%; z-index: 60; pointer-events: none; background: linear-gradient(90deg, var(--accent), var(--sky) 55%, var(--emerald)); box-shadow: 0 0 16px rgba(34, 211, 238, .6); }
 
   /* liquid glass */
   .glass { position: relative; background: var(--panel); border: 1px solid var(--edge); border-radius: 22px; -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .06); }

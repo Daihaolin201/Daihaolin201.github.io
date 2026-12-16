@@ -57,7 +57,7 @@ function setup(root: HTMLElement) {
     controls();
   }
   function marker(point: Point, kind: 'human' | 'robot' | 'source') {
-    const stroke = { human: '#ffbb83', robot: '#b0b9ff', source: '#a3f1bc' }[kind];
+    const stroke = { human: '#ffbb83', robot: '#60a5fa', source: '#a3f1bc' }[kind];
     const g = svg('g', { transform: moveTo(point), stroke, 'stroke-width': '3', fill: 'none', 'data-mark-kind': kind });
     if (kind === 'human') g.append(svg('path', {d: 'M0 -12 12 0 0 12 -12 0Z'}));
     else if (kind === 'robot') g.append(svg('rect',{x:-8,y:-8,width:16,height:16,rx:1}));
@@ -97,7 +97,7 @@ function setup(root: HTMLElement) {
     const { guess: human, robot, source } = result;
     get('[data-reveal-marks]').replaceChildren(marker(human, 'human'), marker(robot, 'robot'), marker(source, 'source'));
     const lines = get('[data-probe-lines]');
-    for (const [from, stroke] of [[human, '#ffbb83'], [robot, '#b0b9ff']] as const) {
+    for (const [from, stroke] of [[human, '#ffbb83'], [robot, '#60a5fa']] as const) {
       lines.append(svg('line', { x1:from.x*8,y1:from.y*8,x2:source.x*8,y2:source.y*8,stroke,'stroke-width':2,'stroke-dasharray':'6 5' }));
     }
     // Compare the same one-decimal precision shown to the player.

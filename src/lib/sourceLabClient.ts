@@ -2,7 +2,7 @@ import { clamp, FIELD, INITIAL_SOURCE, search, STARTS, type Point, type SearchMo
 
 type Run = ReturnType<typeof search>;
 const svgNamespace = 'http://www.w3.org/2000/svg';
-const colors = ['#73e0ef', '#a4b1ff', '#ffb486'];
+const colors = ['#73e0ef', '#38bdf8', '#ffb486'];
 const modes: SearchMode[] = ['independent', 'shared'];
 
 function makeSvg(tag: string, attributes: Record<string, string>) {

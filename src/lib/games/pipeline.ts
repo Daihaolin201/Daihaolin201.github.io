@@ -6,7 +6,7 @@ export default function mount(root: HTMLElement, lang: Lang): Game {
   const W = 420, H = 300, CH = 96;
   const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const names = [tr(lang, 'Product', '产品'), tr(lang, 'Marketing', '市场'), tr(lang, 'Sales', '销售'), tr(lang, 'Operations', '运营')];
-  const cols = [C.teal, C.blue, C.amber, '#b8a7ff'];
+  const cols = [C.teal, C.blue, C.amber, '#34d399'];
   const BW = 160, BH = 70;
   const ctr = [{ x: 90, y: 64 }, { x: 330, y: 64 }, { x: 330, y: 236 }, { x: 90, y: 236 }];
   const mgr = { x: 210, y: 150, r: 30 };

@@ -37,7 +37,10 @@ test('the alert is marked as PGR feedback and carries no feedback text, name or 
   assert.match(head, /^From: donglinli\.com <site@donglinli\.com>\r\nTo: <owner@example\.org>\r\n/);
   assert.equal(decode(head.match(/Subject: =\?UTF-8\?B\?(.+)\?=/)[1]), '[PGR feedback] Wellbeing');
   const text = decode(body);
-  assert.match(text, /Topic: Wellbeing/); assert.match(text, /Reply email given: yes/); assert.match(text, /quoted anonymously: no/); assert.match(text, /https:\/\/desk\.donglinli\.com\/admin\?tab=feedback#pgr-feedback/);
+  assert.match(text, /Topic: Wellbeing/); assert.match(text, /Reply email given: yes/); assert.match(text, /quoted anonymously: no/); assert.match(text, /https:\/\/desk\.donglinli\.com/);
+  assert.ok(!text.includes('tab='), 'default fallback does not hardcode internal tab query');
+  const customBody = decode(buildFeedbackNotice({ category: 'wellbeing', hasEmail: false, mayQuote: true }, 'site@donglinli.com', 'owner@example.org', new Date(Date.UTC(2026, 10, 22)), 'id2', 'https://desk.example.invalid/inbox').split('\r\n\r\n')[1]);
+  assert.match(customBody, /https:\/\/desk\.example\.invalid\/inbox/);
 });
 
 const items = [

@@ -290,7 +290,7 @@ export function projectContent(lang: Language): Project[] {
   },
   {
     id: 'mengfu-exoskeleton', title: t('Cable-Driven Upper-Limb Assistive Exoskeleton', '穿戴式上肢绳驱助力外骨骼'),
-    context: t('Shanghai Mengfu Education Technology', '上海梦浮教育科技公司'), date: t('Aug. 2023', '2023.08'),
+    context: t('Shanghai Mengfu Education Technology Co., Ltd.', '上海梦浮教育科技公司'), date: t('Aug. 2023', '2023.08'),
     blurb: t("A wearable electromechanical prototype for carrying and upper-limb lifting assistance: a back-mounted motor drum and pulley group transmits assistive torque through Bowden cables to twin arm cuffs, controlled by a waist-mounted embedded switch box with travel-limit protection.", "面向搬运与上肢抬举辅助的穿戴式机电原型：背部集成电机卷筒与导向滑轮组，经鲍登线与拉索向双臂护具传递辅助力矩，由腰部嵌入式控制盒完成按键与负载触发及限位保护。"),
     part: t('mechanical–electrical integration, cable routing, motor drive and limit-protection firmware', '机电集成、拉索路径、电机驱动与限位保护固件'),
     steps: [
@@ -326,7 +326,7 @@ export function projectContent(lang: Language): Project[] {
   },
   {
     id: 'mengfu-wallclimber', title: t('Eight-Servo Linkage Wall-Climbing Robot', '八舵机连杆负压爬墙机器人'),
-    context: t('Shanghai Mengfu Education Technology', '上海梦浮教育科技公司'), date: t('Aug. 2023', '2023.08'),
+    context: t('Shanghai Mengfu Education Technology Co., Ltd.', '上海梦浮教育科技公司'), date: t('Aug. 2023', '2023.08'),
     blurb: t("A multi-legged vertical wall-climbing prototype built around eight high-torque bus servos, a lightweight timber-and-bracket frame and a negative-pressure suction cavity. Coordinated alternating-leg phase interpolation keeps adhesion stable while stepping across smooth vertical surfaces.", "基于八路高扭矩舵机、轻量化连杆机架与腹部负压吸附腔体搭建的垂直面爬墙机器人原型。通过多通道相位插值编排交替抬腿步态，在光滑墙面行进中保持负压吸附与重心稳定。"),
     part: t('mechanical linkage assembly, suction sealing checks, power distribution and multi-channel Arduino gait firmware', '连杆底盘装配、负压吸附密封验证、电源分配及 Arduino 多通道步态固件调试'),
     steps: [
@@ -354,7 +354,7 @@ export function projectContent(lang: Language): Project[] {
   },
   {
     id: 'mengfu-quadrotor', title: t('M8N-GPS Autonomous Quadrotor UAV', 'M8N GPS 导航四旋翼无人机'),
-    context: t('Shanghai Mengfu Education Technology', '上海梦浮教育科技公司'), date: t('Aug. 2023', '2023.08'),
+    context: t('Shanghai Mengfu Education Technology Co., Ltd.', '上海梦浮教育科技公司'), date: t('Aug. 2023', '2023.08'),
     blurb: t("A custom X-frame quadrotor UAV integrating brushless ESC power distribution, a raised u-blox M8N GPS and magnetometer module, a six-channel FS-iA6B radio link with failsafe and cascaded attitude/position PID hover tuning.", "自制 X 型四旋翼无人机样机：集成无刷电调与配电布线、抬高式 u-blox M8N GPS/磁罗盘模块、FS-iA6B 六通道遥控失控保护链路，并完成姿态内环与位置定高外环的串级 PID 整定与悬停实测。"),
     part: t('airframe wiring, ESC calibration, M8N GPS/compass mounting, FS-iA6B failsafe setup and PID hover tuning', '机架与配电布线、电调校准、M8N GPS/罗盘安装调试、FS-iA6B 失控保护配置及 PID 悬停整定'),
     steps: [
@@ -389,7 +389,7 @@ export function projectContent(lang: Language): Project[] {
   },
   {
     id: 'mengfu-gravity-car', title: t('IMU Tilt-Controlled Wireless Vehicle', 'IMU 重力倾角无线遥控小车'),
-    context: t('Shanghai Mengfu Education Technology', '上海梦浮教育科技公司'), date: t('Jun. 2023', '2023.06'),
+    context: t('Shanghai Mengfu Education Technology Co., Ltd.', '上海梦浮教育科技公司'), date: t('Jun. 2023', '2023.06'),
     blurb: t("A two-wheel differential robot car driven by handheld IMU pitch-and-roll gestures over a wireless UART link. An Arduino UNO chassis controller renders live link and range telemetry on a 1602 LCD and invokes HC-SR04 ultrasonic auto-braking near obstacles.", "采用手持三轴 IMU 倾角手势无线控制的双轮差速小车：发射端解算俯仰与横滚倾角经无线串口下发，车载 Arduino UNO 在 1602 LCD 上实时回显遥测状态，并结合前置 HC-SR04 超声波模块实现近距自动刹停防撞。"),
     part: t('handheld IMU transmitter, wireless framing, Arduino UNO motor mixing, 1602 LCD telemetry and HC-SR04 braking logic', '手持 IMU 发射端、无线帧校验、Arduino UNO 差速混控、1602 LCD 遥测及 HC-SR04 超声防撞逻辑'),
     steps: [
@@ -424,7 +424,7 @@ export function projectContent(lang: Language): Project[] {
   },
   {
     id: 'mengfu-solar-thermal', title: t('Closed-Loop Solar Thermal Collector Controller', '太阳能集热器智能温控装置'),
-    context: t('Shanghai Mengfu Education Technology', '上海梦浮教育科技公司'), date: t('Jul. 2023', '2023.07'),
+    context: t('Shanghai Mengfu Education Technology Co., Ltd.', '上海梦浮教育科技公司'), date: t('Jul. 2023', '2023.07'),
     blurb: t("An automated temperature-control unit for a solar thermal collector and storage tank: multi-point waterproof sensors drive hysteresis-based circulation pump and solenoid valve actuation with dry-burn relief and anti-freeze safety interlocks.", "面向太阳能集热阵列与储水箱的闭环温控装置：通过多点防水温度探头采集集热端与水箱温差，结合迟滞控制律驱动循环水泵与电磁阀联动，并集成防干烧过温泄放与低温防冻循环保护。"),
     part: t('multi-point temperature acquisition, differential hysteresis control firmware, pump/valve relay driving and bench validation', '多点温度采集电路、温差迟滞控制固件、水泵与电磁阀继电器驱动及箱体联调测试'),
     steps: [

@@ -129,7 +129,7 @@
         if (packets.length < 24 && Math.random() < 0.3) {
           const a = agents[(Math.random() * agents.length) | 0];
           if (Math.hypot(a.x - source.x, a.y - source.y) < SRC_LINK) {
-            packets.push({ fa: a, fb: source, t: 0, sp: rand(0.015, 0.03), c: "#c084fc", max: SRC_LINK });
+            packets.push({ fa: a, fb: source, t: 0, sp: rand(0.015, 0.03), c: "#34d399", max: SRC_LINK });
           } else {
             const b = agents[(Math.random() * agents.length) | 0];
             if (b !== a && Math.hypot(a.x - b.x, a.y - b.y) < LINK) packets.push({ fa: a, fb: b, t: 0, sp: rand(0.02, 0.045), c: "#22d3ee", max: LINK });
@@ -157,7 +157,7 @@
             if (d < LINK) { ctx.globalAlpha = (1 - d / LINK) * 0.3; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
           }
         }
-        for (const a of agents) { const d = Math.hypot(a.x - source.x, a.y - source.y); if (d < SRC_LINK) { ctx.globalAlpha = (1 - d / SRC_LINK) * 0.16; ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(source.x, source.y); ctx.stroke(); } }
+        for (const a of agents) { const d = Math.hypot(a.x - source.x, a.y - source.y); if (d < SRC_LINK) { ctx.globalAlpha = (1 - d / SRC_LINK) * 0.16; ctx.strokeStyle = "#10b981"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(source.x, source.y); ctx.stroke(); } }
         ctx.globalAlpha = 1;
         // comet trails
         for (const a of agents) {
@@ -172,8 +172,8 @@
         ctx.globalAlpha = 1;
         for (const a of agents) { ctx.beginPath(); ctx.fillStyle = "#7dd3fc"; ctx.shadowColor = "#22d3ee"; ctx.shadowBlur = 10; ctx.arc(a.x, a.y, 2.7, 0, 6.2832); ctx.fill(); }
         const pulse = 1 + Math.sin(frame * 0.06) * 0.28;
-        ctx.beginPath(); ctx.fillStyle = "#c084fc"; ctx.shadowColor = "#a855f7"; ctx.shadowBlur = 26 * pulse; ctx.arc(source.x, source.y, 4.6 * pulse, 0, 6.2832); ctx.fill();
-        ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 1; ctx.arc(source.x, source.y, 10 * pulse + 4, 0, 6.2832); ctx.stroke();
+        ctx.beginPath(); ctx.fillStyle = "#34d399"; ctx.shadowColor = "#10b981"; ctx.shadowBlur = 26 * pulse; ctx.arc(source.x, source.y, 4.6 * pulse, 0, 6.2832); ctx.fill();
+        ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.strokeStyle = "#10b981"; ctx.lineWidth = 1; ctx.arc(source.x, source.y, 10 * pulse + 4, 0, 6.2832); ctx.stroke();
         ctx.globalAlpha = 1; ctx.shadowBlur = 0;
         // communication packets
         for (const p of packets) {
@@ -226,7 +226,7 @@
         const l1 = Math.max(tr / 2 + disc, 1), l2 = Math.max(tr / 2 - disc, 1);
         const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy);
         ctx.save();
-        ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 1;
+        ctx.strokeStyle = "#10b981"; ctx.lineWidth = 1;
         ctx.setLineDash([5, 7]); ctx.lineDashOffset = -frame * 0.35; ctx.globalAlpha = 0.3;
         ctx.beginPath(); ctx.ellipse(mx, my, Math.sqrt(l1) * 1.3, Math.sqrt(l2) * 1.3, ang, 0, 6.2832); ctx.stroke();
         ctx.setLineDash([]); ctx.globalAlpha = 0.42;
@@ -277,7 +277,7 @@
               const t = (i + 1) / n;
               parts.push({ x: lx + dx * t + (Math.random() - 0.5) * 4, y: ly + dy * t + (Math.random() - 0.5) * 4,
                 vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6 - 0.25,
-                life: 1, r: 1 + Math.random() * 1.8, c: Math.random() < 0.7 ? "#22d3ee" : "#a855f7" });
+                life: 1, r: 1 + Math.random() * 1.8, c: Math.random() < 0.7 ? "#22d3ee" : "#10b981" });
             }
           }
           lx = e.clientX; ly = e.clientY;
@@ -310,7 +310,7 @@
           for (let i = 0; i < 22; i++) {
             const a = Math.PI * 2 * i / 22, s = 3 + Math.random() * 3.5;
             parts.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
-              life: 1, r: 1.6 + Math.random() * 1.8, c: i % 2 ? "#c084fc" : "#22d3ee" });
+              life: 1, r: 1.6 + Math.random() * 1.8, c: i % 2 ? "#34d399" : "#22d3ee" });
           }
           if (window.__scatter) window.__scatter(e.clientX, e.clientY);
           wake();
@@ -320,7 +320,7 @@
         for (let i = 0; i < 14; i++) {
           const a = Math.PI * 2 * i / 14, s = 1.5 + Math.random() * 2.2;
           parts.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
-            life: 1, r: 1.4 + Math.random() * 1.6, c: i % 3 ? "#22d3ee" : "#c084fc" });
+            life: 1, r: 1.4 + Math.random() * 1.6, c: i % 3 ? "#22d3ee" : "#34d399" });
         }
         if (window.__deployBeacon) window.__deployBeacon(e.clientX, e.clientY);
         wake();

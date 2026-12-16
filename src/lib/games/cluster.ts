@@ -6,7 +6,7 @@ const NAMES: Record<g.KindId, [string, string]> = {
   matlab: ['MATLAB sweep', 'MATLAB 参数扫描'], gpu: ['GPU training', 'GPU 训练'], mc: ['Monte Carlo', '蒙特卡洛模拟'],
   cfd: ['CFD run', '流体仿真'], post: ['Post-processing', '后处理'], ctrl: ['Controller tuning', '控制器调参'],
 };
-const COLORS: Record<g.KindId, string> = { matlab: '#7ce0d2', gpu: '#7aa8ff', mc: '#f59ac4', cfd: '#ffcc8e', post: '#b5e07c', ctrl: '#c9a6ff' };
+const COLORS: Record<g.KindId, string> = { matlab: '#7ce0d2', gpu: '#7aa8ff', mc: '#f59ac4', cfd: '#ffcc8e', post: '#b5e07c', ctrl: '#60a5fa' };
 const CELL_H = 38;
 
 const CSS = `

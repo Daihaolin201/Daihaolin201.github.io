@@ -13,7 +13,10 @@ test('the alert email is valid MIME and carries the message in UTF-8', () => {
   const subject = decode(head.match(/Subject: =\?UTF-8\?B\?(.+)\?=/)[1]);
   assert.equal(subject, 'New message on donglinli.com from 小明');
   const text = decode(body);
-  assert.ok(text.includes('你好！想聊聊合作。') && text.includes('xm@example.org') && text.includes('agreed to show it on the wall') && text.includes('https://desk.donglinli.com/admin?tab=feedback'));
+  assert.ok(text.includes('你好！想聊聊合作。') && text.includes('xm@example.org') && text.includes('agreed to show it on the wall') && text.includes('https://desk.donglinli.com'));
+  assert.ok(!text.includes('tab='), 'default fallback does not hardcode internal tab query');
+  const customText = decode(buildNotice({ name: 'A', contact: '', body: 'hi', wantPublic: false, lang: 'en' }, 'a@b.c', 'd@e.f', new Date(0), 'id2', 'https://desk.example.invalid/custom').split('\r\n\r\n')[1]);
+  assert.ok(customText.includes('https://desk.example.invalid/custom'));
   assert.ok(body.split('\r\n').every(line => line.length <= 76), 'base64 lines are wrapped');
 });
 
