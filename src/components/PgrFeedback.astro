@@ -21,6 +21,7 @@ const t = zh ? {
   quote: '允许在向院系或 Doctoral Academy 反映时匿名引用',
   send: '提交意见', sending: '正在提交……', sent: '意见已提交。',
   errors: { category: '请选择类别。', empty: '请输入意见内容。', 'too-long': `意见不能超过 ${max} 字。`, 'bad-email': '邮箱格式不正确，可留空。', rate: '提交过于频繁，请稍后再试。', busy: '今日提交已达上限，请明天再试。', network: '网络错误，请稍后再试。', generic: '提交失败，请稍后再试。' },
+  roBadge: '只读模式', roNotice: '当前处于只读模式：博士生意见箱提交表单已隐藏并禁用。',
   honeypot: '请勿填写此项', noJs: `意见箱需启用 JavaScript，也可发送邮件至 ${publicEmail}。`, roleLink: '查看履历',
 } : {
   title: 'PGR feedback', description: 'For EEE doctoral researchers and teaching assistants. Feedback is consolidated and raised with the department and the Doctoral Academy.',
@@ -28,13 +29,18 @@ const t = zh ? {
   name: 'Name', email: 'Email', optional: 'optional', anonHint: 'Anonymous unless you add a name or email. Email is used only to reply.',
   quote: 'May be quoted anonymously when raised with the department or the Doctoral Academy',
   send: 'Send feedback', sending: 'Sending…', sent: 'Feedback sent.',
-  errors: { category: 'Choose a topic.', empty: 'Enter your feedback.', 'too-long': `Feedback is limited to ${max.toLocaleString('en-GB')} characters.`, 'bad-email': 'Enter a valid email address or leave it blank.', rate: 'Too many submissions. Try again later.', busy: 'Daily limit reached. Try again tomorrow.', network: 'Network error. Try again shortly.', generic: 'Not sent. Try again later.' },
+  errors: { category: 'Choose a topic.', empty: 'Enter your feedback.', 'too-long': `Feedback is limited to ${max.toLocaleString('en-GB')} characters.`, 'bad-email': 'Enter a valid email address or leave it blank.', rate: 'Too many submissions. Try again later.', busy: 'Daily limit reached. Try again tomorrow.', 'read-only': 'Read-only mode is active; submissions are disabled.', network: 'Network error. Try again shortly.', generic: 'Not sent. Try again later.' },
+  roBadge: 'Read-only', roNotice: 'Read-only mode is active: the PGR feedback submission form is hidden and disabled.',
   honeypot: 'Leave this field empty', noJs: `The feedback form requires JavaScript. Email ${publicEmail} also works.`, roleLink: 'Full profile',
 };
 ---
 <ToolPage tool="pgr" lang={lang} title={t.title} description={t.description}>
+  <div class="ro-banner" data-readonly-banner hidden role="status">
+    <span class="ro-badge">{t.roBadge}</span>
+    <span>{t.roNotice}</span>
+  </div>
   <div class="fb-board form-board" data-feedback-box data-lang={lang} data-copy={JSON.stringify({ sending: t.sending, sent: t.sent, errors: t.errors })}>
-    <form class="fb-form form-panel" novalidate>
+    <form class="fb-form form-panel" data-write-control novalidate>
       <fieldset class="topics" data-field aria-describedby="fb-topic-error">
         <legend>{t.topic}</legend>
         <div class="choices">

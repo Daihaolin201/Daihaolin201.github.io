@@ -33,9 +33,9 @@ const lists = [
     <div class="nf-meta">
       <span class="nf-code" aria-label="HTTP 404">404</span>
       <code class="nf-path" data-nf-path hidden></code>
-      <div class="nf-lang-toggle" role="group" aria-label="Language / 语言">
+      <div class="nf-lang-toggle" role="group" aria-label="Language">
         <button type="button" class="nf-switch" data-nf-switch="en" aria-pressed="true" hidden>English</button>
-        <button type="button" class="nf-switch" data-nf-switch="zh" aria-pressed="false" hidden>中文</button>
+        <button type="button" class="nf-switch" data-nf-switch="zh" aria-pressed="false" hidden>ZH</button>
       </div>
     </div>
 
@@ -53,12 +53,11 @@ const lists = [
       <a class="nf-btn" href="/zh/cv/">在线简历</a>
     </div>
 
-    <p class="nf-zh" data-nf-copy="en" lang="zh-CN">找不到这个页面。网址可能有误，或页面已移动。</p>
-    <p class="nf-zh" data-nf-copy="zh" hidden lang="en">Page not found. The address may be mistyped, or the page has moved.</p>
+    <p class="nf-zh" data-nf-copy="zh" hidden lang="zh-CN">找不到这个页面。网址可能有误，或页面已移动。</p>
 
     <div class="nf">
       {lists.map(({ lang, label, home, quick }) => (
-        <nav class="nf-list" aria-label={label} lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+        <nav class="nf-list" data-nf-copy={lang} hidden={lang === 'zh'} aria-label={label} lang={lang === 'zh' ? 'zh-CN' : 'en'}>
           <span class="nf-list-head">{label}</span>
           <a class="nf-home" href={lang === 'zh' ? '/zh/' : '/'}>{home}</a>
           {quick.map(item => <a href={item.href}>{item.label}</a>)}

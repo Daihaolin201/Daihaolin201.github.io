@@ -17,7 +17,7 @@ const cardUrl = new URL(zh ? '/zh/hi/' : '/hi/', Astro.site).href;
     <div class="identity">
       <img class="monogram" src="/images/dl-touch.png" width="52" height="52" alt="" />
       <h1 id="card-name">{zh ? '李栋林' : 'Donglin Li'}</h1>
-      <p class="other-name" lang={zh ? 'en' : 'zh-CN'}>{zh ? 'Donglin (Dennis) Li' : 'Dennis · 李栋林'}</p>
+      <p class="other-name" lang={zh ? 'en' : 'en'}>{zh ? 'Donglin (Dennis) Li' : 'Dennis Li'}</p>
       <div class="affiliation">
         <p>{zh ? '电气与电子工程博士研究生' : 'PhD Researcher in Electrical and Electronic Engineering'}</p>
         <p>{zh ? '曼彻斯特大学' : 'The University of Manchester'}</p>
@@ -25,7 +25,7 @@ const cardUrl = new URL(zh ? '/zh/hi/' : '/hi/', Astro.site).href;
       <p class="research">{zh ? '研究方向：端侧 AI、模型量化与高效推理系统。' : 'Research: edge AI, model quantization and efficient inference systems.'}</p>
       <div class="actions">
         <a class="save-contact" download="Donglin-Li.vcf" href="/donglin-li.vcf">{zh ? '存入通讯录' : 'Save contact'}<span aria-hidden="true"> ↓</span></a>
-        <button class="share-card" hidden type="button" data-url={cardUrl} data-lang={lang}>{zh ? '分享名片' : 'Share card'}<span aria-hidden="true"> ↗</span></button>
+        <button class="share-card" hidden type="button" data-url={cardUrl} data-lang={lang}>{zh ? '分享名片' : 'Share card'}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></button>
       </div>
       <p class="share-status" aria-live="polite"></p>
     </div>
@@ -39,7 +39,7 @@ const cardUrl = new URL(zh ? '/zh/hi/' : '/hi/', Astro.site).href;
     <div class="contact-links">
       <a href={'mailto:' + publicEmail}>{publicEmail}</a>
       <a href={home}>{zh ? '个人主页' : 'Academic website'}</a>
-      <a href={scholar.href} target="_blank" rel="noopener noreferrer">{zh ? '谷歌学术' : 'Google Scholar'} <span aria-hidden="true">↗</span></a>
+      <a href={scholar.href} target="_blank" rel="noopener noreferrer">{zh ? '谷歌学术' : 'Google Scholar'}<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
     </div>
   </article>
 </ToolPage>

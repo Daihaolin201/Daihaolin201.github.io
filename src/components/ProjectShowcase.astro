@@ -26,8 +26,8 @@ const projects = PROJECTS.map(m => {
     item.part ?? '',
     ...item.stack,
     CATEGORIES[m.cat].en,
-    CATEGORIES[m.cat].zh,
-    ...m.tags.flatMap(id => [id, TAGS[id].en, TAGS[id].zh]),
+    ...(zh ? [CATEGORIES[m.cat].zh] : []),
+    ...m.tags.flatMap(id => (zh ? [id, TAGS[id].en, TAGS[id].zh] : [id, TAGS[id].en])),
   ].join(' ').toLowerCase();
   return { ...item, ...m, why: m.featured && t(m.featured.en, m.featured.zh), searchIndex };
 }).sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
@@ -43,6 +43,7 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
         type="search"
         class="pb-search"
         data-pb-search
+        data-readonly-safe
         autocomplete="off"
         spellcheck="false"
         aria-label={t('Search projects by keyword or tech stack', '按关键词或技术栈检索项目')}
@@ -96,7 +97,7 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
             <p class="pb-context">{p.context}<time>{p.date}</time></p>
             <p class="pb-blurb"><LinkedText text={p.blurb} /></p>
             {p.part && <p class="pb-part"><b>{t('My part', '负责')}</b><LinkedText text={p.part} /></p>}
-            <p class="pb-jump"><a href={'#' + p.id + '-game'} data-open-game={p.id}><span aria-hidden="true">▶</span>{t('Jump to the game', '直接试玩')}<small>{p.game.title}</small></a></p>
+            <p class="pb-jump"><a href={'#' + p.id + '-game'} data-open-game={p.id}><span class="pb-play-tri" aria-hidden="true"></span>{t('Jump to the game', '直接试玩')}<small>{p.game.title}</small></a></p>
           </header>
           <div class="pb-explain">
             <div class="pb-steps" role="group" aria-label={t('How it works, step by step', '分步看它怎么工作')}>
@@ -924,7 +925,7 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
                       <g transform="translate(54 84)"><path d="M-4.5-1V-4.5a4.5 4.5 0 0 1 9 0V-1" fill="none" stroke="#ffcc8e" stroke-width="1.5"/><rect x="-6.5" y="-1" width="13" height="10" rx="2" fill="#ffcc8e"/></g>
                       <text x="86" y="88" text-anchor="middle" fill="#ffcc8e" font-size="8.5">HMAC</text>
                       <rect x="18" y="106" width="110" height="24" rx="5" fill="#14303e" stroke="#7aa8ff" stroke-width="1.2"/>
-                      <text x="73" y="121.5" text-anchor="middle" fill="#cfe0ff" font-size="9">127.0.0.1 bridge</text>
+                      <text x="73" y="121.5" text-anchor="middle" fill="#cfe0ff" font-size="9">loopback bridge</text>
                       <rect x="18" y="148" width="110" height="24" rx="5" fill="#153c45" stroke="#7ce0d2" stroke-width="1.2"/>
                       <text x="73" y="163.5" text-anchor="middle" fill="#d8f7f2" font-size="9">SSH session</text>
                       <path d="M73 62 V74 M73 95 V106 M73 130 V148" stroke="#8fb0c2" stroke-width="1.2"/>
@@ -1053,7 +1054,7 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
             {p.links.length > 0 && <div class="pb-links">{p.links.map(l => <a href={l.href} {...extAttrs(l.href)}>{l.label}</a>)}</div>}
           </div>
           <details class="play" data-game={p.id} id={p.id + '-game'}>
-            <summary><span class="play-icon" aria-hidden="true">▶</span><span><b>{t('Play: ', '试玩：')}{p.game.title}</b><small>{p.game.goal}</small></span></summary>
+            <summary><span class="play-icon" aria-hidden="true"><span class="pb-play-tri"></span></span><span><b>{t('Play: ', '试玩：')}{p.game.title}</b><small>{p.game.goal}</small></span></summary>
             <div class="play-body"></div>
           </details>
         </article>
@@ -1072,7 +1073,8 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
   .pb-jump { margin: .7rem 0 0; }
   .pb-jump a { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: 0 .9rem 0 .7rem; border: 1px solid var(--edge-strong); border-radius: 999px; background: var(--chip-bg); color: var(--text); font-size: .86rem; font-weight: 600; text-decoration: none; }
   .pb-jump a:hover { border-color: var(--accent); }
-  .pb-jump span { color: var(--accent); font-size: .72rem; }
+  .pb-play-tri { display: inline-block; width: 0; height: 0; margin-left: 2px; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; }
+  .pb-jump .pb-play-tri { color: var(--accent); }
   .pb-jump small { color: var(--muted); font-weight: 400; font-size: .82rem; }
   .pb-jump small::before { content: "· "; }
   details.play { border: 1px solid #2f6a66; border-radius: 14px; background: #0b1823; box-shadow: 0 10px 30px rgba(2, 8, 20, .25); }
@@ -1159,13 +1161,12 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
   .pb-empty p { margin: 0; color: var(--muted); font-size: .94rem; }
   .pb[data-empty] .pb-body { display: none; }
 
-  .pb-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.1rem; }
-  .pb-filter { min-height: 38px; padding: 0 .95rem; border-radius: 999px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); font: 600 .88rem var(--sans); cursor: pointer; }
+  .pb-filters { display: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; gap: .4rem; margin-bottom: .7rem; padding-bottom: .15rem; }
+  .pb-filter { flex: none; min-height: 36px; padding: 0 .82rem; border-radius: 9px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); font: 600 .84rem var(--sans); cursor: pointer; white-space: nowrap; }
   .pb-filter:hover:where(:not(:disabled):not([aria-disabled="true"])) { border-color: var(--accent); }
   .pb-filter span { margin-left: .3rem; color: var(--faint); font-weight: 500; }
   .pb-filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .pb-filter[aria-pressed="true"] span { color: inherit; opacity: .94; }
-  .pb-filters { display: none; }
   .pb[data-ready] .pb-filters { display: flex; }
 
   .pb-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
@@ -1175,7 +1176,7 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
   .pb-list li[hidden] { display: none; }
   .pb-item { display: grid; gap: .4rem; padding: .7rem .85rem; border-radius: 12px; border: 1px solid transparent; color: var(--text); text-decoration: none; }
   .pb-item:hover { background: var(--hover); color: var(--text); }
-  .pb-item[aria-current="true"] { background: var(--selected); border-color: var(--edge-strong); }
+  .pb-item[aria-current="true"], .pb-item[data-kbd-focus="true"] { background: var(--selected); border-color: var(--accent); }
   .pb-item-title { font-weight: 650; line-height: 1.3; }
   .pb-item-meta, .lbls { display: flex; flex-wrap: wrap; gap: .35rem; }
 
@@ -1280,7 +1281,8 @@ const usedTags = (Object.keys(TAGS) as TagId[]).filter(id => tagCount(id) > 0);
     .pb-gallery[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 768px) {
-    .pb-filter, .pb-tagfilters .pb-filter, .pb-step, .pb-reset, .pb-empty-reset, .pb-clear, .pb-jump a, .pb-links a { min-height: 44px; min-width: 44px; }
+    .pb-filter, .pb-tagfilters .pb-filter, .pb-step, .pb-reset, .pb-empty-reset, .pb-clear, .pb-jump a, .pb-links a, .pb-blurb a, .pb-part a, .pb-facts a { min-height: 44px; min-width: 44px; }
+    .pb-blurb a, .pb-part a, .pb-facts a { display: inline-flex; align-items: center; }
     .pb-search-wrap { max-width: none; }
   }
   @media (max-width: 640px) {

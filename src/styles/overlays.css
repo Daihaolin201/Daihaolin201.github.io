@@ -1,0 +1,384 @@
+/* Shared styles for Read-Only enforcement, Cmd/Ctrl+K Command Palette, BibTeX Direct-Inspection Drawer, and Moderation Undo Toast.
+   Strictly zero-purple (all hues <= 207 deg or warm amber/emerald/crimson) and WCAG AA >= 4.5:1 across light and dark modes. */
+
+:root[data-readonly="1"] [data-write-control],
+:root[data-readonly="1"] form:not([data-readonly-safe]),
+:root[data-readonly="1"] [data-moderation-trigger],
+:root[data-readonly="1"] [data-moderation-panel] {
+  display: none !important;
+}
+
+.ro-banner {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--edge-strong);
+  background: var(--selected);
+  color: var(--text);
+  font-size: .9rem;
+  line-height: 1.5;
+  transform: translateZ(0);
+}
+.ro-banner[hidden] { display: none; }
+.ro-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: .15rem .5rem;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 .74rem var(--mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+/* Header Cmd/Ctrl+K trigger */
+.cmdk-trigger {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 34px;
+  min-width: 34px;
+  padding: 0 .6rem;
+  border-radius: 9px;
+  border: 1px solid var(--edge-strong);
+  background: var(--chip-bg, transparent);
+  color: var(--muted);
+  font: 500 .8rem var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cmdk-trigger[hidden] { display: none; }
+.cmdk-trigger:hover { border-color: var(--accent); color: var(--text); }
+.cmdk-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: .08rem .35rem;
+  border-radius: 5px;
+  border: 1px solid var(--edge-strong);
+  font: 600 .72rem var(--mono);
+  color: var(--text);
+}
+
+/* Command Palette Dialog */
+.cmdk-backdrop,
+.bib-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(4, 15, 22, .82);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.cmdk-backdrop[hidden],
+.bib-backdrop[hidden] { display: none; }
+
+.cmdk-dialog {
+  position: fixed;
+  top: min(12vh, 96px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  width: min(640px, calc(100vw - 24px));
+  max-height: min(72vh, 560px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid var(--edge-strong);
+  background: var(--menu-bg, var(--sunk));
+  color: var(--text);
+  box-shadow: 0 24px 64px rgba(3, 10, 16, .48);
+  overflow: hidden;
+}
+.cmdk-dialog[hidden] { display: none; }
+.cmdk-head {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .65rem .75rem;
+  border-bottom: 1px solid var(--edge);
+}
+.cmdk-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 .65rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 500 .96rem var(--sans);
+}
+.cmdk-input::placeholder { color: var(--faint); opacity: 1; }
+.cmdk-input:focus { outline: none; }
+.cmdk-close {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 .65rem;
+  border-radius: 9px;
+  border: 1px solid var(--edge-strong);
+  background: var(--chip-bg, transparent);
+  color: var(--muted);
+  font: 600 .78rem var(--mono);
+  cursor: pointer;
+}
+.cmdk-close:hover { border-color: var(--accent); color: var(--text); }
+.cmdk-list {
+  list-style: none;
+  margin: 0;
+  padding: .45rem;
+  overflow-y: auto;
+  display: grid;
+  gap: .2rem;
+}
+.cmdk-group {
+  padding: .45rem .65rem .2rem;
+  font: 700 .74rem var(--sans);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.cmdk-item {
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  gap: .1rem;
+  text-align: left;
+  padding: .55rem .75rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.cmdk-item[data-active],
+.cmdk-item:hover {
+  background: var(--selected);
+  border-color: var(--edge-strong);
+}
+.cmdk-item-title { font-weight: 600; font-size: .92rem; line-height: 1.35; }
+.cmdk-item-sub { font-size: .78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmdk-empty { padding: 1.2rem .8rem; color: var(--muted); font-size: .9rem; text-align: center; }
+.cmdk-foot {
+  padding: .5rem .85rem;
+  border-top: 1px solid var(--edge);
+  color: var(--faint);
+  font-size: .78rem;
+}
+
+/* Right-Side BibTeX Direct-Inspection Drawer */
+.bib-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 88;
+  width: min(540px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--menu-bg, var(--sunk));
+  color: var(--text);
+  border-left: 1px solid var(--edge-strong);
+  box-shadow: -18px 0 56px rgba(3, 10, 16, .45);
+}
+.bib-drawer[hidden] { display: none; }
+.bib-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--edge);
+  background: var(--panel-strong, var(--sunk));
+}
+.bib-drawer-eyebrow {
+  font: 700 .84rem var(--mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.bib-drawer-nav { display: flex; align-items: center; gap: .35rem; }
+.bib-icon-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 .7rem;
+  border-radius: 9px;
+  border: 1px solid var(--edge-strong);
+  background: var(--chip-bg, transparent);
+  color: var(--text);
+  font: 600 .84rem var(--sans);
+  cursor: pointer;
+}
+.bib-icon-btn.bib-close { font-size: 1.25rem; line-height: 1; padding: 0; }
+.bib-icon-btn:hover:where(:not(:disabled)) { border-color: var(--accent); color: var(--accent); }
+.bib-drawer-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 1.1rem 1.15rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+}
+.bib-drawer-body > * { min-width: 0; flex-shrink: 0; }
+.bib-meta-row { display: flex; flex-wrap: wrap; gap: .4rem; }
+.bib-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: .18rem .55rem;
+  border-radius: 6px;
+  border: 1px solid var(--edge-strong);
+  background: var(--chip-bg, transparent);
+  color: var(--muted);
+  font: 600 .76rem var(--sans);
+}
+.bib-pill.year { font-family: var(--mono); color: var(--text); }
+.bib-pill.first { background: var(--tint-teal); border-color: transparent; color: var(--ink-teal); }
+.bib-pill.state { color: var(--faint); }
+.bib-title { margin: 0; font: 600 1.2rem/1.35 var(--serif); color: var(--text); }
+.bib-authors { margin: -.35rem 0 0; font-size: .92rem; color: var(--muted); }
+.bib-authors strong { color: var(--text); font-weight: 700; }
+.bib-venue { margin: -.45rem 0 0; font-size: .88rem; color: var(--faint); font-style: italic; }
+:lang(zh-CN) .bib-venue { font-style: normal; }
+.bib-summary {
+  padding: .8rem .95rem;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: var(--chip-bg, var(--sunk));
+  display: grid;
+  gap: .35rem;
+}
+.bib-summary p { margin: 0; font-size: .9rem; line-height: 1.6; color: var(--text); }
+.bib-section-label {
+  font: 700 .74rem var(--sans);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.bib-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.bib-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 .95rem;
+  border-radius: 10px;
+  border: 1px solid var(--edge-strong);
+  background: var(--chip-bg, var(--sunk));
+  color: var(--text);
+  font: 600 .86rem var(--sans);
+  cursor: pointer;
+}
+.bib-btn:hover { border-color: var(--accent); }
+.bib-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.bib-btn.primary:hover { filter: brightness(1.07); }
+.bib-status { margin: -.35rem 0 0; font-size: .86rem; font-weight: 600; color: var(--ink-teal, var(--ok)); }
+.bib-status:empty { display: none; }
+.bib-code-wrap {
+  border-radius: 12px;
+  border: 1px solid var(--edge-strong);
+  background: #07141d;
+  overflow: hidden;
+}
+.bib-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .5rem .8rem;
+  border-bottom: 1px solid #1d3948;
+  background: #0a1b26;
+}
+.bib-code-head .bib-section-label { color: #8cb2c4; }
+.bib-citekey { font: 600 .78rem var(--mono); color: #7ce0d2; }
+.bib-pre {
+  margin: 0;
+  padding: .85rem .9rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 .8rem/1.6 var(--mono);
+  color: #e4f1f6;
+}
+.bib-tok-entry { color: #7ce0d2; font-weight: 700; }
+.bib-tok-key { color: #ffd596; font-weight: 700; }
+.bib-tok-field { color: #7dd3fc; }
+.bib-tok-value { color: #e4f1f6; }
+.bib-tok-punct { color: #8fb2c2; }
+.bib-fallback {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid #1d3948;
+  padding: .7rem .85rem;
+  background: #0a1b26;
+  color: #e4f1f6;
+  font: 400 .8rem/1.5 var(--mono);
+}
+.bib-plain-wrap {
+  padding: .8rem .95rem;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: var(--chip-bg, var(--sunk));
+  display: grid;
+  gap: .3rem;
+}
+.bib-plain-text { margin: 0; font-size: .86rem; line-height: 1.6; color: var(--muted); }
+.bib-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 1rem;
+  padding-top: .35rem;
+  border-top: 1px solid var(--edge);
+}
+.bib-foot-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* 5-second Undo Toast for guestbook moderation */
+.undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  max-width: calc(100vw - 24px);
+  padding: .65rem .85rem .65rem 1.05rem;
+  border-radius: 12px;
+  border: 1px solid var(--accent);
+  background: var(--menu-bg, var(--sunk));
+  color: var(--text);
+  box-shadow: 0 18px 48px rgba(3, 10, 16, .45);
+  font-size: .9rem;
+}
+.undo-toast[hidden] { display: none; }
+.undo-toast-btn {
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 .9rem;
+  border-radius: 9px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 .86rem var(--sans);
+  cursor: pointer;
+}
+.undo-toast-btn:hover { filter: brightness(1.08); }
+
+@media (max-width: 768px) {
+  .cmdk-trigger { min-width: 44px; min-height: 44px; padding: 0 .55rem; }
+  .cmdk-trigger .cmdk-label { display: none; }
+}

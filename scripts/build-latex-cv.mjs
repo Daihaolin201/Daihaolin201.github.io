@@ -362,8 +362,8 @@ export function checkLatexCvs(outDir = fileURLToPath(new URL('cv-latex', ROOT_UR
       missing.push(filename);
       continue;
     }
-    const actual = readFileSync(filePath, 'utf8');
-    if (actual !== expected) {
+    const actual = readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n');
+    if (actual !== expected.replace(/\r\n/g, '\n')) {
       drifted.push(filename);
     }
   }

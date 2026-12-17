@@ -60,6 +60,7 @@ const DESK_MODERATION_GET = new Set([
   '/api/desk/feedback/export',
 ]);
 const DESK_MODERATION_ITEM = /^\/api\/desk\/(?:messages|feedback)\/\d{1,12}$/;
+const DESK_MODERATION_POST = new Set(['/api/desk/messages/undo']);
 
 export function normalizeHubInboxPath(pathname: string): string {
   if (pathname === '/api/hub-inbox') return '/api/desk';
@@ -71,6 +72,7 @@ export function normalizeHubInboxPath(pathname: string): string {
 export function isDeskModerationRoute(pathname: string, method: string): boolean {
   const path = normalizeHubInboxPath(pathname).replace(/\/+$/, '');
   if (method === 'GET') return DESK_MODERATION_GET.has(path);
+  if (method === 'POST') return DESK_MODERATION_POST.has(path);
   if (method === 'PATCH' || method === 'DELETE') return DESK_MODERATION_ITEM.test(path);
   return false;
 }

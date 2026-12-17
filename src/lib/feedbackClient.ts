@@ -1,9 +1,9 @@
 import { solveParallel } from '../worker/pow';
 import { clearOnInput, markField } from './formErrors';
+import { enforceReadOnlyDom, isReadOnlyMode } from './readOnlyClient';
 
-// Only the real site (or a local test server) has the API; mirrors such as GitHub Pages send visitors to the canonical page.
-// The box lives on its own subdomain; mirrors (GitHub Pages) send visitors there, where the API is.
-if (!['pgr.donglinli.com', 'donglinli.com', 'localhost', '127.0.0.1'].includes(location.hostname))
+// The box lives on its own subdomain; HTTPS mirrors (GitHub Pages) redirect there, where the API is.
+if (location.protocol === 'https:' && location.hostname !== 'pgr.donglinli.com' && location.hostname !== 'donglinli.com')
   location.replace('https://pgr.donglinli.com/' + (document.documentElement.lang.startsWith('zh') ? '?lang=zh' : ''));
 
 interface Copy { sending: string; sent: string; errors: Record<string, string> }
@@ -12,6 +12,10 @@ const root = document.querySelector<HTMLElement>('[data-feedback-box]');
 if (root) setup(root);
 
 function setup(root: HTMLElement) {
+  if (isReadOnlyMode()) {
+    enforceReadOnlyDom(document);
+    return;
+  }
   const copy: Copy = JSON.parse(root.dataset.copy!);
   const form = root.querySelector<HTMLFormElement>('.fb-form')!;
   const status = form.querySelector<HTMLElement>('.status')!;

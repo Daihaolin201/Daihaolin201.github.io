@@ -1,5 +1,6 @@
 /** Request routing for the site Worker; kept free of Workers-only imports so tests can load it in Node. */
-import { extractBearerToken, isDeskModerationRoute, normalizeHubInboxPath } from './http.ts';
+import { evaluateReadOnlyRequest, isWriteMethod } from '../lib/readOnlyPolicy.ts';
+import { extractBearerToken, isDeskModerationRoute, json, normalizeHubInboxPath } from './http.ts';
 
 export interface Env {
   ORIGIN: string;
@@ -236,6 +237,10 @@ export const router = {
   },
 };
 
+const CHALLENGE_ROUTES = /^\/api\/(?:message|feedback)\/challenge\/?$/;
+const readOnlyBlocked = (reason: string | null) =>
+  json({ error: 'read-only', reason: reason ?? 'mode' }, 403, { 'x-read-only': '1' });
+
 async function routeRequest(request: Request, url: URL, env: Env): Promise<Response> {
   const pgrHost = env.PGR_ORIGIN ? new URL(env.PGR_ORIGIN).hostname : '';
   if (pgrHost && url.hostname === pgrHost) return pgr(request, url, env);
@@ -248,6 +253,10 @@ async function routeRequest(request: Request, url: URL, env: Env): Promise<Respo
   if (url.hostname !== new URL(env.ORIGIN).hostname) return reject(404); // e.g. the workers.dev address: the API lives on the real domain only
   if (!ROUTES.test(url.pathname)) return reject(404);
   if (!METHODS.has(request.method)) return reject(405);
+  const ro = evaluateReadOnlyRequest(request, url);
+  if (ro.readOnly && (isWriteMethod(request.method) || CHALLENGE_ROUTES.test(url.pathname))) {
+    return readOnlyBlocked(ro.reason);
+  }
   if (HUB_INBOX_API.test(url.pathname)) {
     if (!isDeskModerationRoute(url.pathname, request.method)) return reject(404);
     if (extractBearerToken(request) === null) return reject(401);
@@ -271,6 +280,10 @@ async function pgr(request: Request, url: URL, env: Env): Promise<Response> {
   if (url.pathname.startsWith('/api/')) {
     if (!FEEDBACK_ROUTES.test(url.pathname)) return reject(404);
     if (!METHODS.has(request.method)) return reject(405);
+    const ro = evaluateReadOnlyRequest(request, url);
+    if (ro.readOnly && (isWriteMethod(request.method) || CHALLENGE_ROUTES.test(url.pathname))) {
+      return readOnlyBlocked(ro.reason);
+    }
     if (request.method !== 'GET' && request.method !== 'HEAD' && request.headers.get('origin') !== env.PGR_ORIGIN) return reject(403);
     const headers = new Headers(request.headers);
     headers.set('x-client-ip', request.headers.get('cf-connecting-ip') ?? '0.0.0.0');

@@ -6,29 +6,59 @@ const { lang } = Astro.props;
 const zh = lang === 'zh';
 const t = zh ? {
   title: '留言', description: '合作、问题或建议，欢迎留言。',
+  roBadge: '只读模式', roNotice: '当前处于只读归档模式：可浏览公开留言墙，留言提交与审核写入控件已完全隐藏并禁用。',
   name: '称呼', optional: '可不填', contact: '联系方式', contactHint: '需要回复请留邮箱或微信，不公开显示。',
   message: '留言内容', counter: '字',
   publicLabel: '同意公开到留言墙（审核后显示称呼和留言，不显示联系方式）',
-  privacy: '默认不公开。',
+  privacy: '默认不公开；所有公开留言均经人工审核，联系方式永不展示。',
   send: '发送留言', sending: '正在发送……', sent: '留言已发送。', sentPublic: '留言已发送，审核后显示在留言墙。',
-  errors: { empty: '请输入留言内容。', 'too-long': '留言不能超过 2000 字。', 'bad-contact': '联系方式里不能包含 < 或 >。', rate: '发送过于频繁，请稍后再试。', busy: '今日留言已达上限。', network: '网络错误，请稍后再试。', generic: '发送失败，请稍后再试或发送邮件。' },
-  wall: '留言墙', wallIntro: '经留言人同意并审核后公开的留言。', wallEmpty: '暂无公开留言。', anonymous: '匿名访客', reply: '回复', loading: '正在加载……', wallError: '留言墙加载失败。',
+  errors: { empty: '请输入留言内容（至少 2 个字符）。', 'too-long': '留言不能超过 2000 字。', 'bad-contact': '联系方式里不能包含 < 或 >。', rate: '发送过于频繁，请稍后再试。', busy: '今日留言已达上限。', 'read-only': '当前处于只读模式，禁止提交。', network: '网络错误，请稍后再试。', generic: '发送失败，请稍后再试或发送邮件。' },
+  wall: '公开留言墙', wallIntro: '经留言人同意并审核后公开的留言。', wallEmpty: '暂无公开留言。', anonymous: '匿名访客', reply: '作者回复', loading: '正在加载……', wallError: '留言墙加载失败。',
+  filterAll: '全部', filterReplied: '已回复', wallCountTpl: '{n} 条公开留言',
   honeypot: '请勿填写此项', noJs: '留言需启用 JavaScript，也可发送邮件。',
+  modOpen: '审核管理', modTitle: '留言审核与治理（持久化 + 5 秒撤销）', modTokenLabel: '管理员访问密钥', modTokenPlaceholder: '输入管理员密钥解锁审核队列（仅存内存）',
+  modUnlock: '解锁审核队列', modLock: '退出审核', modAuthErr: '密钥无效或未授权。', modLoaded: '已同步持久化留言队列。',
+  modApprove: '批准上墙', modHide: '撤下留言墙', modArchive: '归档', modSpam: '标记垃圾', modDelete: '删除', modSaveReply: '保存回复', modReplyPlaceholder: '填写公开回复内容…',
+  modUndo: '撤销', modRestored: '已回写存储并撤销刚才的审核操作。', modUndoErr: '撤销失败或已过期。',
+  modDone: { approve: '已批准上墙', hide: '已撤下留言墙', archive: '已归档留言', spam: '已标记为垃圾', delete: '已删除留言', reply: '已保存回复' },
+  modTabs: { pending: '待审核', inbox: '收件箱', wall: '已上墙', archived: '已归档', all: '全部' },
+  modEmpty: '当前筛选下暂无留言。',
 } : {
   title: 'Leave a message', description: 'Questions, collaboration ideas and feedback are welcome.',
+  roBadge: 'Read-only', roNotice: 'Read-only mode is active: you can browse the public wall, while submission and moderation write controls are completely hidden and disabled.',
   name: 'Name', optional: 'optional', contact: 'Contact', contactHint: 'Add an email or other handle for a reply. Never shown publicly.',
   message: 'Message', counter: 'characters',
   publicLabel: 'Show on the public wall after review (name and message only, never contact details)',
-  privacy: 'Private by default.',
+  privacy: 'Private by default. Public entries appear only after manual review; contact details are never published.',
   send: 'Send message', sending: 'Sending…', sent: 'Message sent.', sentPublic: 'Message sent. It will appear on the wall after review.',
-  errors: { empty: 'Enter a message.', 'too-long': 'Messages are limited to 2,000 characters.', 'bad-contact': 'The contact field cannot contain < or >.', rate: 'Too many messages. Try again later.', busy: 'Daily message limit reached.', network: 'Network error. Try again shortly.', generic: 'Message not sent. Try again later or send an email.' },
-  wall: 'Public wall', wallIntro: 'Messages shown with the writer’s consent, after review.', wallEmpty: 'No public messages yet.', anonymous: 'Anonymous visitor', reply: 'Reply', loading: 'Loading…', wallError: 'The wall failed to load.',
+  errors: { empty: 'Enter a message (at least 2 characters).', 'too-long': 'Messages are limited to 2,000 characters.', 'bad-contact': 'The contact field cannot contain < or >.', rate: 'Too many messages. Try again later.', busy: 'Daily message limit reached.', 'read-only': 'Read-only mode is active; submissions are disabled.', network: 'Network error. Try again shortly.', generic: 'Message not sent. Try again later or send an email.' },
+  wall: 'Public wall', wallIntro: 'Messages shown with the writer’s consent, after review.', wallEmpty: 'No public messages yet.', anonymous: 'Anonymous visitor', reply: 'Author reply', loading: 'Loading…', wallError: 'The wall failed to load.',
+  filterAll: 'All', filterReplied: 'Replied', wallCountTpl: '{n} public messages',
   honeypot: 'Leave this field empty', noJs: 'Messaging requires JavaScript. Email also works.',
+  modOpen: 'Moderation', modTitle: 'Guestbook Moderation (Persistent + 5s Undo)', modTokenLabel: 'Admin moderation key', modTokenPlaceholder: 'Enter admin key to unlock moderation (memory-only)',
+  modUnlock: 'Unlock queue', modLock: 'Lock', modAuthErr: 'Invalid or unauthorized moderation key.', modLoaded: 'Moderation queue synced from storage.',
+  modApprove: 'Approve to wall', modHide: 'Hide from wall', modArchive: 'Archive', modSpam: 'Mark spam', modDelete: 'Delete', modSaveReply: 'Save reply', modReplyPlaceholder: 'Write a public reply…',
+  modUndo: 'Undo', modRestored: 'Previous moderation state restored in storage.', modUndoErr: 'Undo failed or expired.',
+  modDone: { approve: 'Approved to wall', hide: 'Removed from wall', archive: 'Message archived', spam: 'Marked as spam', delete: 'Message deleted', reply: 'Reply saved' },
+  modTabs: { pending: 'Pending', inbox: 'Inbox', wall: 'On wall', archived: 'Archived', all: 'All' },
+  modEmpty: 'No messages in this moderation filter.',
+};
+const clientCopy = {
+  sending: t.sending, sent: t.sent, sentPublic: t.sentPublic, errors: t.errors,
+  anonymous: t.anonymous, reply: t.reply, wallEmpty: t.wallEmpty, wallError: t.wallError, wallCountTpl: t.wallCountTpl,
+  modAuthErr: t.modAuthErr, modLoaded: t.modLoaded, modApprove: t.modApprove, modHide: t.modHide,
+  modArchive: t.modArchive, modSpam: t.modSpam, modDelete: t.modDelete, modSaveReply: t.modSaveReply,
+  modReplyPlaceholder: t.modReplyPlaceholder, modUndo: t.modUndo, modRestored: t.modRestored, modUndoErr: t.modUndoErr,
+  modDone: t.modDone, modEmpty: t.modEmpty,
 };
 ---
 <ToolPage tool="message" lang={lang} title={t.title} description={t.description}>
-  <div class="msg-board form-board" data-message-board data-lang={lang} data-copy={JSON.stringify({ sending: t.sending, sent: t.sent, sentPublic: t.sentPublic, errors: t.errors, anonymous: t.anonymous, reply: t.reply, wallEmpty: t.wallEmpty, wallError: t.wallError })}>
-    <form class="msg-form form-panel" novalidate>
+  <div class="ro-banner" data-readonly-banner hidden role="status">
+    <span class="ro-badge">{t.roBadge}</span>
+    <span>{t.roNotice}</span>
+  </div>
+  <div class="msg-board form-board" data-message-board data-lang={lang} data-copy={JSON.stringify(clientCopy)}>
+    <form class="msg-form form-panel" data-write-control novalidate>
       <div class="row">
         <div class="field">
           <label for="msg-name">{t.name} <small>{t.optional}</small></label>
@@ -53,9 +83,46 @@ const t = zh ? {
       <noscript><p class="status">{t.noJs}</p></noscript>
     </form>
     <section class="wall form-panel" aria-labelledby="wall-title">
-      <h2 id="wall-title">{t.wall}</h2>
-      <p class="wall-intro">{t.wallIntro}</p>
+      <div class="wall-head">
+        <div>
+          <h2 id="wall-title">{t.wall}</h2>
+          <p class="wall-intro">{t.wallIntro}</p>
+        </div>
+        <button type="button" class="mod-toggle-btn" data-moderation-trigger data-write-control hidden aria-expanded="false" aria-controls="msg-moderation-panel">{t.modOpen}</button>
+      </div>
+      <div class="wall-bar">
+        <div class="wall-filters" role="group" aria-label={t.wall}>
+          <button type="button" class="wall-chip" data-wall-filter="all" aria-pressed="true">{t.filterAll}</button>
+          <button type="button" class="wall-chip" data-wall-filter="replied" aria-pressed="false">{t.filterReplied}</button>
+        </div>
+        <span class="wall-count" data-wall-count aria-live="polite"></span>
+      </div>
       <ul class="wall-list" data-wall><li class="wall-note">{t.loading}</li></ul>
+    </section>
+
+    <section id="msg-moderation-panel" class="mod-panel form-panel" data-moderation-panel data-write-control hidden aria-labelledby="mod-title">
+      <div class="mod-head">
+        <h2 id="mod-title">{t.modTitle}</h2>
+        <button type="button" class="mod-lock-btn" data-mod-lock hidden>{t.modLock}</button>
+      </div>
+      <form class="mod-auth-form" data-mod-auth-form data-write-control novalidate>
+        <div class="field">
+          <label for="mod-key-input">{t.modTokenLabel}</label>
+          <input id="mod-key-input" name="token" type="password" autocomplete="off" placeholder={t.modTokenPlaceholder} />
+        </div>
+        <div class="actions">
+          <button type="submit">{t.modUnlock}</button>
+          <p class="status" data-mod-status role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <div class="mod-workspace" data-mod-workspace hidden>
+        <div class="mod-tabs" role="group" aria-label={t.modTitle}>
+          {Object.entries(t.modTabs).map(([key, label]) => (
+            <button type="button" class="wall-chip" data-mod-tab={key} aria-pressed={key === 'all' ? 'true' : 'false'}>{label}</button>
+          ))}
+        </div>
+        <ul class="mod-list" data-mod-list></ul>
+      </div>
     </section>
   </div>
 </ToolPage>
@@ -66,14 +133,43 @@ const t = zh ? {
 
 <style>
   .msg-board { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
-  .wall-intro { margin: 0 0 16px; font-size: .88rem; color: var(--muted); line-height: 1.5; }
-  .wall-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .wall-list :global(li) { border: 1px solid var(--edge); border-radius: 12px; padding: 13px 15px; background: var(--sunk); }
-  .wall-list :global(.wall-note) { color: var(--muted); font-size: .92rem; }
-  .wall-list :global(.who) { display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; color: var(--faint); }
-  .wall-list :global(.who strong) { color: var(--text); font-weight: 600; }
-  .wall-list :global(.text) { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; font-size: .95rem; }
+  :global(:root[data-readonly="1"]) .msg-board { grid-template-columns: minmax(0, 1fr); }
+  .wall-head, .mod-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .6rem 1rem; }
+  .wall-intro { margin: 0 0 12px; font-size: .88rem; color: var(--muted); line-height: 1.5; }
+  .wall-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 14px; }
+  .wall-filters, .mod-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .wall-chip, .mod-toggle-btn, .mod-lock-btn {
+    min-height: 36px; min-width: 44px; padding: 0 .75rem; border-radius: 8px;
+    border: 1px solid var(--edge-strong); background: var(--sunk); color: var(--text);
+    font: 600 .82rem var(--sans); cursor: pointer;
+  }
+  .wall-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .wall-chip:hover, .mod-toggle-btn:hover, .mod-lock-btn:hover { border-color: var(--accent); }
+  .mod-toggle-btn[hidden], .mod-lock-btn[hidden] { display: none; }
+  .wall-count { font-size: .82rem; font-weight: 600; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .wall-list, .mod-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .wall-list :global(li), .mod-list :global(li) { border: 1px solid var(--edge); border-radius: 12px; padding: 13px 15px; background: var(--sunk); }
+  .wall-list :global(.wall-note), .mod-list :global(.wall-note) { color: var(--muted); font-size: .92rem; }
+  .wall-list :global(.who), .mod-list :global(.who) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; font-size: .84rem; color: var(--faint); }
+  .wall-list :global(.who strong), .mod-list :global(.who strong) { color: var(--text); font-weight: 600; }
+  .wall-list :global(.text), .mod-list :global(.text) { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; font-size: .95rem; }
   .wall-list :global(.reply) { margin: 11px 0 0; padding: 9px 12px; border-left: 3px solid var(--accent); background: var(--selected); border-radius: 0 8px 8px 0; font-size: .9rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
   .wall-list :global(.reply b) { display: block; font-size: .78rem; color: var(--link); margin-bottom: 3px; }
+  .mod-panel { grid-column: 1 / -1; }
+  .mod-panel[hidden], .mod-workspace[hidden] { display: none; }
+  .mod-tabs { margin: .8rem 0 1rem; }
+  .mod-list :global(.mod-badges) { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
+  .mod-list :global(.mod-pill) { display: inline-flex; align-items: center; padding: .15rem .5rem; border-radius: 6px; border: 1px solid var(--edge-strong); font-size: .74rem; font-weight: 600; color: var(--muted); }
+  .mod-list :global(.mod-pill.live) { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+  .mod-list :global(.mod-actions) { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; }
+  .mod-list :global(.mod-btn) { min-height: 44px; min-width: 44px; padding: 0 .75rem; border-radius: 8px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); font: 600 .82rem var(--sans); cursor: pointer; }
+  .mod-list :global(.mod-btn:hover) { border-color: var(--accent); }
+  .mod-list :global(.mod-btn.primary) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .mod-list :global(.mod-btn.danger) { border-color: var(--bad); color: var(--bad); }
+  .mod-list :global(.mod-reply-row) { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .65rem; }
+  .mod-list :global(.mod-reply-input) { flex: 1 1 220px; min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--edge-strong); background: var(--bg2); color: var(--text); }
   @media (max-width: 860px) { .msg-board { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 768px) {
+    .wall-chip, .mod-toggle-btn, .mod-lock-btn { min-height: 44px; min-width: 44px; }
+  }
 </style>

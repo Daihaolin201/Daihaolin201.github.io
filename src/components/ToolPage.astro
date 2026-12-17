@@ -1,5 +1,6 @@
 ---
 import { navShort, navTools, siteTools, toolUrl, type Language, type Tool } from '../data/siteTools';
+import '../styles/overlays.css';
 
 /** Shared shell for the tool pages. Without a `tool` (the 404 page) there is no canonical address, menu or language switch. */
 interface Props { lang: Language; tool?: Tool; title: string; description: string }
@@ -21,7 +22,7 @@ const shareImage = new URL('/images/dl-share-v2.jpg', Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
     <script is:inline src="/assets/theme-init.js"></script>
-    <meta name="theme-color" content="#091324" />
+    <meta name="theme-color" content="#071219" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {tool ? <>
@@ -47,13 +48,16 @@ const shareImage = new URL('/images/dl-share-v2.jpg', Astro.site).href;
   </head>
   <body>
     <a class="skip" href="#tool-main">{chinese ? '跳至内容' : 'Skip to content'}</a>
-    <header class="mast">
+    <header class="mast" data-tool-mast>
       <div class="frame mast-inner">
         <a class="identity" href={onSite(chinese ? '/zh/' : '/')}>
-          <img src="/images/dl-touch.png" width="34" height="34" alt="" />
+          <img src="/images/dl-touch.png" width="28" height="28" alt="" />
           <span>{chinese ? '李栋林' : 'Donglin Li'}</span>
         </a>
-        {showNav && <nav aria-label={chinese ? '网站导航' : 'Site navigation'}>
+        {showNav && <button type="button" class="mast-menu-btn" data-mast-toggle aria-controls="tool-site-nav" aria-expanded="false" aria-label={chinese ? '打开导航菜单' : 'Open navigation menu'} hidden>
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+        </button>}
+        {showNav && <nav id="tool-site-nav" aria-label={chinese ? '网站导航' : 'Site navigation'}>
           {navTools.map(key => {
             const short = chinese ? undefined : navShort[key];
             return <a href={onSite(toolUrl(key, lang))} aria-current={key === tool ? 'page' : undefined} class:list={{ 'has-short': short }}>
@@ -61,34 +65,66 @@ const shareImage = new URL('/images/dl-share-v2.jpg', Astro.site).href;
             </a>;
           })}
         </nav>}
+        <button type="button" class="cmdk-trigger" data-cmdk-open hidden aria-label={chinese ? '全站速达命令面板 (Ctrl+K)' : 'Quick command palette (Ctrl+K)'}>
+          <span class="cmdk-label">{chinese ? '速达' : 'Search'}</span>
+          <span class="cmdk-kbd" aria-hidden="true">⌘K</span>
+        </button>
         <button type="button" class="theme-btn" data-theme-toggle aria-label={chinese ? '切换深色和浅色' : 'Switch between dark and light'} data-label-dark={chinese ? '深色' : 'Dark'} data-label-light={chinese ? '浅色' : 'Light'}><svg class="i-moon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M15.5 12.8A6.5 6.5 0 0 1 7.2 4.5a6.5 6.5 0 1 0 8.3 8.3Z" fill="currentColor"/></svg><svg class="i-sun" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-        {tool && <a class="language" id="tool-language" href={toolUrl(tool, other)} lang={chinese ? 'en' : 'zh-CN'} hreflang={chinese ? 'en' : 'zh-CN'}>{chinese ? 'English' : '中文'}</a>}
+        {tool && <a class="language" id="tool-language" href={toolUrl(tool, other)} lang={chinese ? 'en' : 'zh-CN'} hreflang={chinese ? 'en' : 'zh-CN'} aria-label={chinese ? 'Switch to English' : 'Switch to Chinese'}>{chinese ? 'English' : 'ZH'}</a>}
       </div>
     </header>
     <main class="frame tool-main" id="tool-main">
-      {tool !== 'hi' && tool !== 'cv' && <header class="intro">
+      {tool !== 'hi' && tool !== 'cv' && <div class="intro">
         <h1>{title}</h1>
         <p>{description}</p>
-      </header>}
+      </div>}
       <slot />
     </main>
     <script>
+      import '../lib/readOnlyClient';
       import '../lib/theme';
       import '../lib/toolLanguage';
+      import '../lib/commandPalette';
+
+      const mast = document.querySelector<HTMLElement>('[data-tool-mast]');
+      const toggle = mast?.querySelector<HTMLButtonElement>('[data-mast-toggle]');
+      const nav = mast?.querySelector<HTMLElement>('#tool-site-nav');
+      if (mast && toggle && nav) {
+        mast.setAttribute('data-disclosure', '');
+        toggle.hidden = false;
+        const setOpen = (open: boolean) => {
+          mast.toggleAttribute('data-expanded', open);
+          toggle.setAttribute('aria-expanded', String(open));
+        };
+        toggle.addEventListener('click', () => setOpen(!mast.hasAttribute('data-expanded')));
+        nav.addEventListener('click', () => setOpen(false));
+        document.addEventListener('click', e => {
+          if (e.target instanceof Node && !mast.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && mast.hasAttribute('data-expanded')) {
+            setOpen(false);
+            toggle.focus();
+          }
+        });
+      }
     </script>
   </body>
 </html>
 <style is:global>
-  /* Same palette and type as the home page (HomePage.astro). Panels follow the theme; plots, maps and the contact card stay dark as screens. */
+  /* Oxford deep teal / slate blue palette (strictly H <= 207 deg, zero purple, WCAG AA >= 4.5:1). */
   :root {
     color-scheme: dark;
-    --bg: #060b18; --bg2: #0a1226; --glow: #12304a;
-    --text: #eaf0ff; --muted: #a6b6d6; --faint: #8797b8;
-    --accent: #22d3ee; --link: #67e8f9; --on-accent: #04121c;
-    --panel: linear-gradient(155deg, #111f38, #0c172a); --panel-shadow: 0 14px 40px rgba(2, 6, 18, .35);
-    --sunk: #0a1326; --edge: #24354f; --edge-strong: #36506c; --hover: rgba(125, 178, 255, .08); --selected: rgba(34, 211, 238, .12);
-    --ok: #8fe3b5; --ok-bg: rgba(143, 227, 181, .1); --bad: #ffab8f; --bad-bg: rgba(255, 155, 138, .1); --warm: #f6dfaf;
-    --mast: rgba(9, 16, 32, .86);
+    --bg: #071219; --bg2: #0a1922; --glow: #0f303e;
+    --text: #edf4f7; --muted: #a6becb; --faint: #8aa7b8;
+    --accent: #22d3ee; --link: #67e8f9; --on-accent: #04151c;
+    --panel: linear-gradient(155deg, #0e222e, #091821); --panel-strong: rgba(10, 24, 34, .92); --menu-bg: rgba(8, 20, 29, .97);
+    --panel-shadow: 0 14px 40px rgba(2, 9, 14, .38);
+    --sunk: #081620; --edge: rgba(120, 190, 215, .18); --edge-strong: rgba(120, 190, 215, .36);
+    --chip-bg: rgba(120, 190, 215, .08); --hover: rgba(120, 190, 215, .1); --selected: rgba(34, 211, 238, .14);
+    --tint-teal: rgba(45, 212, 191, .18); --ink-teal: #7debd9;
+    --ok: #8fe3b5; --ok-bg: rgba(143, 227, 181, .12); --bad: #ffab8f; --bad-bg: rgba(255, 155, 138, .12); --warm: #ffd596;
+    --mast: rgba(7, 18, 25, .92);
     --serif: Charter, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif SC", STSong, serif;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -98,23 +134,29 @@ const shareImage = new URL('/images/dl-share-v2.jpg', Astro.site).href;
   }
   :root[data-theme="light"] {
     color-scheme: light;
-    --bg: #eef3fb; --bg2: #e4ecf8; --glow: #d6e9f5;
-    --text: #0f1c33; --muted: #46597a; --faint: #4f6080;
-    --accent: #0b6680; --link: #0b6680; --on-accent: #ffffff;
-    --panel: rgba(255, 255, 255, .86); --panel-shadow: 0 14px 40px rgba(30, 60, 110, .09);
-    --sunk: #ffffff; --edge: rgba(30, 64, 120, .14); --edge-strong: rgba(30, 64, 120, .3); --hover: rgba(11, 102, 128, .06); --selected: rgba(11, 102, 128, .1);
-    --ok: #136642; --ok-bg: #e5f5ec; --bad: #b3361d; --bad-bg: #fcebe6; --warm: #8a5300;
-    --mast: rgba(255, 255, 255, .88);
+    --bg: #eef5f7; --bg2: #e3eef2; --glow: #d4eaef;
+    --text: #0c1f2b; --muted: #2f4959; --faint: #385363;
+    --accent: #085b73; --link: #085b73; --on-accent: #ffffff;
+    --panel: rgba(255, 255, 255, .88); --panel-strong: rgba(255, 255, 255, .96); --menu-bg: rgba(255, 255, 255, .98);
+    --panel-shadow: 0 14px 40px rgba(14, 52, 68, .09);
+    --sunk: #f9fcfd; --edge: rgba(18, 72, 92, .14); --edge-strong: rgba(18, 72, 92, .3);
+    --chip-bg: rgba(255, 255, 255, .8); --hover: rgba(11, 102, 128, .07); --selected: rgba(11, 102, 128, .11);
+    --tint-teal: rgba(13, 148, 136, .1); --ink-teal: #0f766e;
+    --ok: #0d6847; --ok-bg: #e5f5ec; --bad: #b42318; --bad-bg: #fcebe6; --warm: #8a5300;
+    --mast: rgba(255, 255, 255, .92);
   }
   @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --bg: #eef3fb; --bg2: #e4ecf8; --glow: #d6e9f5;
-    --text: #0f1c33; --muted: #46597a; --faint: #4f6080;
-    --accent: #0b6680; --link: #0b6680; --on-accent: #ffffff;
-    --panel: rgba(255, 255, 255, .86); --panel-shadow: 0 14px 40px rgba(30, 60, 110, .09);
-    --sunk: #ffffff; --edge: rgba(30, 64, 120, .14); --edge-strong: rgba(30, 64, 120, .3); --hover: rgba(11, 102, 128, .06); --selected: rgba(11, 102, 128, .1);
-    --ok: #136642; --ok-bg: #e5f5ec; --bad: #b3361d; --bad-bg: #fcebe6; --warm: #8a5300;
-    --mast: rgba(255, 255, 255, .88);
+    --bg: #eef5f7; --bg2: #e3eef2; --glow: #d4eaef;
+    --text: #0c1f2b; --muted: #2f4959; --faint: #385363;
+    --accent: #085b73; --link: #085b73; --on-accent: #ffffff;
+    --panel: rgba(255, 255, 255, .88); --panel-strong: rgba(255, 255, 255, .96); --menu-bg: rgba(255, 255, 255, .98);
+    --panel-shadow: 0 14px 40px rgba(14, 52, 68, .09);
+    --sunk: #f9fcfd; --edge: rgba(18, 72, 92, .14); --edge-strong: rgba(18, 72, 92, .3);
+    --chip-bg: rgba(255, 255, 255, .8); --hover: rgba(11, 102, 128, .07); --selected: rgba(11, 102, 128, .11);
+    --tint-teal: rgba(13, 148, 136, .1); --ink-teal: #0f766e;
+    --ok: #0d6847; --ok-bg: #e5f5ec; --bad: #b42318; --bad-bg: #fcebe6; --warm: #8a5300;
+    --mast: rgba(255, 255, 255, .92);
   } }
   :lang(zh-CN) { --serif: "Songti SC", "Noto Serif SC", STSong, "Source Han Serif SC", serif; }
   *, *::before, *::after { box-sizing: border-box; }
@@ -122,37 +164,39 @@ const shareImage = new URL('/images/dl-share-v2.jpg', Astro.site).href;
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
-  body { margin: 0; min-height: 100vh; line-height: 1.6; -webkit-font-smoothing: antialiased; background: radial-gradient(ellipse at 13% -15%, var(--glow) 0, transparent 48rem), linear-gradient(180deg, var(--bg), var(--bg2)) fixed; }
+  body { margin: 0; min-height: 100vh; line-height: 1.6; -webkit-font-smoothing: antialiased; background-color: var(--bg); background-image: radial-gradient(ellipse at 13% -15%, var(--glow) 0, transparent 48rem), linear-gradient(180deg, var(--bg), var(--bg2)); background-attachment: fixed; }
   button, input, select, textarea { font: inherit; }
   a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness: 1px; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .frame { width: min(1140px, calc(100% - 3rem)); margin-inline: auto; }
-  .mast { border-bottom: 1px solid var(--edge); background: var(--mast); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-  .mast-inner { display: flex; align-items: center; gap: .6rem; min-height: 68px; }
+  .frame { width: min(1140px, calc(100% - 2rem)); margin-inline: auto; }
+  .mast { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--edge); background: var(--mast); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .mast-inner { position: relative; display: flex; align-items: center; gap: .5rem; height: 48px; }
   .mast a { text-decoration: none; color: var(--muted); }
-  .mast .identity { display: inline-flex; align-items: center; min-height: 44px; gap: .65rem; color: var(--text); font: 600 1.05rem/1 var(--serif); margin-right: auto; white-space: nowrap; }
-  .identity img { border-radius: 9px; }
-  .mast nav { display: flex; align-self: stretch; gap: 1.35rem; margin-right: .75rem; }
-  .mast nav a { display: inline-flex; align-items: center; padding: .6rem .1rem; font-size: .9rem; white-space: nowrap; border-bottom: 2px solid transparent; }
-  .mast nav a[aria-current] { color: var(--text); border-color: var(--accent); }
+  .mast .identity { display: inline-flex; align-items: center; min-height: 44px; gap: .5rem; color: var(--text); font: 600 1rem/1 var(--serif); margin-right: auto; white-space: nowrap; }
+  .identity img { border-radius: 7px; }
+  .mast nav { display: flex; align-self: stretch; gap: 1.15rem; margin-right: .5rem; }
+  .mast nav a { display: inline-flex; align-items: center; padding: 0 .1rem; font-size: .88rem; white-space: nowrap; border-bottom: 2px solid transparent; }
+  .mast nav a[aria-current] { color: var(--text); border-color: var(--accent); font-weight: 600; }
   .mast nav .short { display: none; }
   .mast a:hover { color: var(--text); }
-  .theme-btn, .mast .language { flex: none; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--edge-strong); background: transparent; color: var(--text); }
+  .mast-menu-btn { display: none; flex: none; place-items: center; min-width: 44px; min-height: 44px; border-radius: 9px; border: 1px solid var(--edge-strong); background: transparent; color: var(--text); cursor: pointer; }
+  .mast-menu-btn[hidden] { display: none; }
+  .theme-btn, .mast .language { flex: none; display: inline-grid; place-items: center; min-width: 34px; min-height: 34px; border-radius: 9px; border: 1px solid var(--edge-strong); background: transparent; color: var(--text); }
   .theme-btn { cursor: pointer; }
-  .mast .language { padding: 0 .8rem; font-size: .85rem; font-weight: 500; }
-  .theme-btn:hover:where(:not(:disabled):not([aria-disabled="true"])), .mast .language:hover { border-color: var(--accent); }
+  .mast .language { padding: 0 .65rem; font-size: .82rem; font-weight: 600; }
+  .theme-btn:hover:where(:not(:disabled):not([aria-disabled="true"])), .mast .language:hover, .mast-menu-btn:hover { border-color: var(--accent); }
   .theme-btn .i-sun { display: none; }
   :root[data-theme="light"] .theme-btn .i-sun { display: block; }
   :root[data-theme="light"] .theme-btn .i-moon { display: none; }
   @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .theme-btn .i-sun { display: block; } :root:not([data-theme="dark"]) .theme-btn .i-moon { display: none; } }
-  .tool-main { padding-block: clamp(1.75rem, 4vw, 3.5rem) 3.75rem; }
-  .intro { margin: 0 0 1.6rem; }
-  .intro h1 { font: 600 clamp(2rem, 4.4vw, 3.1rem)/1.1 var(--serif); letter-spacing: -.01em; margin: 0 0 .6rem; text-wrap: balance; }
+  .tool-main { padding-block: clamp(1.25rem, 3.2vw, 2.5rem) 3.25rem; }
+  .intro { margin: 0 0 1.4rem; transform: translateZ(0); }
+  .intro h1 { font: 600 clamp(1.85rem, 4vw, 2.7rem)/1.12 var(--serif); letter-spacing: -.01em; margin: 0 0 .5rem; text-wrap: balance; }
   :lang(zh-CN) .intro h1 { letter-spacing: .02em; }
-  .intro p { font-size: clamp(1rem, 1.6vw, 1.1rem); line-height: 1.65; color: var(--muted); margin: 0; max-width: 68ch; text-wrap: pretty; }
+  .intro p { font-size: clamp(.98rem, 1.5vw, 1.06rem); line-height: 1.62; color: var(--muted); margin: 0; max-width: 68ch; text-wrap: pretty; }
   /* Form pages (message board and PGR feedback box) share these rules. */
   .form-board { display: grid; gap: 20px; align-items: start; color: var(--text); }
-  .form-panel { border: 1px solid var(--edge); border-radius: 16px; background: var(--panel); box-shadow: var(--panel-shadow); padding: clamp(18px, 2.6vw, 28px); min-width: 0; }
+  .form-panel { border: 1px solid var(--edge); border-radius: 16px; background: var(--panel); box-shadow: var(--panel-shadow); padding: clamp(18px, 2.6vw, 28px); min-width: 0; transform: translateZ(0); }
   .form-board h2 { margin: 0 0 6px; font: 600 1.25rem/1.3 var(--serif); }
   .form-board .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .form-board .field { margin-bottom: 14px; min-width: 0; }
@@ -160,7 +204,7 @@ const shareImage = new URL('/images/dl-share-v2.jpg', Astro.site).href;
   .form-board label, .form-board legend { display: block; font-size: .92rem; font-weight: 600; color: var(--text); }
   .form-board label small { color: var(--faint); font-weight: 400; margin-left: .35em; }
   .form-board input:not([type=checkbox]):not([type=radio]), .form-board textarea { display: block; width: 100%; margin-top: 7px; min-height: 46px; border: 1px solid var(--edge-strong); border-radius: 10px; padding: 10px 12px; background: var(--sunk); color: var(--text); line-height: 1.55; }
-  .form-board textarea { resize: vertical; min-height: 170px; }
+  .form-board textarea { resize: vertical; min-height: 160px; }
   .form-board input:focus, .form-board textarea:focus { border-color: var(--accent); outline: 2px solid var(--selected); outline-offset: 0; }
   .form-board [aria-invalid=true] { border-color: var(--bad) !important; }
   .form-board .field-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 6px; }
@@ -170,11 +214,11 @@ const shareImage = new URL('/images/dl-share-v2.jpg', Astro.site).href;
   .form-board .field-error::before, .form-board .status[data-kind=error]::before { content: "!"; display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; margin-right: .4em; border-radius: 50%; background: var(--bad); color: var(--sunk); font-size: .8em; font-weight: 800; vertical-align: .1em; }
   .form-board .hint, .form-board .privacy { font-size: .85rem; line-height: 1.55; color: var(--muted); margin: 8px 0 14px; }
   .form-board .counter { margin-left: auto; font-size: .78rem; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .form-board .check { display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; cursor: pointer; font-weight: 400; }
-  .form-board .check input { margin-top: .2rem; accent-color: var(--accent); width: 1.1rem; height: 1.1rem; flex: none; }
+  .form-board .check { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; line-height: 1.5; cursor: pointer; font-weight: 400; }
+  .form-board .check input { margin-top: .2rem; accent-color: var(--accent); width: 1.2rem; height: 1.2rem; flex: none; }
   .form-board .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
   .form-board .actions { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 18px; }
-  .form-board button[type=submit] { min-height: 46px; padding: 0 24px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 700; cursor: pointer; }
+  .form-board button[type=submit] { min-height: 46px; min-width: 44px; padding: 0 24px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 700; cursor: pointer; }
   .form-board button[type=submit]:hover:where(:not(:disabled):not([aria-disabled="true"])) { filter: brightness(1.08); }
   .form-board button[type=submit]:disabled, .form-board button[type=submit][aria-disabled="true"],
   .form-board button[type=submit]:disabled:hover, .form-board button[type=submit][aria-disabled="true"]:hover,
@@ -190,18 +234,31 @@ const shareImage = new URL('/images/dl-share-v2.jpg', Astro.site).href;
   /* A screen (plot, map, result board) keeps the dark palette in both themes. */
   .screen {
     color-scheme: dark; color: var(--text);
-    --text: #eaf0ff; --muted: #a6b6d6; --faint: #8797b8; --accent: #22d3ee; --link: #67e8f9; --on-accent: #04121c;
-    --panel: linear-gradient(155deg, #111f38, #0c172a); --sunk: #0a1326; --edge: #24354f; --edge-strong: #36506c;
-    --ok: #8fe3b5; --ok-bg: rgba(143, 227, 181, .1); --bad: #ffab8f; --bad-bg: rgba(255, 155, 138, .1); --warm: #f6dfaf;
+    --text: #edf4f7; --muted: #a6becb; --faint: #8aa7b8; --accent: #22d3ee; --link: #67e8f9; --on-accent: #04151c;
+    --panel: linear-gradient(155deg, #0e222e, #091821); --sunk: #081620; --edge: #24404f; --edge-strong: #36596c;
+    --ok: #8fe3b5; --ok-bg: rgba(143, 227, 181, .12); --bad: #ffab8f; --bad-bg: rgba(255, 155, 138, .12); --warm: #ffd596;
   }
   .skip { position: absolute; transform: translateY(-160%); background: var(--text); color: var(--bg); padding: .5rem .75rem; z-index: 5; }
   .skip:focus { transform: none; }
   @media (max-width: 780px) {
-    .frame { width: min(100% - 1.5rem, 1140px); }
-    .mast-inner { flex-wrap: wrap; gap: 0 .5rem; padding-top: .6rem; min-height: 0; }
-    .mast nav { order: 3; width: 100%; gap: 1.1rem; margin: .25rem 0 0; overflow-x: auto; scrollbar-width: none; }
-    .mast nav a { min-height: 44px; min-width: 44px; justify-content: center; font-size: .88rem; }
-    .intro { margin-bottom: 1.15rem; }
+    .frame { width: min(100% - 1rem, 1140px); }
+    .mast-inner { height: 52px; gap: .35rem; }
+    .theme-btn, .mast .language { min-width: 44px; min-height: 44px; }
+    .mast[data-disclosure] .mast-menu-btn { display: inline-grid; }
+    .mast[data-disclosure] nav { display: none; }
+    .mast[data-expanded] nav {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem;
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+      padding: .65rem; border-radius: 14px; border: 1px solid var(--edge-strong);
+      background: var(--menu-bg); box-shadow: var(--panel-shadow); margin: 0;
+    }
+    .mast[data-expanded] nav a {
+      display: flex; align-items: center; min-height: 44px; min-width: 44px;
+      padding: .4rem .65rem; border-radius: 9px; border-bottom: 0; font-size: .9rem;
+    }
+    .mast[data-expanded] nav a[aria-current] { background: var(--selected); color: var(--text); }
+    .intro { margin-bottom: 1.1rem; }
+    .tool-main a:not(.identity):not(.language) { min-height: 44px; min-width: 44px; }
   }
   @media (max-width: 640px) {
     .mast nav .has-short .full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

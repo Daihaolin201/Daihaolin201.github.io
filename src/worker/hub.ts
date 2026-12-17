@@ -1,4 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
+import { evaluateReadOnlyRequest, isWriteMethod } from '../lib/readOnlyPolicy.ts';
 import { b64url, fromB64url, hashPassword, hmac, randomToken, safeEqual, sha256Hex, verifyPassword } from './crypto.ts';
 import { clearedCookie, COOKIE, extractBearerToken, isDeskModerationRoute, json, readCookie, readJson, sameOrigin, SESSION_SECONDS, sessionCookie } from './http.ts';
 import { addrBucket } from './net.ts';
@@ -64,10 +65,15 @@ export class Hub extends DurableObject<Env> {
         CREATE TABLE IF NOT EXISTS challenges(id TEXT PRIMARY KEY, kind TEXT NOT NULL, expires_at INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS hits(bucket TEXT NOT NULL, ts INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS config(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS moderation_undo(
+          token TEXT PRIMARY KEY, kind TEXT NOT NULL, item_id INTEGER NOT NULL, action TEXT NOT NULL,
+          snapshot TEXT NOT NULL, expires_at INTEGER NOT NULL
+        );
         CREATE INDEX IF NOT EXISTS hits_bucket ON hits(bucket, ts);
         CREATE INDEX IF NOT EXISTS hits_ts ON hits(ts);
         CREATE INDEX IF NOT EXISTS sessions_exp ON sessions(expires_at);
         CREATE INDEX IF NOT EXISTS challenges_exp ON challenges(expires_at);
+        CREATE INDEX IF NOT EXISTS moderation_undo_exp ON moderation_undo(expires_at);
       `);
     });
   }
@@ -85,6 +91,7 @@ export class Hub extends DurableObject<Env> {
     this.run('DELETE FROM hits WHERE ts < ?', now - 2 * DAY);
     this.run('DELETE FROM sessions WHERE expires_at < ?', now);
     this.run('DELETE FROM challenges WHERE expires_at < ?', now);
+    this.run('DELETE FROM moderation_undo WHERE expires_at < ?', now);
   }
 
   /** Sliding-window limiter. With count=false it only checks, so failures can be recorded separately. */
@@ -163,7 +170,11 @@ export class Hub extends DurableObject<Env> {
     const path = url.pathname.replace(/\/+$/, '');
     const method = request.method;
     if (typeof this.env.SESSION_SECRET !== 'string' || this.env.SESSION_SECRET.length < 32) return json({ error: 'config' }, 503); // fail closed rather than sign with a weak key
-    this.purge();
+    const ro = evaluateReadOnlyRequest(request, url);
+    if (ro.readOnly && (isWriteMethod(method) || path === '/api/message/challenge' || path === '/api/feedback/challenge')) {
+      return json({ error: 'read-only', reason: ro.reason ?? 'mode' }, 403, { 'x-read-only': '1' });
+    }
+    if (!ro.readOnly) this.purge();
     const bearerModeration = isDeskModerationRoute(path, method) && extractBearerToken(request) !== null;
     if (bearerModeration) {
       const denied = await this.verifyAdminBearer(request);
@@ -177,7 +188,7 @@ export class Hub extends DurableObject<Env> {
       if (path === '/api/message' && method === 'POST') return this.postMessage(request);
       if (path === '/api/feedback/challenge' && method === 'GET') return this.feedbackChallenge(request);
       if (path === '/api/feedback' && method === 'POST') return this.postFeedback(request);
-      if (path === '/api/wall' && method === 'GET') return this.wall();
+      if (path === '/api/wall' && method === 'GET') return this.wall(url);
       if (path === '/api/desk' || path.startsWith('/api/desk/')) {
         const accessEmail = request.headers.get('cf-access-authenticated-user-email')?.trim();
         const accessJwt = request.headers.get('cf-access-jwt-assertion')?.trim();
@@ -220,9 +231,10 @@ export class Hub extends DurableObject<Env> {
       return json({ ok: true });
     }
     if (path === '/api/desk/messages' && method === 'GET') return this.listMessages(url);
+    if (path === '/api/desk/messages/undo' && method === 'POST') return this.undoMessageModeration(request);
     m = path.match(/^\/api\/desk\/messages\/(\d{1,12})$/);
     if (m && method === 'PATCH') return this.patchMessage(Number(m[1]), request);
-    if (m && method === 'DELETE') { this.run('DELETE FROM messages WHERE id = ?', Number(m[1])); return json({ ok: true }); }
+    if (m && method === 'DELETE') return this.deleteMessage(Number(m[1]));
     if (path === '/api/desk/export' && method === 'GET') return this.exportMessages(url);
     if (path === '/api/desk/feedback' && method === 'GET') return this.listFeedback(url);
     if (path === '/api/desk/feedback/export' && method === 'GET') return this.exportFeedback(url);
@@ -347,9 +359,13 @@ export class Hub extends DurableObject<Env> {
     return json({ ok: true });
   }
 
-  private wall() {
-    const rows = this.rows(`SELECT id, created_at AS createdAt, name, body, reply, replied_at AS repliedAt FROM messages
-      WHERE approved = 1 AND want_public = 1 AND status != 'spam' ORDER BY created_at DESC LIMIT 50`);
+  private wall(url: URL) {
+    const lang = url.searchParams.get('lang');
+    const rows = lang === 'en'
+      ? this.rows(`SELECT id, created_at AS createdAt, name, body, reply, replied_at AS repliedAt FROM messages
+        WHERE approved = 1 AND want_public = 1 AND status != 'spam' AND lang = 'en' ORDER BY created_at DESC LIMIT 50`)
+      : this.rows(`SELECT id, created_at AS createdAt, name, body, reply, replied_at AS repliedAt FROM messages
+        WHERE approved = 1 AND want_public = 1 AND status != 'spam' ORDER BY created_at DESC LIMIT 50`);
     return json({ messages: rows }, 200, { 'cache-control': 'public, max-age=20' });
   }
 
@@ -531,8 +547,58 @@ export class Hub extends DurableObject<Env> {
       sets.push('reply = ?', 'replied_at = ?'); args.push(reply || null, reply ? Date.now() : null);
     }
     if (!sets.length) return json({ error: 'format' }, 400);
+    const undoToken = this.recordUndo('message', id, 'patch', row);
     this.run(`UPDATE messages SET ${sets.join(', ')} WHERE id = ?`, ...args, id);
-    return json({ message: this.shape(this.one('SELECT * FROM messages WHERE id = ?', id)!), counts: this.counts() });
+    return json({ message: this.shape(this.one('SELECT * FROM messages WHERE id = ?', id)!), previous: this.shape(row), undoToken, counts: this.counts() });
+  }
+
+  private recordUndo(kind: string, itemId: number, action: 'patch' | 'delete', row: Row): string {
+    const token = randomToken(16);
+    this.run(
+      'INSERT INTO moderation_undo(token, kind, item_id, action, snapshot, expires_at) VALUES(?, ?, ?, ?, ?, ?)',
+      token, kind, itemId, action, JSON.stringify(row), Date.now() + MINUTE,
+    );
+    return token;
+  }
+
+  private deleteMessage(id: number) {
+    const row = this.one('SELECT * FROM messages WHERE id = ?', id);
+    if (!row) return json({ ok: true, counts: this.counts() });
+    const undoToken = this.recordUndo('message', id, 'delete', row);
+    this.run('DELETE FROM messages WHERE id = ?', id);
+    return json({ ok: true, undoToken, previous: this.shape(row), counts: this.counts() });
+  }
+
+  private async undoMessageModeration(request: Request) {
+    const body = await readJson(request, 2048);
+    const token = typeof body?.undoToken === 'string' ? body.undoToken.trim() : '';
+    if (!token || token.length > 128) return json({ error: 'format' }, 400);
+    const entry = this.one("SELECT item_id, action, snapshot, expires_at FROM moderation_undo WHERE token = ? AND kind = 'message'", token);
+    if (!entry) return json({ error: 'not-found' }, 404);
+    this.run('DELETE FROM moderation_undo WHERE token = ?', token);
+    if ((entry.expires_at as number) < Date.now()) return json({ error: 'expired' }, 410);
+    let snap: Row;
+    try {
+      snap = JSON.parse(String(entry.snapshot)) as Row;
+    } catch {
+      return json({ error: 'format' }, 400);
+    }
+    if (entry.action === 'delete') {
+      this.run(
+        `INSERT OR REPLACE INTO messages(id, created_at, name, contact, body, lang, want_public, status, starred, approved, reply, replied_at, body_hash)
+         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        snap.id, snap.created_at, snap.name, snap.contact, snap.body, snap.lang,
+        snap.want_public, snap.status, snap.starred, snap.approved, snap.reply ?? null, snap.replied_at ?? null, snap.body_hash,
+      );
+    } else {
+      this.run(
+        'UPDATE messages SET status = ?, starred = ?, approved = ?, reply = ?, replied_at = ? WHERE id = ?',
+        snap.status, snap.starred, snap.approved, snap.reply ?? null, snap.replied_at ?? null, snap.id,
+      );
+    }
+    const restored = this.one('SELECT * FROM messages WHERE id = ?', snap.id);
+    if (!restored) return json({ error: 'not-found' }, 404);
+    return json({ ok: true, restored: this.shape(restored), counts: this.counts() });
   }
 
   private exportMessages(url: URL) {

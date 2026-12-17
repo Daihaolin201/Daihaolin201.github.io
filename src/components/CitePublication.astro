@@ -1,6 +1,7 @@
 ---
 import { publicationCitations } from '../data/publicationCitations';
 import { doiOf, plainCitation, type PaperFields } from '../lib/citation';
+import { extractCiteKey } from '../lib/publicationFilter';
 
 interface Props { id: string; lang: string; paper: PaperFields }
 const { id, lang, paper } = Astro.props;
@@ -8,29 +9,39 @@ const zh = lang.startsWith('zh');
 const bibtex = publicationCitations[id];
 const doi = doiOf(bibtex);
 const text = plainCitation(paper, zh ? 'zh' : 'en', doi);
+const citeKey = extractCiteKey(bibtex, id);
 const fieldId = 'cite-' + id;
+const verifyHref = zh ? '/zh/verify/#v-homonyms' : '/verify/#v-homonyms';
 ---
 <div class="cite-action" data-cite-action
   data-success-text={zh ? '引用已复制' : 'Citation copied'}
   data-success-bibtex={zh ? 'BibTeX 已复制' : 'BibTeX copied'}
   data-copied-short={zh ? '已复制' : 'Copied'}
-  data-show-bibtex={zh ? 'BibTeX' : 'BibTeX'}
-  data-hide-bibtex={zh ? '收起 BibTeX' : 'Hide BibTeX'}
+  data-show-bibtex={zh ? '内联预览' : 'Inline preview'}
+  data-hide-bibtex={zh ? '收起预览' : 'Hide preview'}
   data-manual={zh ? '无法自动复制，已选中文本。' : 'Copy failed. The text is selected; copy it manually.'}>
   <div class="cite-row">
-    <button type="button" class="cite-btn" hidden data-copy="text" aria-controls={fieldId + '-text'}>
-      <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="1.6"></rect><path d="M12.5 4V3.8A1.8 1.8 0 0 0 10.7 2H5.8A1.8 1.8 0 0 0 4 3.8v7.4A1.8 1.8 0 0 0 5.8 13"></path></svg>
-      <span>{zh ? '复制引用' : 'Copy citation'}</span>
-    </button>
+    {bibtex && <button type="button" class="cite-btn cite-inspect" hidden data-open-bibtex={id}>
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M12 3v14"/></svg>
+      <span>{zh ? '直考 BibTeX' : 'Inspect BibTeX'}</span>
+    </button>}
     {bibtex && <button type="button" class="cite-btn" hidden data-copy="bibtex" aria-controls={fieldId + '-bibtex'}>
-      <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 5 3 10l4 5M13 5l4 5-4 5"></path></svg>
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 5 3 10l4 5M13 5l4 5-4 5"></path></svg>
       <span>{zh ? '复制 BibTeX' : 'Copy BibTeX'}</span>
     </button>}
+    {bibtex && <button type="button" class="cite-btn" hidden data-download-bib={id} aria-label={zh ? `下载 ${citeKey}.bib` : `Download ${citeKey}.bib`}>
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M6.5 9.5 10 13l3.5-3.5M4 16h12"/></svg>
+      <span>{zh ? '下载 .bib' : 'Download .bib'}</span>
+    </button>}
+    <button type="button" class="cite-btn" hidden data-copy="text" aria-controls={fieldId + '-text'}>
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="1.6"></rect><path d="M12.5 4V3.8A1.8 1.8 0 0 0 10.7 2H5.8A1.8 1.8 0 0 0 4 3.8v7.4A1.8 1.8 0 0 0 5.8 13"></path></svg>
+      <span>{zh ? '复制引用' : 'Copy citation'}</span>
+    </button>
     {bibtex && <button type="button" class="cite-btn cite-toggle" hidden data-toggle-cite aria-expanded="false" aria-controls={fieldId + '-drawer'}>
-      <span data-toggle-label>{zh ? '查看 BibTeX' : 'View BibTeX'}</span>
-      <span class="cite-chevron" aria-hidden="true">⌄</span>
+      <span data-toggle-label>{zh ? '内联预览' : 'Inline preview'}</span>
     </button>}
     {doi && <a class="doi" href={'https://doi.org/' + doi} target="_blank" rel="noopener noreferrer">DOI {doi}</a>}
+    <a class="cite-verify" href={verifyHref}>{zh ? '核验署名' : 'Verify'}</a>
     <span aria-live="polite" role="status"></span>
   </div>
   <details id={fieldId + '-drawer'} class="cite-drawer">
@@ -43,7 +54,7 @@ const fieldId = 'cite-' + id;
       <textarea id={fieldId + '-text'} data-format="text" readonly spellcheck="false" rows="3">{text}</textarea>
       {bibtex && <>
         <div class="cite-block-head">
-          <label for={fieldId + '-bibtex'}>BibTeX</label>
+          <label for={fieldId + '-bibtex'}>BibTeX ({citeKey}.bib)</label>
           <button type="button" class="cite-mini" hidden data-copy="bibtex" data-inline-copy>{zh ? '复制 BibTeX' : 'Copy BibTeX'}</button>
         </div>
         <textarea id={fieldId + '-bibtex'} data-format="bibtex" readonly spellcheck="false" rows="8">{bibtex}</textarea>
@@ -112,24 +123,25 @@ const fieldId = 'cite-' + id;
   });
 </script>
 <style>
-  .cite-action { margin-top: .45rem; }
-  .cite-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .85rem; }
-  .cite-btn, summary, .cite-mini { font: inherit; font-size: .84rem; cursor: pointer; }
+  .cite-action { margin-top: .5rem; }
+  .cite-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .55rem; }
+  .cite-btn, summary, .cite-mini { font: inherit; font-size: .82rem; cursor: pointer; }
   .cite-btn {
-    display: inline-flex; align-items: center; gap: .4rem;
-    min-height: 36px; padding: .2rem .55rem;
-    border: 1px solid transparent; border-radius: 8px;
-    background: transparent; color: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center; gap: .38rem;
+    min-height: 34px; padding: .15rem .55rem;
+    border: 1px solid var(--edge); border-radius: 8px;
+    background: var(--chip-bg); color: var(--text); font-weight: 500;
     transition: color .15s ease, border-color .15s ease, background .15s ease;
   }
-  .cite-btn.cite-toggle { border-color: var(--edge); background: var(--chip-bg); color: var(--text); font-weight: 500; }
+  .cite-btn.cite-inspect { border-color: var(--accent); background: var(--selected); color: var(--text); font-weight: 600; }
+  .cite-btn.cite-toggle { background: transparent; color: var(--muted); border-color: transparent; }
   .cite-btn[aria-expanded="true"] { border-color: var(--accent); background: var(--selected); color: var(--text); }
-  .cite-btn[aria-expanded="true"] .cite-chevron { transform: rotate(180deg); }
-  .cite-chevron { display: inline-block; transition: transform .18s ease; }
   button[hidden], details[hidden], summary[hidden] { display: none; }
-  .cite-btn:hover:where(:not(:disabled):not([aria-disabled="true"])), summary:hover { color: var(--accent); border-color: var(--edge-strong); }
+  .cite-btn:hover:where(:not(:disabled):not([aria-disabled="true"])), summary:hover { color: var(--accent); border-color: var(--accent); }
   button:disabled, button[aria-disabled="true"], button:disabled:hover, button[aria-disabled="true"]:hover, button:disabled:active, button[aria-disabled="true"]:active { opacity: .5; cursor: not-allowed; pointer-events: none; filter: none; transform: none; }
-  .doi { font-size: .84rem; font-variant-numeric: tabular-nums; min-height: 36px; display: inline-flex; align-items: center; overflow-wrap: anywhere; }
+  .doi, .cite-verify { font-size: .82rem; font-variant-numeric: tabular-nums; min-height: 34px; padding: 0 .3rem; display: inline-flex; align-items: center; overflow-wrap: anywhere; }
+  .cite-verify { color: var(--muted); text-decoration: none; font-weight: 500; }
+  .cite-verify:hover { color: var(--accent); text-decoration: underline; }
   summary { color: var(--muted); }
   [role="status"] { color: var(--ink-teal); font-size: .84rem; font-weight: 600; }
   [role="status"]:empty { display: none; }
@@ -142,6 +154,6 @@ const fieldId = 'cite-' + id;
   .cite-mini:hover { border-color: var(--accent); color: var(--accent); }
   textarea { display: block; box-sizing: border-box; width: 100%; margin-top: .35rem; resize: vertical; padding: .65rem .75rem; line-height: 1.5; font-size: .8rem; color: var(--text); background: var(--panel-strong); border: 1px solid var(--edge-strong); border-radius: 8px; font-family: var(--mono); }
   @media (max-width: 768px) {
-    .cite-btn, .doi, .cite-mini { min-height: 44px; min-width: 44px; }
+    .cite-btn, .doi, .cite-verify, .cite-mini { min-height: 44px; min-width: 44px; }
   }
 </style>

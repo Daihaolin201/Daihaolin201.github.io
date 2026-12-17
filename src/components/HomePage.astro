@@ -4,10 +4,13 @@ import CitePublication from './CitePublication.astro';
 import LinkedText from './LinkedText.astro';
 import ProjectShowcase from './ProjectShowcase.astro';
 import { entryLinks, publicEmail } from '../data/publicLinks';
+import { publicationCitations } from '../data/publicationCitations';
+import { doiOf, plainCitation } from '../lib/citation';
 import { isExternalHref } from '../lib/linkedText';
 import { siteTools, toolUrl } from '../data/siteTools';
 import { role, siteName, personSchema, jsonLd } from '../data/profile';
 import { entryPhotos } from '../data/entryPhotos';
+import '../styles/overlays.css';
 
 interface Props { page: typeof english }
 const { page } = Astro.props;
@@ -29,6 +32,7 @@ const shareImageAlt = page.lang === 'en'
   ? 'DL monogram beside Donglin Li’s name and research area, Edge AI, Model Quantization & Robotics.'
   : 'DL 字标、李栋林的英文姓名及研究方向：端侧 AI、模型量化与机器人。';
 const cvUrl = zh ? '/zh/cv/' : '/cv/';
+const verifyUrl = zh ? '/zh/verify/' : '/verify/';
 const photoOf = entryPhotos(lang);
 const abs = (path: string) => new URL(path, Astro.site).href;
 const structured = jsonLd({
@@ -37,6 +41,62 @@ const structured = jsonLd({
 });
 // The name splits into the name proper and the nickname in brackets, so a narrow screen breaks between them.
 const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
+
+const pubMeta: Record<string, { year: string; track: 'edge-ai' | 'multi-robot'; venueType: 'journal' | 'conference'; summaryEn: string; summaryZh: string }> = {
+  'ccc-2026': {
+    year: '2026',
+    track: 'multi-robot',
+    venueType: 'conference',
+    summaryEn: 'Distributed Bayesian source seeking with consensus mean fusion and safety-constrained action projection for multi-robot teams.',
+    summaryZh: '面向含噪未知场中的多机器人协同寻源，提出一致性均值融合与安全动作投影对偶控制方法。',
+  },
+  'iai-2026': {
+    year: '2026',
+    track: 'multi-robot',
+    venueType: 'conference',
+    summaryEn: 'Communication-efficient multi-robot source seeking via trace-weighted event-triggered mean fusion (Best Paper Award Finalist).',
+    summaryZh: '面向通信受限多机器人寻源，提出迹加权事件触发均值融合机制（IAI 2026 最佳论文奖入围）。',
+  },
+  'neurocomputing-2026': {
+    year: '2026',
+    track: 'edge-ai',
+    venueType: 'journal',
+    summaryEn: 'Control- and learning-oriented survey on load balancing strategies for large language model inference serving.',
+    summaryZh: '从控制与学习视角系统综述大模型推理服务的负载均衡方法（Neurocomputing，2026）。',
+  },
+  'ifac-2026': {
+    year: '2026',
+    track: 'edge-ai',
+    venueType: 'conference',
+    summaryEn: 'Multi-objective pipeline scheduling for distributed LLM inference across heterogeneous DePIN compute nodes.',
+    summaryZh: '面向异构 DePIN 分布式算力节点的大模型推理多目标流水线调度方法（IFAC WC 2026）。',
+  },
+};
+
+const pubEntries = entries('publications');
+const pubRecords = pubEntries.map(e => {
+  const bibtex = publicationCitations[e.id] ?? '';
+  const doi = doiOf(bibtex);
+  const meta = pubMeta[e.id] ?? { year: '2026', track: 'edge-ai' as const, venueType: 'conference' as const, summaryEn: e.citation ?? '', summaryZh: e.citation ?? '' };
+  return {
+    id: e.id,
+    title: e.title,
+    authors: e.authors ?? '',
+    citation: e.citation ?? '',
+    organisation: e.organisation ?? '',
+    status: e.status ?? '',
+    year: meta.year,
+    track: meta.track,
+    venueType: meta.venueType,
+    firstAuthor: /first|第一/i.test(e.organisation ?? ''),
+    summary: zh ? meta.summaryZh : meta.summaryEn,
+    plainCitation: plainCitation(e, lang, doi),
+    bibtex,
+    doi,
+    href: linkOf(e.id),
+  };
+});
+const pubIndexJson = JSON.stringify(pubRecords).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang={page.lang}>
@@ -65,8 +125,8 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
     <meta property="og:site_name" content={siteName[lang]} />
     <meta property="og:locale" content={zh ? 'zh_CN' : 'en_GB'} />
     <meta property="og:locale:alternate" content={zh ? 'en_GB' : 'zh_CN'} />
-    <meta name="theme-color" content="#060b18" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#eef3fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#071219" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef5f7" media="(prefers-color-scheme: light)" />
     <link rel="alternate" hreflang="en" href={abs('/')} />
     <link rel="alternate" hreflang="zh-CN" href={abs('/zh/')} />
     <link rel="alternate" hreflang="x-default" href={abs('/')} />
@@ -80,19 +140,31 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
     <canvas id="agents" aria-hidden="true"></canvas>
     <div class="grid" aria-hidden="true"></div>
     <div class="spotlight" aria-hidden="true"></div>
-    <nav class="top-nav" aria-label={page.navLabel}>
-      <div class="bar glass">
-        <a class="brand" href="#about">{page.name}</a>
-        <button type="button" class="menu-toggle" aria-controls="menu" aria-expanded="false" hidden>{tx('Sections', '目录')} <span aria-hidden="true">⌄</span></button>
+    <header class="top-nav">
+      <nav class="bar glass" aria-label={page.navLabel}>
+        <a class="brand" href="#about">{zh ? '李栋林' : 'Donglin Li'}</a>
+        <button type="button" class="menu-toggle" aria-controls="menu" aria-expanded="false" hidden>
+          <span>{tx('Menu', '目录')}</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </button>
         <div class="menu" id="menu">
           {page.menu.map(link => <a href={link.href}>{link.label}</a>)}
         </div>
+        <button type="button" class="cmdk-trigger" data-cmdk-open hidden aria-label={tx('Quick command palette (Ctrl+K)', '全站速达命令面板 (Ctrl+K)')}>
+          <span class="cmdk-label">{tx('Search', '速达')}</span>
+          <span class="cmdk-kbd" aria-hidden="true">⌘K</span>
+        </button>
         <button type="button" class="theme-btn" data-theme-toggle aria-label={tx('Switch between dark and light', '切换深色和浅色')} data-label-dark={tx('Dark', '深色')} data-label-light={tx('Light', '浅色')}><svg class="i-moon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M15.5 12.8A6.5 6.5 0 0 1 7.2 4.5a6.5 6.5 0 1 0 8.3 8.3Z" fill="currentColor"/></svg><svg class="i-sun" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-        <a class="lang-btn" id="home-language" href={alternate.href} hreflang={alternate.lang} lang={alternate.lang}>{alternate.label}</a>
-      </div>
-    </nav>
+        <a class="lang-btn" id="home-language" href={alternate.href} hreflang={alternate.lang} lang={alternate.lang} aria-label={zh ? 'Switch to English' : 'Switch to Chinese'}>{zh ? 'English' : 'ZH'}</a>
+      </nav>
+    </header>
     <main>
-      <header class="hero glass" id="about">
+      <div class="ro-banner" data-readonly-banner hidden role="status">
+        <span class="ro-badge">{tx('Read-only', '只读模式')}</span>
+        <span>{tx('Read-only archive mode is active. Browsing, search, BibTeX inspection, and .bib exports stay available while write actions are disabled.', '当前为只读查阅模式：浏览、检索、BibTeX 直考与 .bib 导出正常可用，所有写入表单已隐藏并禁用。')}</span>
+      </div>
+
+      <section class="hero glass" id="about">
         <div class="hero-text">
           <div class="who">
             <img class="avatar" src="/images/avatar-256.jpg" alt="" width="128" height="128" fetchpriority="high" />
@@ -121,7 +193,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
             <li><a href="#projects"><b>{tx('Project games', '项目小游戏')}</b><span>{tx('Sixteen games: stress vs. exercise, trolley pushing, exoskeleton, cleanroom IC, NFC and more.', '压力与运动判别、协同推车、外骨骼、芯片工艺、NFC 调谐等十六个小游戏。')}</span></a></li>
           </ul>
         </aside>
-      </header>
+      </section>
 
       <section class="sec glass" id="updates">
         <h2>{sec('updates').heading}</h2>
@@ -148,37 +220,82 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
 
       <section class="sec glass" id="publications">
         <h2>{sec('publications').heading}</h2>
-        <div>
-        <ol class="pubs">
-          {entries('publications').map(e => (
-            <li id={e.id}>
-              <h3>{linkOf(e.id) ? <a href={linkOf(e.id)} {...extAttrs(linkOf(e.id))}>{e.title}</a> : e.title}</h3>
-              <p class="authors">{e.authors?.split(', ').map((n, i) => <>{i > 0 && ', '}{self(n) ? <strong>{n}</strong> : n}</>)}</p>
-              <p class="venue">{e.citation}</p>
-              <p class="facts"><span class:list={['tag', { first: /first|第一/i.test(e.organisation ?? '') }]}>{e.organisation}</span>{e.status && <span class="state">{e.status}</span>}</p>
-              <CitePublication id={e.id} lang={page.lang} paper={e} />
-              {photoOf[e.id] && (
-                <figure class="entry-photo">
-                  <a class="entry-photo-link" href={photoOf[e.id].src} target="_blank" rel="noopener noreferrer">
-                    <img
-                      class="entry-photo-img"
-                      data-focus={photoOf[e.id].focus}
-                      src={photoOf[e.id].src}
-                      width={photoOf[e.id].width}
-                      height={photoOf[e.id].height}
-                      alt={photoOf[e.id].alt}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </a>
-                  <figcaption>{photoOf[e.id].caption}</figcaption>
-                </figure>
-              )}
-            </li>
-          ))}
-        </ol>
-        <p class="more">{scholar && <a href={scholar.href} {...extAttrs(scholar.href)}>{tx('All papers on Google Scholar', '在谷歌学术查看全部论文')}</a>}<a href="/publications.bib" download="donglin-li-publications.bib">{tx('Download all as BibTeX', '下载全部 BibTeX')}</a></p>
+        <div class="pub-browser" data-pub-browser>
+          <div class="pub-toolbar">
+            <div class="pub-search-wrap">
+              <span class="pub-search-icon" aria-hidden="true"></span>
+              <input
+                type="search"
+                id="pub-search"
+                class="pub-search"
+                data-pub-search
+                data-readonly-safe
+                autocomplete="off"
+                spellcheck="false"
+                aria-label={tx('Filter publications by title, author, venue, or BibTeX key', '按题名、作者、会议期刊或 BibTeX 键检索论文')}
+                placeholder={tx('Filter papers (/ to focus, j/k to step, Enter for BibTeX)…', '检索论文（/ 聚焦，j/k 切行，Enter 直考 BibTeX）…')}
+              />
+              <button type="button" class="pub-clear" data-pub-clear hidden aria-label={tx('Clear publication search', '清除论文检索词')}>×</button>
+            </div>
+            <div class="pub-meta">
+              <span
+                class="pub-count"
+                data-pub-count
+                data-template={tx('Showing {n} of {total}', '显示 {n} / {total} 篇')}
+                aria-live="polite"
+              >{tx(`Showing ${pubEntries.length} of ${pubEntries.length}`, `显示 ${pubEntries.length} / ${pubEntries.length} 篇`)}</span>
+              <button type="button" class="pub-reset" data-pub-reset hidden>{tx('Reset', '重置')}</button>
+            </div>
+          </div>
+          <div class="pub-chips" role="group" aria-label={tx('Filter publications', '筛选论文')}>
+            <button type="button" class="pub-chip" data-pub-group="kind" data-pub-chip="all" aria-pressed="true">{tx('All', '全部')}</button>
+            <button type="button" class="pub-chip" data-pub-group="kind" data-pub-chip="first-author" aria-pressed="false">{tx('First author', '第一作者')}</button>
+            <button type="button" class="pub-chip" data-pub-group="kind" data-pub-chip="co-author" aria-pressed="false">{tx('Co-author', '共同作者')}</button>
+            <button type="button" class="pub-chip" data-pub-group="kind" data-pub-chip="journal" aria-pressed="false">{tx('Journal', '期刊')}</button>
+            <button type="button" class="pub-chip" data-pub-group="kind" data-pub-chip="conference" aria-pressed="false">{tx('Conference', '会议')}</button>
+            <button type="button" class="pub-chip" data-pub-group="track" data-pub-chip="edge-ai" aria-pressed="false">{tx('Edge AI & LLM', '端侧 AI / 大模型')}</button>
+            <button type="button" class="pub-chip" data-pub-group="track" data-pub-chip="multi-robot" aria-pressed="false">{tx('Multi-Robot', '多机器人')}</button>
+            <button type="button" class="pub-chip" data-pub-group="year" data-pub-chip="2026" aria-pressed="false">2026</button>
+          </div>
+          <div class="pub-empty" data-pub-empty hidden role="status" aria-live="polite">
+            <p>{tx('No matching publication found.', '没有符合筛选条件的论文。')}</p>
+            <button type="button" class="pub-reset" data-pub-empty-reset>{tx('Show all publications', '显示全部论文')}</button>
+          </div>
+          <ol class="pubs">
+            {pubEntries.map(e => (
+              <li id={e.id} data-pub-id={e.id}>
+                <h3>{linkOf(e.id) ? <a href={linkOf(e.id)} {...extAttrs(linkOf(e.id))}>{e.title}</a> : e.title}</h3>
+                <p class="authors">{e.authors?.split(', ').map((n, i) => <>{i > 0 && ', '}{self(n) ? <strong>{n}</strong> : n}</>)}</p>
+                <p class="venue">{e.citation}</p>
+                <p class="facts"><span class:list={['tag', { first: /first|第一/i.test(e.organisation ?? '') }]}>{e.organisation}</span>{e.status && <span class="state">{e.status}</span>}</p>
+                <CitePublication id={e.id} lang={page.lang} paper={e} />
+                {photoOf[e.id] && (
+                  <figure class="entry-photo">
+                    <a class="entry-photo-link" href={photoOf[e.id].src} target="_blank" rel="noopener noreferrer">
+                      <img
+                        class="entry-photo-img"
+                        data-focus={photoOf[e.id].focus}
+                        src={photoOf[e.id].src}
+                        width={photoOf[e.id].width}
+                        height={photoOf[e.id].height}
+                        alt={photoOf[e.id].alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </a>
+                    <figcaption>{photoOf[e.id].caption}</figcaption>
+                  </figure>
+                )}
+              </li>
+            ))}
+          </ol>
+          <p class="more">
+            {scholar && <a href={scholar.href} {...extAttrs(scholar.href)}>{tx('All papers on Google Scholar', '在谷歌学术查看全部论文')}</a>}
+            <a href="/publications.bib" download="donglin-li-publications.bib">{tx('Download all as BibTeX', '下载全部 BibTeX')}</a>
+            <a href={verifyUrl}>{tx('Verify authorship & homonyms', '身份与同名核验')}</a>
+          </p>
         </div>
+        <script type="application/json" id="pub-index-data" set:html={pubIndexJson} />
       </section>
 
       <section class="sec wide glass" id="projects">
@@ -229,25 +346,30 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
     <button type="button" id="back-to-top" class="back-to-top" hidden aria-label={tx('Back to top', '回到顶部')} title={tx('Back to top', '回到顶部')}>
       <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15V5M5.5 9.5 10 5l4.5 4.5" /></svg>
     </button>
-    <footer>{page.name}<span>{page.updated}<a class="verify-link" href={zh ? '/zh/verify/' : '/verify/'}>{tx('Identity & Homonyms', '身份核验与同名区分')}</a></span></footer>
+    <footer>{page.name}<span>{page.updated}<a class="verify-link" href={verifyUrl}>{tx('Identity & Homonyms', '身份核验与同名区分')}</a></span></footer>
     <script>
+      import '../lib/readOnlyClient';
       import '../lib/homeNavigation';
       import '../lib/theme';
       import '../lib/copyEmail';
+      import '../lib/bibtexDrawer';
+      import '../lib/commandPalette';
     </script>
     <script is:inline src="/assets/effects.js"></script>
   </body>
 </html>
 
 <style is:global>
+  /* Oxford deep teal / slate blue palette (strictly H <= 207 deg, zero purple, WCAG AA >= 4.5:1). */
   :root {
     color-scheme: dark;
-    --bg: #060b18; --bg2: #0a1226; --text: #eaf0ff; --muted: #a6b6d6; --faint: #8797b8;
-    --accent: #22d3ee; --on-accent: #04121c; --emerald: #10b981; --sky: #38bdf8;
-    --panel: rgba(16, 26, 51, .55); --panel-strong: rgba(13, 21, 43, .8); --menu-bg: rgba(10, 18, 38, .96); --edge: rgba(125, 178, 255, .16); --edge-strong: rgba(125, 178, 255, .3);
-    --chip-bg: rgba(125, 178, 255, .07); --hover: rgba(125, 178, 255, .08); --selected: rgba(34, 211, 238, .12);
+    --bg: #071219; --bg2: #0a1922; --text: #edf4f7; --muted: #a6becb; --faint: #8aa7b8;
+    --accent: #22d3ee; --on-accent: #04151c; --emerald: #10b981; --sky: #38bdf8;
+    --panel: rgba(13, 30, 40, .68); --panel-strong: rgba(10, 24, 34, .9); --menu-bg: rgba(8, 20, 29, .97);
+    --edge: rgba(120, 190, 215, .18); --edge-strong: rgba(120, 190, 215, .34);
+    --chip-bg: rgba(120, 190, 215, .08); --hover: rgba(120, 190, 215, .1); --selected: rgba(34, 211, 238, .14);
     --tint-emerald: rgba(16, 185, 129, .2); --ink-emerald: #6ee7b7; --tint-sky: rgba(56, 189, 248, .18); --ink-sky: #9adcff; --tint-teal: rgba(45, 212, 191, .18); --ink-teal: #7debd9; --tint-amber: rgba(245, 158, 11, .2); --ink-amber: #ffd596;
-    --shadow: 0 24px 60px rgba(2, 6, 18, .5); --aurora: .55; --grid-line: rgba(125, 178, 255, .05);
+    --shadow: 0 24px 60px rgba(2, 9, 14, .5); --aurora: .52; --grid-line: rgba(120, 190, 215, .06);
     --serif: Charter, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif SC", STSong, serif;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -255,23 +377,25 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   }
   :root[data-theme="light"] {
     color-scheme: light;
-    --bg: #eef3fb; --bg2: #e4ecf8; --text: #0f1c33; --muted: #46597a; --faint: #53658a;
-    --accent: #0b6680; --on-accent: #ffffff; --emerald: #059669; --sky: #0284c7;
-    --panel: rgba(255, 255, 255, .72); --panel-strong: rgba(255, 255, 255, .88); --menu-bg: rgba(255, 255, 255, .96); --edge: rgba(30, 64, 120, .12); --edge-strong: rgba(30, 64, 120, .24);
-    --chip-bg: rgba(255, 255, 255, .74); --hover: rgba(11, 102, 128, .07); --selected: rgba(11, 102, 128, .12);
-    --tint-emerald: rgba(5, 150, 105, .12); --ink-emerald: #065f46; --tint-sky: rgba(2, 132, 199, .12); --ink-sky: #075985; --tint-teal: rgba(13, 148, 136, .08); --ink-teal: #0f766e; --tint-amber: rgba(180, 83, 9, .12); --ink-amber: #92400e;
-    --shadow: 0 18px 50px rgba(30, 60, 110, .14); --aurora: .32; --grid-line: rgba(30, 64, 120, .06);
+    --bg: #eef5f7; --bg2: #e3eef2; --text: #0c1f2b; --muted: #2f4959; --faint: #385363;
+    --accent: #085b73; --on-accent: #ffffff; --emerald: #059669; --sky: #0284c7;
+    --panel: rgba(255, 255, 255, .82); --panel-strong: rgba(255, 255, 255, .94); --menu-bg: rgba(255, 255, 255, .98);
+    --edge: rgba(18, 72, 92, .14); --edge-strong: rgba(18, 72, 92, .28);
+    --chip-bg: rgba(255, 255, 255, .8); --hover: rgba(11, 102, 128, .07); --selected: rgba(11, 102, 128, .12);
+    --tint-emerald: rgba(5, 150, 105, .12); --ink-emerald: #065f46; --tint-sky: rgba(2, 132, 199, .12); --ink-sky: #075985; --tint-teal: rgba(13, 148, 136, .1); --ink-teal: #0f766e; --tint-amber: rgba(180, 83, 9, .12); --ink-amber: #92400e;
+    --shadow: 0 18px 50px rgba(14, 52, 68, .12); --aurora: .28; --grid-line: rgba(18, 72, 92, .06);
   }
   @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --bg: #eef3fb; --bg2: #e4ecf8; --text: #0f1c33; --muted: #46597a; --faint: #53658a;
-    --accent: #0b6680; --on-accent: #ffffff; --emerald: #059669; --sky: #0284c7;
-    --panel: rgba(255, 255, 255, .72); --panel-strong: rgba(255, 255, 255, .88); --menu-bg: rgba(255, 255, 255, .96); --edge: rgba(30, 64, 120, .12); --edge-strong: rgba(30, 64, 120, .24);
-    --chip-bg: rgba(255, 255, 255, .74); --hover: rgba(11, 102, 128, .07); --selected: rgba(11, 102, 128, .12);
-    --tint-emerald: rgba(5, 150, 105, .12); --ink-emerald: #065f46; --tint-sky: rgba(2, 132, 199, .12); --ink-sky: #075985; --tint-teal: rgba(13, 148, 136, .08); --ink-teal: #0f766e; --tint-amber: rgba(180, 83, 9, .12); --ink-amber: #92400e;
-    --shadow: 0 18px 50px rgba(30, 60, 110, .14); --aurora: .32; --grid-line: rgba(30, 64, 120, .06);
+    --bg: #eef5f7; --bg2: #e3eef2; --text: #0c1f2b; --muted: #2f4959; --faint: #385363;
+    --accent: #085b73; --on-accent: #ffffff; --emerald: #059669; --sky: #0284c7;
+    --panel: rgba(255, 255, 255, .82); --panel-strong: rgba(255, 255, 255, .94); --menu-bg: rgba(255, 255, 255, .98);
+    --edge: rgba(18, 72, 92, .14); --edge-strong: rgba(18, 72, 92, .28);
+    --chip-bg: rgba(255, 255, 255, .8); --hover: rgba(11, 102, 128, .07); --selected: rgba(11, 102, 128, .12);
+    --tint-emerald: rgba(5, 150, 105, .12); --ink-emerald: #065f46; --tint-sky: rgba(2, 132, 199, .12); --ink-sky: #075985; --tint-teal: rgba(13, 148, 136, .1); --ink-teal: #0f766e; --tint-amber: rgba(180, 83, 9, .12); --ink-amber: #92400e;
+    --shadow: 0 18px 50px rgba(14, 52, 68, .12); --aurora: .28; --grid-line: rgba(18, 72, 92, .06);
   } }
-  :root[data-theme="light"] .spotlight { mix-blend-mode: multiply; opacity: .25; }
+  :root[data-theme="light"] .spotlight { mix-blend-mode: multiply; opacity: .22; }
   :root[data-theme="light"] .glass::after { background: linear-gradient(180deg, rgba(255, 255, 255, .5), transparent 45%); }
   :lang(zh-CN) { --serif: "Songti SC", "Noto Serif SC", STSong, "Source Han Serif SC", serif; }
   * { box-sizing: border-box; }
@@ -281,7 +405,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .aurora span { transform: none !important; }
   }
-  body { margin: 0; background: linear-gradient(180deg, var(--bg), var(--bg2)) fixed; color: var(--text); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  body { margin: 0; background-color: var(--bg); background-image: linear-gradient(180deg, var(--bg), var(--bg2)); background-attachment: fixed; color: var(--text); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; min-height: 100vh; }
   a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
   a:hover { color: var(--text); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
@@ -291,110 +415,109 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   /* background: drifting aurora, faint grid, robots that follow the pointer, a soft spotlight */
   .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; filter: blur(70px); opacity: var(--aurora); }
   .aurora span { position: absolute; display: block; border-radius: 50%; will-change: transform; }
-  .aurora .a1 { width: 48vw; height: 48vw; left: -8vw; top: -12vh; background: radial-gradient(circle, rgba(34,211,238,.55), transparent 66%); animation: drift1 24s ease-in-out infinite; }
+  .aurora .a1 { width: 48vw; height: 48vw; left: -8vw; top: -12vh; background: radial-gradient(circle, rgba(34,211,238,.52), transparent 66%); animation: drift1 24s ease-in-out infinite; }
   .aurora .a2 { width: 42vw; height: 42vw; right: -10vw; top: -6vh; background: radial-gradient(circle, rgba(16,185,129,.42), transparent 66%); animation: drift2 29s ease-in-out infinite; }
-  .aurora .a3 { width: 40vw; height: 40vw; left: 32vw; top: 22vh; background: radial-gradient(circle, rgba(56,189,248,.4), transparent 66%); animation: drift3 33s ease-in-out infinite; }
+  .aurora .a3 { width: 40vw; height: 40vw; left: 32vw; top: 22vh; background: radial-gradient(circle, rgba(56,189,248,.36), transparent 66%); animation: drift3 33s ease-in-out infinite; }
   @keyframes drift1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(9vw,7vh) scale(1.14); } }
   @keyframes drift2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-8vw,9vh) scale(1.1); } }
   @keyframes drift3 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(6vw,-7vh) scale(1.18); } }
   #agents { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
   .grid { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 35%, transparent 78%); mask-image: radial-gradient(120% 90% at 50% 0%, #000 35%, transparent 78%); }
-  .spotlight { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: .55; mix-blend-mode: screen; background: radial-gradient(380px circle at var(--mx, 72%) var(--my, 14%), rgba(56, 189, 248, .14), transparent 62%); }
+  .spotlight { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: .5; mix-blend-mode: screen; background: radial-gradient(380px circle at var(--mx, 72%) var(--my, 14%), rgba(56, 189, 248, .12), transparent 62%); }
   .scroll-progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: 0 50%; z-index: 60; pointer-events: none; background: linear-gradient(90deg, var(--accent), var(--sky) 55%, var(--emerald)); box-shadow: 0 0 16px rgba(34, 211, 238, .6); }
 
   /* liquid glass */
-  .glass { position: relative; background: var(--panel); border: 1px solid var(--edge); border-radius: 22px; -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .06); }
-  .glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(125, 178, 255, .08), transparent 40%); }
+  .glass { position: relative; background: var(--panel); border: 1px solid var(--edge); border-radius: 20px; -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .06); }
+  .glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(120, 190, 215, .08), transparent 40%); }
   .glass > * { position: relative; z-index: 1; }
 
-  /* Glass refinements: a solid panel where the system asks for less transparency; a lighter blur on touch screens,
-     where a large backdrop-filter costs the most. */
   @media (prefers-reduced-transparency: reduce) {
     .glass, .top-nav .bar { background: var(--bg2); -webkit-backdrop-filter: none; backdrop-filter: none; }
     .aurora, .spotlight { display: none; }
   }
   @media (hover: none), (pointer: coarse) {
-    .glass { -webkit-backdrop-filter: blur(10px) saturate(140%); backdrop-filter: blur(10px) saturate(140%); }
+    .glass { -webkit-backdrop-filter: blur(10px) saturate(130%); backdrop-filter: blur(10px) saturate(130%); }
     .aurora { filter: blur(48px); }
     .spotlight { display: none; }
   }
 
   /* theme switch */
-  .theme-btn { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); cursor: pointer; }
+  .theme-btn { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); cursor: pointer; }
   .theme-btn:hover:where(:not(:disabled):not([aria-disabled="true"])) { border-color: var(--accent); }
   .theme-btn .i-sun { display: none; }
   :root[data-theme="light"] .theme-btn .i-sun { display: block; }
   :root[data-theme="light"] .theme-btn .i-moon { display: none; }
   @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .theme-btn .i-sun { display: block; } :root:not([data-theme="dark"]) .theme-btn .i-moon { display: none; } }
 
-  /* header */
-  .top-nav { position: sticky; top: 0; z-index: 30; padding: .7rem 16px 0; }
-  .top-nav .bar { max-width: 1180px; margin: 0 auto; padding: 0 14px 0 20px; min-height: 56px; display: flex; align-items: center; gap: 1.1rem; border-radius: 16px; background: var(--panel-strong); }
-  .brand { display: inline-flex; align-items: center; min-height: 44px; font: 600 1.05rem/1 var(--serif); color: var(--text); text-decoration: none; margin-right: auto; white-space: nowrap; }
-  .menu { display: flex; gap: 1rem; }
-  .menu a { color: var(--muted); text-decoration: none; font-size: .9rem; padding: .3rem 0; white-space: nowrap; border-bottom: 2px solid transparent; transition: color .18s ease, border-color .18s ease; }
+  /* header: strictly single-row 48px on desktop, <= 52px single-row on mobile */
+  .top-nav { position: sticky; top: 0; z-index: 30; padding: 0; background: var(--panel-strong); border-bottom: 1px solid var(--edge); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .top-nav .bar { max-width: 1180px; margin: 0 auto; padding: 0 16px; height: 48px; display: flex; align-items: center; gap: .7rem; border: 0; border-radius: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .top-nav .bar::after { display: none; }
+  .brand { display: inline-flex; align-items: center; min-height: 44px; font: 600 1rem/1 var(--serif); color: var(--text); text-decoration: none; margin-right: auto; white-space: nowrap; }
+  .menu { display: flex; gap: .82rem; align-items: center; }
+  .menu a { color: var(--muted); text-decoration: none; font-size: .86rem; padding: .22rem 0; white-space: nowrap; border-bottom: 2px solid transparent; transition: color .18s ease, border-color .18s ease; }
   .menu a:hover, .menu a[aria-current="true"] { color: var(--text); border-bottom-color: var(--accent); }
-  .lang-btn, .menu-toggle { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 38px; min-width: 44px; padding: 0 .8rem; border: 1px solid var(--edge-strong); border-radius: 10px; background: var(--chip-bg); color: var(--text); font: 500 .85rem var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .lang-btn, .menu-toggle { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 34px; min-width: 34px; padding: 0 .65rem; border: 1px solid var(--edge-strong); border-radius: 9px; background: var(--chip-bg); color: var(--text); font: 600 .82rem var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap; }
   .lang-btn:hover, .menu-toggle:hover:where(:not(:disabled):not([aria-disabled="true"])) { border-color: var(--accent); }
   .menu-toggle, .menu-toggle[hidden] { display: none; }
-  main { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 1rem 16px 0; display: grid; gap: 1rem; }
-  main [id] { scroll-margin-top: var(--home-nav-clearance, 84px); }
-  @media (max-width: 1100px) {
+  main { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: .9rem 16px 0; display: grid; gap: 1rem; }
+  main [id] { scroll-margin-top: var(--home-nav-clearance, 64px); }
+  @media (max-width: 1160px) {
     .top-nav[data-disclosure] .menu-toggle { display: inline-flex; }
     .top-nav[data-disclosure] .menu { display: none; }
-    .top-nav[data-expanded] .menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem 1rem; position: absolute; top: calc(100% + .4rem); left: 0; right: 0; padding: .8rem 1.2rem 1rem; background: var(--menu-bg); border: 1px solid var(--edge); border-radius: 16px; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: var(--shadow); }
-    .top-nav[data-expanded] .menu a { display: flex; align-items: center; min-height: 44px; padding: .45rem .3rem; font-size: .95rem; }
+    .top-nav[data-expanded] .menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .75rem; position: absolute; top: calc(100% + 4px); left: 8px; right: 8px; padding: .75rem 1rem; background: var(--menu-bg); border: 1px solid var(--edge-strong); border-radius: 14px; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: var(--shadow); }
+    .top-nav[data-expanded] .menu a { display: flex; align-items: center; min-height: 44px; min-width: 44px; padding: .4rem .5rem; border-radius: 8px; font-size: .92rem; }
   }
 
   /* hero */
-  .hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 2.5rem); align-items: start; padding: clamp(1.4rem, 4vw, 2.6rem); }
-  .who { display: flex; align-items: center; gap: 1.1rem; }
-  .avatar { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid var(--edge-strong); box-shadow: 0 0 0 4px rgba(34, 211, 238, .12); flex: none; }
-  .hero h1 { margin: 0; font: 600 clamp(2rem, 4.4vw, 3.1rem)/1.08 var(--serif); letter-spacing: -.01em; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(1.1rem, 2.8vw, 2.2rem); align-items: start; padding: clamp(1.2rem, 3.4vw, 2.2rem); }
+  .who { display: flex; align-items: center; gap: 1rem; }
+  .avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--edge-strong); box-shadow: 0 0 0 4px rgba(34, 211, 238, .12); flex: none; filter: contrast(.90) brightness(1.06) sepia(.48) saturate(.74); }
+  .hero h1 { margin: 0; font: 600 clamp(1.85rem, 4vw, 2.85rem)/1.08 var(--serif); letter-spacing: -.01em; }
   :lang(zh-CN) .hero h1 { letter-spacing: .02em; }
   .hero h1 .nick { display: inline-block; white-space: nowrap; margin-inline-start: .08em; font-size: .52em; font-weight: 500; letter-spacing: 0; color: var(--muted); vertical-align: .18em; }
-  .role { margin: .35rem 0 0; color: var(--muted); font-size: .95rem; }
-  .lead { margin: 1.5rem 0 .6rem; font: 500 clamp(1.25rem, 2.3vw, 1.6rem)/1.35 var(--serif); max-width: 34rem; text-wrap: balance; }
+  .role { margin: .3rem 0 0; color: var(--muted); font-size: .94rem; }
+  .lead { margin: 1.2rem 0 .5rem; font: 500 clamp(1.2rem, 2.2vw, 1.52rem)/1.34 var(--serif); max-width: 34rem; text-wrap: balance; }
   .intro { margin: 0; color: var(--muted); max-width: 62ch; }
-  .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 1.1rem; border-radius: 11px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); text-decoration: none; font-weight: 600; font-size: .92rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.2rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 1.05rem; border-radius: 10px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); text-decoration: none; font-weight: 600; font-size: .9rem; }
   .btn:hover:where(:not(:disabled):not([aria-disabled="true"])) { border-color: var(--accent); color: var(--text); }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 10px 26px rgba(34, 211, 238, .25); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 8px 22px rgba(34, 211, 238, .22); }
   .btn.primary:hover:where(:not(:disabled):not([aria-disabled="true"])) { filter: brightness(1.08); color: var(--on-accent); }
-  .profiles { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.2rem; margin: 1.3rem 0 0; padding: 0; font-size: .92rem; }
+  .profiles { list-style: none; display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin: 1.1rem 0 0; padding: 0; font-size: .9rem; }
   .profiles a { display: inline-flex; align-items: center; min-height: 36px; padding: .2rem 0; }
-  .try { padding: 1.2rem; border-radius: 16px; border: 1px solid var(--edge); background: var(--chip-bg); }
-  .try h2 { margin: 0 0 .7rem; font: 600 1.1rem/1.3 var(--serif); }
-  .try ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
-  .try a { display: grid; gap: .15rem; padding: .7rem .85rem; border-radius: 12px; border: 1px solid var(--edge); background: var(--panel); color: var(--text); text-decoration: none; }
+  .try { padding: 1.1rem; border-radius: 14px; border: 1px solid var(--edge); background: var(--chip-bg); }
+  .try h2 { margin: 0 0 .65rem; font: 600 1.08rem/1.3 var(--serif); }
+  .try ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .try a { display: grid; gap: .15rem; padding: .68rem .82rem; border-radius: 11px; border: 1px solid var(--edge); background: var(--panel); color: var(--text); text-decoration: none; }
   .try a:hover { border-color: var(--accent); }
   .try b { font-weight: 650; }
-  .try span { color: var(--muted); font-size: .86rem; }
+  .try span { color: var(--muted); font-size: .85rem; }
 
-  /* sections: title on the left, content on the right, each in its own glass panel */
-  .sec { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 2rem; padding: clamp(1.4rem, 3.6vw, 2.3rem); }
-  .sec > h2 { margin: 0; font: 600 1.45rem/1.25 var(--serif); position: sticky; top: calc(var(--home-nav-clearance, 84px) + .4rem); align-self: start; }
-  .sec > :not(h2) { max-width: 50rem; }
-  .sec.wide { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  /* sections */
+  .sec { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 1.8rem; padding: clamp(1.25rem, 3.2vw, 2.1rem); }
+  .sec > h2 { margin: 0; font: 600 1.4rem/1.25 var(--serif); position: sticky; top: calc(var(--home-nav-clearance, 64px) + .4rem); align-self: start; }
+  .sec > :not(h2) { max-width: 54rem; min-width: 0; }
+  .sec.wide { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
   .sec.wide > h2 { position: static; }
   .sec.wide > :not(h2) { max-width: none; }
-  .sec h3 { margin: 0; font: 600 1.06rem/1.4 var(--serif); }
+  .sec h3 { margin: 0; font: 600 1.04rem/1.4 var(--serif); }
   .sec h3 a { color: var(--text); text-decoration-color: var(--edge-strong); }
   .sec h3 a:hover { color: var(--accent); }
   .sec p { margin: .35rem 0 0; }
   .org { color: var(--muted); font-size: .92rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; }
   .when { color: var(--faint); font-variant-numeric: tabular-nums; }
 
-  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.35rem; }
-  .rows > li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1.1rem; }
+  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+  .rows > li { display: grid; grid-template-columns: 9.2rem minmax(0, 1fr); gap: 1rem; }
   .rows time { color: var(--faint); font-size: .88rem; font-variant-numeric: tabular-nums; padding-top: .15rem; }
   .rows p { color: var(--muted); font-size: .94rem; }
   .awards h3 { font-family: var(--sans); font-weight: 600; font-size: .98rem; }
 
   .research p { color: var(--muted); }
-  .research .try-links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
-  .rows .entry-link { margin-top: .75rem; }
-  .entry-photo { margin: .75rem 0 0; max-width: 420px; border-radius: 13px; overflow: hidden; border: 1px solid var(--edge); background: var(--chip-bg); }
+  .research .try-links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+  .rows .entry-link { margin-top: .7rem; }
+  .entry-photo { margin: .7rem 0 0; max-width: 420px; border-radius: 12px; overflow: hidden; border: 1px solid var(--edge); background: var(--chip-bg); }
   .entry-photo-link { display: block; overflow: hidden; background: var(--bg2); aspect-ratio: 4 / 3; }
   .entry-photo-img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .28s ease; }
   .entry-photo-img[data-focus="award"] { object-position: 45% center; }
@@ -402,24 +525,52 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
   .entry-photo-img[data-focus="top"] { object-position: center 2%; }
   .entry-photo-img[data-focus="upper"] { object-position: center 36%; }
   .entry-photo-link:hover .entry-photo-img { transform: scale(1.02); }
-  .entry-photo figcaption { padding: .5rem .75rem; font-size: .8rem; line-height: 1.45; color: var(--muted); border-top: 1px solid var(--edge); }
+  .entry-photo figcaption { padding: .48rem .75rem; font-size: .8rem; line-height: 1.45; color: var(--muted); border-top: 1px solid var(--edge); }
 
-  .pubs { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; }
+  /* High-density publications toolbar & single-layer filter chips */
+  .pub-toolbar { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem .9rem; margin-bottom: .65rem; }
+  .pub-browser[data-pub-ready] .pub-toolbar { display: flex; }
+  .pub-search-wrap { position: relative; flex: 1 1 260px; max-width: 480px; min-width: 0; display: flex; align-items: center; }
+  .pub-search-icon { position: absolute; left: .85rem; width: 13px; height: 13px; border: 1.8px solid var(--faint); border-radius: 50%; pointer-events: none; transform: translateY(-1px); }
+  .pub-search-icon::after { content: ""; position: absolute; width: 6px; height: 1.8px; background: var(--faint); border-radius: 2px; right: -4px; bottom: -2px; transform: rotate(45deg); }
+  .pub-search { width: 100%; min-height: 44px; padding: 0 2.6rem 0 2.35rem; border-radius: 11px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); font: 400 .88rem var(--sans); }
+  .pub-search::placeholder { color: var(--faint); opacity: 1; }
+  .pub-search:focus { border-color: var(--accent); outline: 2px solid var(--selected); outline-offset: 0; }
+  .pub-search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  .pub-clear { position: absolute; right: 2px; display: inline-grid; place-items: center; min-width: 40px; min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+  .pub-clear[hidden] { display: none; }
+  .pub-meta { display: flex; align-items: center; gap: .55rem; }
+  .pub-count { font-size: .84rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pub-reset { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 .8rem; border-radius: 8px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); font: 600 .82rem var(--sans); cursor: pointer; }
+  .pub-reset[hidden] { display: none; }
+  .pub-reset:hover { border-color: var(--accent); color: var(--accent); }
+  .pub-chips { display: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; gap: .4rem; margin-bottom: 1rem; padding-bottom: .15rem; }
+  .pub-browser[data-pub-ready] .pub-chips { display: flex; }
+  .pub-chip { flex: none; min-height: 34px; padding: 0 .72rem; border-radius: 8px; border: 1px solid var(--edge-strong); background: var(--chip-bg); color: var(--text); font: 600 .8rem var(--sans); cursor: pointer; white-space: nowrap; }
+  .pub-chip:hover { border-color: var(--accent); }
+  .pub-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .pub-empty { padding: 1rem; margin-bottom: 1rem; border-radius: 12px; border: 1px dashed var(--edge-strong); background: var(--chip-bg); display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+  .pub-empty[hidden] { display: none; }
+  .pub-empty p { margin: 0; color: var(--muted); font-size: .92rem; }
+
+  .pubs { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.15rem; }
+  .pubs > li { padding: .85rem .95rem; border-radius: 13px; border: 1px solid var(--edge); background: var(--chip-bg); transition: border-color .15s ease, background .15s ease; }
+  .pubs > li[hidden] { display: none; }
+  .pubs > li[data-kbd-focus="true"] { border-color: var(--accent); background: var(--selected); }
   .authors { color: var(--muted); font-size: .92rem; }
   .authors strong { color: var(--text); font-weight: 650; }
   .venue { color: var(--muted); font-style: italic; font-size: .92rem; }
   :lang(zh-CN) .venue { font-style: normal; }
-  .facts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; font-size: .85rem; }
-  .tag { padding: .2rem .6rem; border-radius: 6px; border: 1px solid var(--edge-strong); color: var(--muted); font-weight: 600; }
+  .facts { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; font-size: .84rem; }
+  .tag { padding: .18rem .55rem; border-radius: 6px; border: 1px solid var(--edge-strong); color: var(--muted); font-weight: 600; }
   .tag.first { background: var(--tint-teal); border-color: transparent; color: var(--ink-teal); }
   .state { color: var(--faint); }
-  .more { margin-top: 1.4rem !important; font-size: .92rem; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+  .more { margin-top: 1.25rem !important; font-size: .9rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
 
-  .skills { margin: 0; display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: .9rem 1.2rem; }
+  .skills { margin: 0; display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: .85rem 1.2rem; }
   .skills dt { font-weight: 650; }
   .skills dd { margin: 0; color: var(--muted); font-size: .94rem; }
-  .contact .mail { margin: 0; font: 500 clamp(1.2rem, 2.5vw, 1.5rem)/1.3 var(--serif); }
-  .contact .mail { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; }
+  .contact .mail { margin: 0; font: 500 clamp(1.2rem, 2.5vw, 1.5rem)/1.3 var(--serif); display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; }
   .copy-mail { min-height: 36px; padding: 0 .75rem; border: 1px solid var(--edge-strong); border-radius: 9px; background: var(--chip-bg); color: var(--text); font: 500 .82rem var(--sans); cursor: pointer; }
   .copy-mail[hidden] { display: none; }
   .copy-mail:hover:where(:not(:disabled):not([aria-disabled="true"])) { border-color: var(--accent); }
@@ -446,6 +597,7 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
     :root, :root[data-theme] { color-scheme: light; --bg: #fff; --bg2: #fff; --text: #111; --muted: #333; --faint: #555; --accent: #0b4f63; --panel: #fff; --edge: #ccc; --edge-strong: #bbb; --chip-bg: #fff; --tint-teal: #fff; --ink-teal: #0b4f63; }
     body { background: #fff; font-size: 10.5pt; line-height: 1.45; }
     .aurora, #agents, #fx, .grid, .spotlight, .scroll-progress, .top-nav, .skip-link, .try, .actions, .try-links, .cite-action, .entry-link, .entry-photo, .contact-actions, .copy-mail, footer .verify-link, #back-to-top,
+    .pub-toolbar, .pub-chips, .pub-empty, .bib-drawer, .bib-backdrop, .cmdk-dialog, .cmdk-backdrop,
     .pb-toolbar, .pb-filters, .pb-list, .pb-steps, .pb-jump, .pb-empty, details.play, .art, .pb-gallery, .pb-notes { display: none !important; }
     .glass { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 0 .9rem; }
     .glass::after { display: none; }
@@ -468,17 +620,17 @@ const nameMatch = page.name.match(/^(.*?)\s*([（(].*[)）])$/);
     .sec > h2 { position: static; }
   }
   @media (max-width: 768px) {
+    .top-nav .bar { height: 52px; padding: 0 10px; gap: .35rem; }
     .theme-btn { width: 44px; height: 44px; }
-    .lang-btn, .menu-toggle, .copy-mail, .profiles a, .more a, footer .verify-link { min-height: 44px; min-width: 44px; }
+    .lang-btn, .menu-toggle, .copy-mail, .profiles a, .more a, .pub-chip, .pub-reset, .pub-clear, footer .verify-link { min-height: 44px; min-width: 44px; }
     .more a { display: inline-flex; align-items: center; }
-    .rows h3 a, .pubs h3 a, .contact .mail a { display: inline-flex; align-items: center; min-height: 44px; }
+    .rows h3 a, .rows p a, .pubs h3 a, .contact .mail a, .pb-blurb a, .pb-part a, .pb-facts a, .pb-notes a, figcaption a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
   }
   @media (max-width: 560px) {
-    .top-nav { padding: .5rem 8px 0; }
-    .top-nav .bar { gap: .4rem; padding: 0 8px 0 12px; }
-    .brand { font-size: .96rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-    .lang-btn, .menu-toggle { padding: 0 .6rem; }
-    main { padding: .7rem 8px 0; }
+    .brand { font-size: .95rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .lang-btn, .menu-toggle { padding: 0 .55rem; }
+    main { padding: .65rem 8px 0; }
+    .hero { padding: 1.05rem; }
     .rows > li { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
     .skills { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
     .skills dd { margin-bottom: .7rem; }
