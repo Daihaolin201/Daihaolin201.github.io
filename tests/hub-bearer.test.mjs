@@ -83,6 +83,7 @@ async function makeHarness(envOverrides = {}) {
 
   const hub = new Hub(ctx, env);
   await Promise.all(initPromises);
+  hub.ensureSchema();
   env.HUB = {
     idFromName: () => 'owner',
     get: () => ({ fetch: req => hub.fetch(req) }),

@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { evaluateReadOnlyRequest, isWriteMethod } from '../lib/readOnlyPolicy.ts';
+import { evaluateReadOnlyRequest, isChallengeRoute, isWriteMethod, isWriteSql } from '../lib/readOnlyPolicy.ts';
 import { b64url, fromB64url, hashPassword, hmac, randomToken, safeEqual, sha256Hex, verifyPassword } from './crypto.ts';
 import { clearedCookie, COOKIE, extractBearerToken, isDeskModerationRoute, json, readCookie, readJson, sameOrigin, SESSION_SECONDS, sessionCookie } from './http.ts';
 import { addrBucket } from './net.ts';
@@ -30,61 +30,132 @@ const FILTERS: Record<string, string> = {
 };
 const utcDay = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);
 
+const REQUIRED_TABLES = [
+  'messages',
+  'feedback',
+  'tasks',
+  'note',
+  'passkeys',
+  'sessions',
+  'challenges',
+  'hits',
+  'config',
+  'moderation_undo',
+] as const;
+
+const HUB_SCHEMA_SQL = `
+  CREATE TABLE IF NOT EXISTS messages(
+    id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL, name TEXT NOT NULL DEFAULT '', contact TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL, lang TEXT NOT NULL DEFAULT 'en', want_public INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'new', starred INTEGER NOT NULL DEFAULT 0, approved INTEGER NOT NULL DEFAULT 0,
+    reply TEXT, replied_at INTEGER, body_hash TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS messages_created ON messages(created_at);
+  CREATE TABLE IF NOT EXISTS feedback(
+    id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL, category TEXT NOT NULL, body TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', may_quote INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'new', note TEXT NOT NULL DEFAULT '', handled_at INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS feedback_created ON feedback(created_at);
+  CREATE TABLE IF NOT EXISTS tasks(
+    id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL, text TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
+    pinned INTEGER NOT NULL DEFAULT 0, due TEXT, done_at INTEGER
+  );
+  CREATE TABLE IF NOT EXISTS note(id INTEGER PRIMARY KEY CHECK (id = 1), text TEXT NOT NULL, updated_at INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS passkeys(
+    id TEXT PRIMARY KEY, public_key TEXT NOT NULL, counter INTEGER NOT NULL DEFAULT 0, label TEXT NOT NULL,
+    created_at INTEGER NOT NULL, last_used INTEGER
+  );
+  CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, method TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS challenges(id TEXT PRIMARY KEY, kind TEXT NOT NULL, expires_at INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS hits(bucket TEXT NOT NULL, ts INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS config(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS moderation_undo(
+    token TEXT PRIMARY KEY, kind TEXT NOT NULL, item_id INTEGER NOT NULL, action TEXT NOT NULL,
+    snapshot TEXT NOT NULL, expires_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS hits_bucket ON hits(bucket, ts);
+  CREATE INDEX IF NOT EXISTS hits_ts ON hits(ts);
+  CREATE INDEX IF NOT EXISTS sessions_exp ON sessions(expires_at);
+  CREATE INDEX IF NOT EXISTS challenges_exp ON challenges(expires_at);
+  CREATE INDEX IF NOT EXISTS moderation_undo_exp ON moderation_undo(expires_at);
+`;
+
+export class ReadOnlySqlError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ReadOnlySqlError';
+  }
+}
+
 /** One instance holds all site state: visitor messages, PGR feedback, the owner's tasks and note, passkeys and sessions. */
 export class Hub extends DurableObject<Env> {
+  private rawSql: any;
   private sql: any;
+  private schemaReady = false;
+  private readOnlyDepth = 0;
 
   constructor(ctx: any, env: Env) {
     super(ctx, env);
-    this.sql = ctx.storage.sql;
-    ctx.blockConcurrencyWhile(async () => {
-      this.sql.exec(`
-        CREATE TABLE IF NOT EXISTS messages(
-          id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL, name TEXT NOT NULL DEFAULT '', contact TEXT NOT NULL DEFAULT '',
-          body TEXT NOT NULL, lang TEXT NOT NULL DEFAULT 'en', want_public INTEGER NOT NULL DEFAULT 0,
-          status TEXT NOT NULL DEFAULT 'new', starred INTEGER NOT NULL DEFAULT 0, approved INTEGER NOT NULL DEFAULT 0,
-          reply TEXT, replied_at INTEGER, body_hash TEXT NOT NULL
-        );
-        CREATE INDEX IF NOT EXISTS messages_created ON messages(created_at);
-        CREATE TABLE IF NOT EXISTS feedback(
-          id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL, category TEXT NOT NULL, body TEXT NOT NULL,
-          name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', may_quote INTEGER NOT NULL DEFAULT 0,
-          status TEXT NOT NULL DEFAULT 'new', note TEXT NOT NULL DEFAULT '', handled_at INTEGER
-        );
-        CREATE INDEX IF NOT EXISTS feedback_created ON feedback(created_at);
-        CREATE TABLE IF NOT EXISTS tasks(
-          id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL, text TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
-          pinned INTEGER NOT NULL DEFAULT 0, due TEXT, done_at INTEGER
-        );
-        CREATE TABLE IF NOT EXISTS note(id INTEGER PRIMARY KEY CHECK (id = 1), text TEXT NOT NULL, updated_at INTEGER NOT NULL);
-        CREATE TABLE IF NOT EXISTS passkeys(
-          id TEXT PRIMARY KEY, public_key TEXT NOT NULL, counter INTEGER NOT NULL DEFAULT 0, label TEXT NOT NULL,
-          created_at INTEGER NOT NULL, last_used INTEGER
-        );
-        CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, method TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS challenges(id TEXT PRIMARY KEY, kind TEXT NOT NULL, expires_at INTEGER NOT NULL);
-        CREATE TABLE IF NOT EXISTS hits(bucket TEXT NOT NULL, ts INTEGER NOT NULL);
-        CREATE TABLE IF NOT EXISTS config(key TEXT PRIMARY KEY, value TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS moderation_undo(
-          token TEXT PRIMARY KEY, kind TEXT NOT NULL, item_id INTEGER NOT NULL, action TEXT NOT NULL,
-          snapshot TEXT NOT NULL, expires_at INTEGER NOT NULL
-        );
-        CREATE INDEX IF NOT EXISTS hits_bucket ON hits(bucket, ts);
-        CREATE INDEX IF NOT EXISTS hits_ts ON hits(ts);
-        CREATE INDEX IF NOT EXISTS sessions_exp ON sessions(expires_at);
-        CREATE INDEX IF NOT EXISTS challenges_exp ON challenges(expires_at);
-        CREATE INDEX IF NOT EXISTS moderation_undo_exp ON moderation_undo(expires_at);
-      `);
-    });
+    this.rawSql = ctx.storage.sql;
+    const self = this;
+    this.sql = {
+      exec(query: string, ...args: unknown[]) {
+        if (self.readOnlyDepth > 0 && isWriteSql(query)) {
+          throw new ReadOnlySqlError(`Write SQL blocked in read-only mode: ${query.trim().slice(0, 80)}`);
+        }
+        return self.rawSql.exec(query, ...args);
+      },
+      get databaseSize() {
+        return self.rawSql.databaseSize;
+      },
+    };
+  }
+
+  public ensureSchema(): void {
+    if (this.schemaReady) return;
+    if (this.readOnlyDepth > 0) {
+      throw new ReadOnlySqlError('Schema initialization blocked in read-only mode');
+    }
+    if (!this.hasAllTables()) {
+      this.sql.exec(HUB_SCHEMA_SQL);
+    }
+    this.schemaReady = true;
+  }
+
+  private hasAllTables(): boolean {
+    try {
+      const existing = new Set(
+        this.rows("SELECT name FROM sqlite_master WHERE type = 'table'").map(r => String(r.name)),
+      );
+      return REQUIRED_TABLES.every(t => existing.has(t));
+    } catch {
+      return false;
+    }
+  }
+
+  private hasTable(name: string): boolean {
+    if (this.schemaReady) return true;
+    try {
+      return !!this.one("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = ?", name);
+    } catch {
+      return false;
+    }
   }
 
   // ---------- small SQL helpers ----------
   private rows(query: string, ...args: unknown[]): Row[] { return this.sql.exec(query, ...args).toArray() as Row[]; }
   private one(query: string, ...args: unknown[]): Row | undefined { return this.rows(query, ...args)[0]; }
-  private run(query: string, ...args: unknown[]) { this.sql.exec(query, ...args); }
+  private run(query: string, ...args: unknown[]) {
+    if (this.readOnlyDepth > 0) {
+      throw new ReadOnlySqlError(`Write SQL blocked in read-only mode: ${query.trim().slice(0, 80)}`);
+    }
+    this.sql.exec(query, ...args);
+  }
 
   private lastPurge = 0;
   private purge() {
+    if (this.readOnlyDepth > 0) return;
     const now = Date.now();
     if (now - this.lastPurge < 10 * MINUTE) return; // expired rows are harmless in between
     this.lastPurge = now;
@@ -97,12 +168,20 @@ export class Hub extends DurableObject<Env> {
   /** Sliding-window limiter. With count=false it only checks, so failures can be recorded separately. */
   private allow(bucket: string, limit: number, windowMs: number, count = true): boolean {
     const now = Date.now();
+    if (this.readOnlyDepth > 0) {
+      if (!this.hasTable('hits')) return true;
+      const used = this.one('SELECT COUNT(*) AS c FROM hits WHERE bucket = ? AND ts > ?', bucket, now - windowMs)!.c as number;
+      return used < limit;
+    }
     const used = this.one('SELECT COUNT(*) AS c FROM hits WHERE bucket = ? AND ts > ?', bucket, now - windowMs)!.c as number;
     if (used >= limit) return false;
     if (count) this.run('INSERT INTO hits(bucket, ts) VALUES(?, ?)', bucket, now);
     return true;
   }
-  private record(bucket: string) { this.run('INSERT INTO hits(bucket, ts) VALUES(?, ?)', bucket, Date.now()); }
+  private record(bucket: string) {
+    if (this.readOnlyDepth > 0) return;
+    this.run('INSERT INTO hits(bucket, ts) VALUES(?, ?)', bucket, Date.now());
+  }
 
   private async ipKey(request: Request): Promise<string> {
     const ip = request.headers.get('x-client-ip') ?? '0';
@@ -139,6 +218,7 @@ export class Hub extends DurableObject<Env> {
   private async authed(request: Request): Promise<boolean> {
     const token = readCookie(request, COOKIE);
     if (!token || token.length > 80) return false;
+    if (!this.hasTable('sessions')) return false;
     const row = this.one('SELECT expires_at FROM sessions WHERE hash = ?', await sha256Hex(token));
     return !!row && (row.expires_at as number) > Date.now();
   }
@@ -171,13 +251,26 @@ export class Hub extends DurableObject<Env> {
     const method = request.method;
     if (typeof this.env.SESSION_SECRET !== 'string' || this.env.SESSION_SECRET.length < 32) return json({ error: 'config' }, 503); // fail closed rather than sign with a weak key
     const ro = evaluateReadOnlyRequest(request, url);
-    if (ro.readOnly && (isWriteMethod(method) || path === '/api/message/challenge' || path === '/api/feedback/challenge')) {
+    if (ro.readOnly && (isWriteMethod(method) || isChallengeRoute(path))) {
       return json({ error: 'read-only', reason: ro.reason ?? 'mode' }, 403, { 'x-read-only': '1' });
     }
-    if (!ro.readOnly) this.purge();
+    if (ro.readOnly) {
+      this.readOnlyDepth += 1;
+      try {
+        return await this.dispatchFetch(request, url, path, method, true);
+      } finally {
+        this.readOnlyDepth -= 1;
+      }
+    }
+    this.ensureSchema();
+    this.purge();
+    return await this.dispatchFetch(request, url, path, method, false);
+  }
+
+  private async dispatchFetch(request: Request, url: URL, path: string, method: string, readOnly: boolean): Promise<Response> {
     const bearerModeration = isDeskModerationRoute(path, method) && extractBearerToken(request) !== null;
     if (bearerModeration) {
-      const denied = await this.verifyAdminBearer(request);
+      const denied = await this.verifyAdminBearer(request, readOnly);
       if (denied) return denied;
     } else {
       const feedbackRoute = path === '/api/feedback' || path === '/api/feedback/challenge';
@@ -194,7 +287,10 @@ export class Hub extends DurableObject<Env> {
         const accessJwt = request.headers.get('cf-access-jwt-assertion')?.trim();
         if (!accessEmail || !accessJwt) return json({ error: 'access' }, 403);
       }
-      if (path === '/api/desk/state' && method === 'GET') return json({ authenticated: await this.authed(request), passkeys: (this.one('SELECT COUNT(*) AS c FROM passkeys')!.c as number), password: !!this.passwordHash() });
+      if (path === '/api/desk/state' && method === 'GET') {
+        const passkeys = this.hasTable('passkeys') ? (this.one('SELECT COUNT(*) AS c FROM passkeys')!.c as number) : 0;
+        return json({ authenticated: await this.authed(request), passkeys, password: !!this.passwordHash() });
+      }
       if (path === '/api/desk/login/key' && method === 'POST') return this.loginWithKey(request);
       if (path === '/api/desk/login/password' && method === 'POST') return this.loginWithPassword(request);
       if (path === '/api/desk/login/passkey-options' && method === 'GET') return this.passkeyLoginOptions(request);
@@ -247,7 +343,9 @@ export class Hub extends DurableObject<Env> {
     m = path.match(/^\/api\/desk\/tasks\/(\d{1,12})$/);
     if (m && method === 'PATCH') return this.patchTask(Number(m[1]), request);
     if (m && method === 'DELETE') { this.run('DELETE FROM tasks WHERE id = ?', Number(m[1])); return json({ ok: true }); }
-    if (path === '/api/desk/note' && method === 'GET') return json(this.one('SELECT text, updated_at AS updatedAt FROM note WHERE id = 1') ?? { text: '', updatedAt: 0 });
+    if (path === '/api/desk/note' && method === 'GET') {
+      return json(this.hasTable('note') ? (this.one('SELECT text, updated_at AS updatedAt FROM note WHERE id = 1') ?? { text: '', updatedAt: 0 }) : { text: '', updatedAt: 0 });
+    }
     if (path === '/api/desk/note' && method === 'PUT') return this.putNote(request);
     return json({ error: 'not-found' }, 404);
   }
@@ -360,6 +458,9 @@ export class Hub extends DurableObject<Env> {
   }
 
   private wall(url: URL) {
+    if (!this.hasTable('messages')) {
+      return json({ messages: [] }, 200, { 'cache-control': 'public, max-age=20' });
+    }
     const lang = url.searchParams.get('lang');
     const rows = lang === 'en'
       ? this.rows(`SELECT id, created_at AS createdAt, name, body, reply, replied_at AS repliedAt FROM messages
@@ -370,7 +471,7 @@ export class Hub extends DurableObject<Env> {
   }
 
   // ---------- desk: login ----------
-  private async verifyAdminBearer(request: Request): Promise<Response | null> {
+  private async verifyAdminBearer(request: Request, readOnly = false): Promise<Response | null> {
     const raw = extractBearerToken(request);
     if (!raw) return json({ error: 'auth' }, 401);
 
@@ -392,6 +493,10 @@ export class Hub extends DurableObject<Env> {
       if (deskOk || hubOk) return null;
     }
 
+    if (readOnly || this.readOnlyDepth > 0) {
+      return json({ error: 'auth' }, 401);
+    }
+
     const ip = await this.ipKey(request);
     if (!this.allow(`keyfail:${ip}`, 5, 15 * MINUTE, false)) return json({ error: 'rate' }, 429);
     this.record(`keyfail:${ip}`);
@@ -410,6 +515,7 @@ export class Hub extends DurableObject<Env> {
   }
 
   private passwordHash(): string | undefined {
+    if (!this.hasTable('config')) return undefined;
     return this.one("SELECT value FROM config WHERE key = 'password'")?.value as string | undefined;
   }
   private clearPassword() { this.run("DELETE FROM config WHERE key = 'password'"); }
@@ -462,6 +568,7 @@ export class Hub extends DurableObject<Env> {
 
   // ---------- desk: passkeys ----------
   private passkeyList() {
+    if (!this.hasTable('passkeys')) return [];
     return this.rows('SELECT id, label, created_at AS createdAt, last_used AS lastUsed FROM passkeys ORDER BY created_at');
   }
 
@@ -504,11 +611,17 @@ export class Hub extends DurableObject<Env> {
   }
 
   private counts() {
+    if (!this.hasTable('messages')) {
+      return { unread: 0, pending: 0, inbox: 0, starred: 0, wall: 0, archived: 0, spam: 0, all: 0 };
+    }
     const c = (where: string) => this.one(`SELECT COUNT(*) AS c FROM messages WHERE ${where}`)!.c as number;
     return { unread: c(FILTERS.unread), pending: c(FILTERS.pending), inbox: c(FILTERS.inbox), starred: c(FILTERS.starred), wall: c(FILTERS.wall), archived: c(FILTERS.archived), spam: c(FILTERS.spam), all: c(FILTERS.all) };
   }
 
   private listMessages(url: URL) {
+    if (!this.hasTable('messages')) {
+      return json({ messages: [], more: false, counts: this.counts() });
+    }
     const wanted = url.searchParams.get('filter') ?? 'inbox';
     const filter = Object.hasOwn(FILTERS, wanted) ? FILTERS[wanted] : FILTERS.inbox;
     const q = clean(url.searchParams.get('q'), 80);
@@ -602,7 +715,7 @@ export class Hub extends DurableObject<Env> {
   }
 
   private exportMessages(url: URL) {
-    const rows = this.rows('SELECT * FROM messages ORDER BY id').map(r => this.shape(r));
+    const rows = this.hasTable('messages') ? this.rows('SELECT * FROM messages ORDER BY id').map(r => this.shape(r)) : [];
     if (url.searchParams.get('format') === 'csv') {
       const esc = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
       const head = ['id', 'time', 'name', 'contact', 'language', 'wants_public', 'status', 'starred', 'on_wall', 'message', 'reply'];
@@ -617,7 +730,10 @@ export class Hub extends DurableObject<Env> {
     return { id: r.id, createdAt: r.created_at, category: r.category, body: r.body, name: r.name, email: r.email, mayQuote: !!r.may_quote, status: r.status, note: r.note, handledAt: r.handled_at ?? null };
   }
 
-  private unhandledFeedback() { return this.one("SELECT COUNT(*) AS c FROM feedback WHERE status = 'new'")!.c as number; }
+  private unhandledFeedback() {
+    if (!this.hasTable('feedback')) return 0;
+    return this.one("SELECT COUNT(*) AS c FROM feedback WHERE status = 'new'")!.c as number;
+  }
 
   /** status: new | handled | spam | all (everything but spam); category: one topic or every topic; quotable=1: only items that may be quoted. */
   private feedbackFilter(url: URL, fallback: string) {
@@ -631,11 +747,14 @@ export class Hub extends DurableObject<Env> {
 
   private feedbackCounts(statusClause: string, categoryClause: string) {
     const status: Record<string, number> = { new: 0, handled: 0, spam: 0, all: 0 };
+    const category: Record<string, number> = Object.fromEntries(FEEDBACK_CATEGORIES.map(c => [c.id, 0]));
+    if (!this.hasTable('feedback')) {
+      return { status, category, unhandled: 0, quotable: 0 };
+    }
     for (const r of this.rows(`SELECT status, COUNT(*) AS c FROM feedback WHERE ${categoryClause} GROUP BY status`)) {
       status[r.status] = r.c;
       if (r.status !== 'spam') status.all += r.c as number;
     }
-    const category: Record<string, number> = Object.fromEntries(FEEDBACK_CATEGORIES.map(c => [c.id, 0]));
     for (const r of this.rows(`SELECT category, COUNT(*) AS c FROM feedback WHERE ${statusClause} GROUP BY category`)) category[r.category] = r.c;
     const quotable = this.one("SELECT COUNT(*) AS c FROM feedback WHERE may_quote = 1 AND status != 'spam'")!.c as number;
     return { status, category, unhandled: this.unhandledFeedback(), quotable };
@@ -643,6 +762,9 @@ export class Hub extends DurableObject<Env> {
 
   private listFeedback(url: URL) {
     const { statusClause, categoryClause, where } = this.feedbackFilter(url, 'new');
+    if (!this.hasTable('feedback')) {
+      return json({ feedback: [], more: false, counts: this.feedbackCounts(statusClause, categoryClause) });
+    }
     const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
     const before = Number(url.searchParams.get('before')) || 0;
     const rows = this.rows(`SELECT * FROM feedback WHERE ${where}${before ? ' AND id < ?' : ''} ORDER BY id DESC LIMIT ?`, ...(before ? [before] : []), limit + 1);
@@ -669,7 +791,9 @@ export class Hub extends DurableObject<Env> {
 
   private exportFeedback(url: URL) {
     const anonymous = url.searchParams.get('quotable') === '1';
-    const items = this.rows(`SELECT * FROM feedback WHERE ${this.feedbackFilter(url, 'all').where} ORDER BY id`).map(r => this.feedbackShape(r));
+    const items = this.hasTable('feedback')
+      ? this.rows(`SELECT * FROM feedback WHERE ${this.feedbackFilter(url, 'all').where} ORDER BY id`).map(r => this.feedbackShape(r))
+      : [];
     const markdown = url.searchParams.get('format') === 'md';
     const file = (anonymous ? 'pgr-feedback-quotable' : 'pgr-feedback') + (markdown ? '.md' : '.csv');
     return new Response(markdown ? feedbackMarkdown(items, new Date(), anonymous) : feedbackCsv(items, anonymous), { headers: {
@@ -680,16 +804,18 @@ export class Hub extends DurableObject<Env> {
 
   private overview() {
     const day = Date.now() - DAY, week = Date.now() - 7 * DAY;
-    const since = (t: number) => this.one('SELECT COUNT(*) AS c FROM messages WHERE created_at > ? AND status != ?', t, 'spam')!.c as number;
+    const since = (t: number) => (this.hasTable('messages') ? (this.one('SELECT COUNT(*) AS c FROM messages WHERE created_at > ? AND status != ?', t, 'spam')!.c as number) : 0);
+    const tasksOpen = this.hasTable('tasks') ? this.one('SELECT COUNT(*) AS c FROM tasks WHERE done = 0')!.c : 0;
     return json({
       counts: this.counts(), today: since(day), week: since(week),
-      tasksOpen: this.one('SELECT COUNT(*) AS c FROM tasks WHERE done = 0')!.c, passkeys: this.passkeyList().length,
+      tasksOpen, passkeys: this.passkeyList().length,
       databaseBytes: this.sql.databaseSize,
     });
   }
 
   // ---------- desk: tasks and note ----------
   private taskList() {
+    if (!this.hasTable('tasks')) return [];
     return this.rows('SELECT id, text, done, pinned, due, created_at AS createdAt FROM tasks ORDER BY done, pinned DESC, due IS NULL, due, id DESC LIMIT 300')
       .map(r => ({ ...r, done: !!r.done, pinned: !!r.pinned }));
   }

@@ -298,7 +298,8 @@ function initPublicationWorkspace(root: HTMLElement, records: PubRecord[]) {
       [rec.organisation, rec.firstAuthor ? 'bib-pill first' : 'bib-pill'],
       [rec.venueType === 'journal' ? tx('Journal', '期刊') : tx('Conference', '会议'), 'bib-pill'],
     ];
-    if (rec.status) pills.push([rec.status, 'bib-pill state']);
+    const statusPill = rec.status ? rec.status.replace(/[。.]+$/u, '').trim() : '';
+    if (statusPill) pills.push([statusPill, 'bib-pill state']);
     for (const [label, cls] of pills) {
       const span = document.createElement('span');
       span.className = cls;

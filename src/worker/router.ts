@@ -1,5 +1,5 @@
 /** Request routing for the site Worker; kept free of Workers-only imports so tests can load it in Node. */
-import { evaluateReadOnlyRequest, isWriteMethod } from '../lib/readOnlyPolicy.ts';
+import { evaluateReadOnlyRequest, isChallengeRoute, isWriteMethod } from '../lib/readOnlyPolicy.ts';
 import { extractBearerToken, isDeskModerationRoute, json, normalizeHubInboxPath } from './http.ts';
 
 export interface Env {
@@ -237,7 +237,8 @@ export const router = {
   },
 };
 
-const CHALLENGE_ROUTES = /^\/api\/(?:message|feedback)\/challenge\/?$/;
+const CHALLENGE_ROUTES =
+  /^\/api\/(?:challenge|(?:message|feedback)\/challenge|(?:desk|hub-inbox)\/(?:login\/passkey-options|passkeys\/options))\/?$/;
 const readOnlyBlocked = (reason: string | null) =>
   json({ error: 'read-only', reason: reason ?? 'mode' }, 403, { 'x-read-only': '1' });
 
@@ -251,12 +252,12 @@ async function routeRequest(request: Request, url: URL, env: Env): Promise<Respo
   if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
   // Turn away traffic that can never succeed here, so it does not spend Durable Object requests.
   if (url.hostname !== new URL(env.ORIGIN).hostname) return reject(404); // e.g. the workers.dev address: the API lives on the real domain only
-  if (!ROUTES.test(url.pathname)) return reject(404);
-  if (!METHODS.has(request.method)) return reject(405);
   const ro = evaluateReadOnlyRequest(request, url);
-  if (ro.readOnly && (isWriteMethod(request.method) || CHALLENGE_ROUTES.test(url.pathname))) {
+  if (ro.readOnly && (isWriteMethod(request.method) || CHALLENGE_ROUTES.test(url.pathname) || isChallengeRoute(url.pathname))) {
     return readOnlyBlocked(ro.reason);
   }
+  if (!ROUTES.test(url.pathname)) return reject(404);
+  if (!METHODS.has(request.method)) return reject(405);
   if (HUB_INBOX_API.test(url.pathname)) {
     if (!isDeskModerationRoute(url.pathname, request.method)) return reject(404);
     if (extractBearerToken(request) === null) return reject(401);
@@ -278,12 +279,12 @@ async function routeRequest(request: Request, url: URL, env: Env): Promise<Respo
 /** pgr.<domain>: the feedback page at "/", in the visitor's language (?lang= overrides), its API and static files. */
 async function pgr(request: Request, url: URL, env: Env): Promise<Response> {
   if (url.pathname.startsWith('/api/')) {
-    if (!FEEDBACK_ROUTES.test(url.pathname)) return reject(404);
-    if (!METHODS.has(request.method)) return reject(405);
     const ro = evaluateReadOnlyRequest(request, url);
-    if (ro.readOnly && (isWriteMethod(request.method) || CHALLENGE_ROUTES.test(url.pathname))) {
+    if (ro.readOnly && (isWriteMethod(request.method) || CHALLENGE_ROUTES.test(url.pathname) || isChallengeRoute(url.pathname))) {
       return readOnlyBlocked(ro.reason);
     }
+    if (!FEEDBACK_ROUTES.test(url.pathname)) return reject(404);
+    if (!METHODS.has(request.method)) return reject(405);
     if (request.method !== 'GET' && request.method !== 'HEAD' && request.headers.get('origin') !== env.PGR_ORIGIN) return reject(403);
     const headers = new Headers(request.headers);
     headers.set('x-client-ip', request.headers.get('cf-connecting-ip') ?? '0.0.0.0');
